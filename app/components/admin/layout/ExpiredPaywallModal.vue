@@ -11,26 +11,25 @@
         </div>
 
         <h2 class="text-2xl font-black text-gray-900 mb-2">
-          {{ $i18n.locale === 'ar' ? 'انتهت فترة الاشتراك' : 'Subscription Expired' }}
+          {{ $t('admin.subscription_expired_title') }}
         </h2>
 
         <p class="text-sm font-medium text-gray-500 mb-6 leading-relaxed">
-          <template v-if="$i18n.locale === 'ar'">
-            عزيزنا صاحب مطعم <span class="font-bold text-gray-800">{{ profileName }}</span>، لقد انتهت فترة اشتراكك الحالية. لتجديد الاشتراك واستئناف إدارة المنيو والطلبات، يُرجى التواصل معنا للتفعيل الفوري.
-          </template>
-          <template v-else>
-            Dear owner of <span class="font-bold text-gray-800">{{ profileName }}</span>, your subscription period has expired. To renew and continue managing your menu and orders, please contact support.
-          </template>
+          <i18n-t keypath="admin.subscription_expired_desc" tag="span">
+            <template #name>
+              <span class="font-bold text-gray-800">{{ profileName }}</span>
+            </template>
+          </i18n-t>
         </p>
 
         <div class="space-y-3">
           <a
-            :href="getSupportWhatsAppUrl($i18n.locale === 'ar' ? 'مرحباً، أود تجديد اشتراك مطعم: ' + profileName : 'Hello, I want to renew subscription for: ' + profileName)"
+            :href="getSupportWhatsAppUrl($t('admin.renew_whatsapp_msg', { name: profileName }))"
             target="_blank"
             class="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl shadow-lg shadow-emerald-600/25 transition-all active:scale-95"
           >
             <BaseIcon name="whatsapp" class="w-5 h-5 fill-current" />
-            <span>{{ $i18n.locale === 'ar' ? 'تجديد الاشتراك عبر واتساب' : 'Renew via WhatsApp' }}</span>
+            <span>{{ $t('admin.renew_whatsapp_btn') }}</span>
           </a>
 
           <button
