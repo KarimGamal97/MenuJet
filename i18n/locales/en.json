@@ -731,15 +731,15 @@
     "q2": "How are customer orders received?",
     "a2": "Orders can be received directly on WhatsApp with full customization details, or tracked through the live cashier and KDS screen.",
     "q3": "Can I update prices and items myself?",
-    "a3": "Yes, easily! Through a simple dashboard from your phone or computer, you can update prices, add new items, or hide sold-out dishes in seconds.",
+    "a3": "Yes, easily! Through a simple dashboard from your phone or device, you can update prices, add new items, or hide sold-out dishes in seconds.",
     "q4": "Do you charge any commission on sales or orders?",
     "a4": "No, MenuJet charges 0% commission on your orders. You keep 100% of your earnings with zero hidden fees.",
-    "q5": "Is there a free plan or free trial before subscribing?",
-    "a5": "Yes! Every new account starts with a full-featured 14-day free trial with no credit card required, plus a free plan supporting up to 5 categories and 20 items with a QR code.",
+    "q5": "Is there a free trial before subscribing?",
+    "a5": "Yes! Every new account starts with a full-featured 14-day free trial with no upfront payment, so you can test the menu and ordering live before choosing your plan.",
     "q6": "Do I need technical experience or have to enter the menu myself?",
-    "a6": "Not at all. Your dashboard works easily from your phone or computer, and the MenuJet team also helps set up and enter your entire initial menu for free so you can launch in minutes.",
+    "a6": "Not at all. Your dashboard works easily from your phone or device, and the MenuJet team also helps set up and enter your entire initial menu for free so you can launch in minutes.",
     "q7": "What happens after the 14-day free trial ends?",
-    "a7": "There is no automatic charge; your menu simply moves to the free plan (up to 5 categories and 20 items), while all remaining items and data stay safely saved and return immediately once you subscribe."
+    "a7": "There is no automatic charge; your menu simply pauses until you pick and activate a plan, while all your categories, items, and data stay safely preserved and go live immediately once you subscribe."
   },
   "plans": {
     "free_name": "Free Plan",
