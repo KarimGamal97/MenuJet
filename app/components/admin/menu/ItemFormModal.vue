@@ -239,6 +239,32 @@
         />
       </div>
 
+      <!-- Optional Old Price (Before Discount) -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <BaseInput
+            v-model="item.oldPrice"
+            type="number"
+            :label="$t('admin.old_price_label')"
+            :placeholder="$t('admin.old_price_placeholder')"
+            class="flex-1"
+            oninput="if (this.value.length > 5) this.value = this.value.slice(0, 5);"
+          />
+          <span
+            v-if="discountPreviewPercent > 0"
+            class="px-3 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-black shrink-0"
+          >
+            {{ $t('admin.discount_preview', { percent: discountPreviewPercent }) }}
+          </span>
+        </div>
+        <p
+          v-if="isOldPriceInvalid"
+          class="text-[11px] font-bold text-red-500 px-1"
+        >
+          {{ $t('admin.old_price_invalid_hint') }}
+        </p>
+      </div>
+
       <!-- Category Dropdown -->
       <div class="space-y-2 relative">
         <div class="relative">
@@ -456,7 +482,7 @@ import { ref, computed } from 'vue'
 
 const { t } = useI18n()
 
-defineProps<{
+const props = defineProps<{
   isOpen: boolean
   editingId: string | number | null
   item: any
@@ -477,6 +503,37 @@ const emit = defineEmits<{
 
 const isCategoryDropdownOpen = ref(false)
 const isPricingTypeDropdownOpen = ref(false)
+
+const currentMinPrice = computed(() => {
+  const it = props.item
+  if (!it) return 0
+  if (it.pricingType === 'fixed') return Number(it.fixedPrice || 0)
+  if (it.pricingType === 'size') {
+    const vals = ['sm', 'md', 'lg'].map((s) => Number(it.prices?.[s] || 0)).filter((n) => n > 0)
+    return vals.length ? Math.min(...vals) : 0
+  }
+  if (it.pricingType === 'patty') {
+    const vals = ['single', 'double', 'triple'].map((p) => Number(it.prices?.[p] || 0)).filter((n) => n > 0)
+    return vals.length ? Math.min(...vals) : 0
+  }
+  const src = it.pricingType === 'weight' ? it.weightOptions : it.countOptions
+  const vals = (src || []).map((o: any) => Number(o?.price || 0)).filter((n: number) => n > 0)
+  return vals.length ? Math.min(...vals) : 0
+})
+
+const discountPreviewPercent = computed(() => {
+  const oldP = Number(props.item?.oldPrice || 0)
+  const curP = currentMinPrice.value
+  if (!oldP || !curP || oldP <= curP) return 0
+  return Math.round(((oldP - curP) / oldP) * 100)
+})
+
+const isOldPriceInvalid = computed(() => {
+  const raw = String(props.item?.oldPrice ?? '').trim()
+  if (!raw) return false
+  const oldP = Number(raw)
+  return !Number.isFinite(oldP) || oldP <= currentMinPrice.value
+})
 
 const pricingTypes = computed(() => [
   { value: 'size', label: t('admin.by_size') },

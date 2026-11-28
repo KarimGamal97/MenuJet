@@ -20,7 +20,7 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Total Items -->
         <NuxtLink
           to="/admin/menu"
@@ -88,6 +88,31 @@
             }}</span>
           </p>
         </NuxtLink>
+
+        <!-- Menu Visits & QR Scans -->
+        <div
+          class="bg-purple-50 p-6 rounded-[2rem] border border-purple-100 transition-all duration-300"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <div
+              class="w-12 h-12 bg-purple-600/10 rounded-2xl flex items-center justify-center text-purple-600"
+            >
+              <BaseIcon name="qr-code" class="w-7 h-7" />
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white text-purple-700 text-[11px] font-black border border-purple-100">
+              {{ $t("admin.qr_scans_sub", { count: stats?.qrScans || 0 }) }}
+            </span>
+          </div>
+          <h3 class="text-gray-600 font-bold mt-4">
+            {{ $t("admin.menu_visits_label") }}
+          </h3>
+          <p class="text-3xl font-black text-purple-600">
+            {{ stats?.visits || 0 }}
+            <span class="text-sm font-bold text-purple-300">{{
+              $t("admin.menu_visits_unit")
+            }}</span>
+          </p>
+        </div>
       </div>
 
       <!-- 3. Performance Analytics & Charts (Pro Plan Exclusive) -->
@@ -95,6 +120,7 @@
         <template v-if="isPro">
           <AdminDashboardCharts
             :orders="stats?.recentOrders || []"
+            :visits="stats?.recentVisits || []"
             :loading="pending"
           />
         </template>
@@ -155,10 +181,14 @@ const { data: stats, pending } = useAsyncData(
   async () => {
     const uId = ownerId.value;
     if (!uId || isPlatformOwner.value) {
-      return { items: 0, orders: 0, revenue: 0, recentOrders: [] };
+      return { items: 0, orders: 0, revenue: 0, visits: 0, qrScans: 0, recentOrders: [], recentVisits: [] };
     }
 
     const todayStart = new Date().toISOString().split('T')[0];
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    thirtyDaysAgo.setHours(0, 0, 0, 0);
+    const thirtyDaysIso = thirtyDaysAgo.toISOString();
 
     const { count: itemsCount } = await client
       .from("menu_items")
@@ -180,18 +210,32 @@ const { data: stats, pending } = useAsyncData(
     const revenueCount =
       oData?.reduce((acc, current) => acc + (current.total_price || 0), 0) || 0;
 
+    let recentVisits = [];
+    try {
+      const { data: vData, error: vError } = await client
+        .from("menu_visits")
+        .select("source, created_at")
+        .eq("user_id", uId)
+        .gte("created_at", thirtyDaysIso)
+        .order("created_at", { ascending: true });
+      if (!vError && Array.isArray(vData)) {
+        recentVisits = vData;
+      }
+    } catch {
+      recentVisits = [];
+    }
+
+    const visitsCount = recentVisits.length;
+    const qrScansCount = recentVisits.filter((v) => v.source === "qr").length;
+
     // Fetch past 30 days orders for analytics and trend charts only if Pro
     let recentOrders = [];
     if (isPro.value) {
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      thirtyDaysAgo.setHours(0, 0, 0, 0);
-
       const { data } = await client
         .from("orders")
         .select("id, total_price, items, created_at, status")
         .eq("user_id", uId)
-        .gte("created_at", thirtyDaysAgo.toISOString())
+        .gte("created_at", thirtyDaysIso)
         .order("created_at", { ascending: true });
 
       recentOrders = data || [];
@@ -201,7 +245,10 @@ const { data: stats, pending } = useAsyncData(
       items: itemsCount || 0,
       orders: ordersCount || 0,
       revenue: revenueCount,
+      visits: visitsCount,
+      qrScans: qrScansCount,
       recentOrders,
+      recentVisits,
     };
   },
   {

@@ -459,6 +459,39 @@ onMounted(() => {
   };
   updateTime();
   setInterval(updateTime, 60000); // Update every minute
+
+  if (process.client) {
+    const slug = String(route.params.slug || "").trim();
+    const visitSource = route.query.source === "qr" ? "qr" : "direct";
+    const trackVisitOnce = () => {
+      if (!slug || !restaurant.value?.user_id || isSubscriptionExpired.value) return;
+      const visitKey = `menujet_visit_${slug}_${visitSource}`;
+      try {
+        if (window.sessionStorage.getItem(visitKey)) return;
+        window.sessionStorage.setItem(visitKey, "1");
+      } catch {
+        // Ignore storage restrictions
+      }
+      $fetch("/api/public/menu-visit", {
+        method: "POST",
+        body: { slug, source: visitSource },
+      }).catch(() => {});
+    };
+
+    if (restaurant.value?.user_id) {
+      trackVisitOnce();
+    } else {
+      const stopWatch = watch(
+        () => restaurant.value?.user_id,
+        (uid) => {
+          if (uid) {
+            trackVisitOnce();
+            stopWatch();
+          }
+        },
+      );
+    }
+  }
 });
 
 // isActuallyOpen: Real status (ignores browse-only override)
@@ -790,8 +823,45 @@ const dynamicSearchPlaceholder = computed(() => {
 
 const isInitialLoading = ref(true);
 
+const getItemMinPrice = (item) => {
+  if (!item) return 0;
+  if (item.prices && typeof item.prices === "object") {
+    if (item.prices.fixed) return Number(item.prices.fixed) || 0;
+    const nums = Object.values(item.prices)
+      .map(Number)
+      .filter((n) => !isNaN(n) && n > 0);
+    if (nums.length > 0) return Math.min(...nums);
+  }
+  return Number(item.price || 0);
+};
+
+const isItemOnOffer = (item) => {
+  const cur = getItemMinPrice(item);
+  const oldP = Number(item?.old_price || 0);
+  return cur > 0 && oldP > cur;
+};
+
+const offersCategoryLabel = computed(() => t("menu.offers_category"));
+
+const hasOffers = computed(() =>
+  (restaurant.value?.menu_items || []).some(isItemOnOffer)
+);
+
 const categories = computed(() => {
-  return restaurant.value?.categories || [];
+  const base = restaurant.value?.categories || [];
+  if (
+    hasOffers.value &&
+    !base.some((c) => c === "العروض" || String(c).toLowerCase() === "offers")
+  ) {
+    return [offersCategoryLabel.value, ...base];
+  }
+  return base;
+});
+
+watch(offersCategoryLabel, (next, prev) => {
+  if (activeCategory.value === prev) {
+    activeCategory.value = next;
+  }
 });
 
 const categoriesContainer = ref(null);
@@ -915,6 +985,9 @@ const filteredItems = computed(() => {
   }
 
   if (activeCategory.value) {
+    if (activeCategory.value === offersCategoryLabel.value) {
+      return items.filter(isItemOnOffer);
+    }
     return items.filter(
       (i) => i.category === activeCategory.value
     );

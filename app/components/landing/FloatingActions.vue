@@ -1,28 +1,11 @@
 <template>
   <div
-    class="fixed bottom-5 left-5 z-40 flex flex-col items-center gap-3"
+    :class="[
+      'fixed left-5 z-40 flex flex-col items-center transition-all duration-300',
+      showStickyBar ? 'bottom-20 sm:bottom-5' : 'bottom-5'
+    ]"
     dir="ltr"
   >
-    <Transition
-      enter-active-class="transition-all duration-300 ease-out"
-      enter-from-class="opacity-0 translate-y-3 scale-90"
-      enter-to-class="opacity-100 translate-y-0 scale-100"
-      leave-active-class="transition-all duration-200 ease-in"
-      leave-from-class="opacity-100 translate-y-0 scale-100"
-      leave-to-class="opacity-0 translate-y-3 scale-90"
-    >
-      <button
-        v-if="showScrollTop"
-        type="button"
-        @click="scrollToTop"
-        :title="$t('floating.back_to_top')"
-        :aria-label="$t('floating.back_to_top')"
-        class="w-11 h-11 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-lg hover:bg-orange-500 hover:text-white dark:hover:bg-orange-500 dark:hover:text-white hover:border-orange-500 dark:hover:border-orange-500 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex items-center justify-center cursor-pointer"
-      >
-        <BaseIcon name="arrow-up" class="w-5 h-5 stroke-[2.5]" />
-      </button>
-    </Transition>
-
     <a
       :href="whatsappUrl"
       target="_blank"
@@ -37,13 +20,45 @@
       <BaseIcon name="whatsapp" solid class="w-7 h-7 relative z-10" />
     </a>
   </div>
+
+  <!-- Mobile Sticky Bottom Subscribe Bar -->
+  <Transition
+    enter-active-class="transition-all duration-300 ease-out"
+    enter-from-class="opacity-0 translate-y-full"
+    enter-to-class="opacity-100 translate-y-0"
+    leave-active-class="transition-all duration-200 ease-in"
+    leave-from-class="opacity-100 translate-y-0"
+    leave-to-class="opacity-0 translate-y-full"
+  >
+    <div
+      v-if="showStickyBar"
+      class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-800 px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3"
+      :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
+    >
+      <div class="min-w-0">
+        <p class="text-xs font-black text-slate-900 dark:text-white truncate">
+          {{ $t('pricing.cta_start') }}
+        </p>
+        <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate">
+          {{ $t('pricing.cta_subtext') }}
+        </p>
+      </div>
+      <NuxtLink
+        :to="localePath('/login?mode=signup')"
+        class="px-4 py-2.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-xs font-black shadow-md shadow-orange-500/20 shrink-0 whitespace-nowrap"
+      >
+        {{ $t('hero.cta_start') }}
+      </NuxtLink>
+    </div>
+  </Transition>
 </template>
 
 <script setup lang="ts">
 const SCROLL_THRESHOLD_PX = 350;
 
 const { t } = useI18n();
-const showScrollTop = ref(false);
+const localePath = useLocalePath();
+const showStickyBar = ref(false);
 
 const whatsappUrl = computed(() =>
   getSupportWhatsAppUrl(t("floating.whatsapp_message")),
@@ -51,12 +66,7 @@ const whatsappUrl = computed(() =>
 
 function handleScroll() {
   if (typeof window === "undefined") return;
-  showScrollTop.value = window.scrollY > SCROLL_THRESHOLD_PX;
-}
-
-function scrollToTop() {
-  if (typeof window === "undefined") return;
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  showStickyBar.value = window.scrollY > SCROLL_THRESHOLD_PX;
 }
 
 onMounted(() => {

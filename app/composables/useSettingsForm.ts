@@ -199,7 +199,8 @@ export function useSettingsForm() {
   })
 
   const qrUrl = computed(() => {
-    return `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(menuUrl.value)}`
+    const qrTargetUrl = `${menuUrl.value}?source=qr`
+    return `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(qrTargetUrl)}`
   })
 
   const copyMenuUrl = () => {

@@ -74,6 +74,7 @@ export function useAdminMenuPage() {
       { label: '', price: '' },
     ],
     fixedPrice: '',
+    oldPrice: '',
     category,
     badge: '',
     available: true,
@@ -323,6 +324,7 @@ export function useAdminMenuPage() {
       weightOptions,
       countOptions,
       fixedPrice: type === 'fixed' ? String(item.prices?.fixed || item.price || '') : '',
+      oldPrice: item.old_price ? String(item.old_price) : '',
       category: item.category,
       badge: item.badge || '',
       available: item.available !== false,
@@ -374,6 +376,15 @@ export function useAdminMenuPage() {
       return $toast.error(t('admin.error_fields'))
     }
 
+    const rawOldPrice = String(newItem.value.oldPrice ?? '').trim()
+    const parsedOldPrice = rawOldPrice ? Number(rawOldPrice) : null
+    if (
+      parsedOldPrice !== null &&
+      (!Number.isFinite(parsedOldPrice) || parsedOldPrice <= displayPrice)
+    ) {
+      return $toast.error(t('admin.old_price_invalid_hint'))
+    }
+
     const itemData = {
       name,
       category,
@@ -383,6 +394,7 @@ export function useAdminMenuPage() {
       image: imageUrl.value || null,
       prices: cleanPrices,
       price: displayPrice,
+      old_price: parsedOldPrice,
       extras: newItem.value.extras?.filter((e) => e.name && e.price !== '') || [],
     }
 

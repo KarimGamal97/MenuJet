@@ -7,6 +7,7 @@ export interface MenuItem {
   user_id: string;
   name: string;
   price: number;
+  old_price?: number | null;
   category: string;
   image?: string | null;
   available?: boolean;

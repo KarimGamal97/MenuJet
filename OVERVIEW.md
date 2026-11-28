@@ -14,7 +14,8 @@ Status snapshot of the project. Update this file whenever a task completes, prog
 - "Open now" status badge aligned with its dot (`MenuHeader.vue`, `RestaurantInfoModal.vue`).
 - Image skeleton + fade-in while item images load (`MenuItemCard.vue`, `ItemDetailModal.vue`).
 - Splash screen (`SplashScreen.vue`) with animated QR -> scan laser -> MenuJet logo reveal, scoped to `app/layouts/admin.vue` during initial profile load (`adminSplashPending`) instead of blocking public routes.
-- Progressive rendering: first 5 items per category, then 4 more per scroll step via `IntersectionObserver`.
+- Item offers & discounts: optional `old_price` on `menu_items` (`ItemFormModal.vue`, `useAdminMenuPage.ts`, `useMenu.ts`), strikethrough original price & `% OFF` badges (`MenuItemCard.vue`, `ItemDetailModal.vue`), and automatic "العروض / Offers" category pill on `/menu/[slug]`.
+- Menu visit & QR scan analytics: `server/api/public/menu-visit.post.ts` tracks session-deduplicated visits (`source: 'qr' | 'direct'`) with `?source=qr` embedded in `qr-print.vue` & `useSettingsForm.ts`; displayed on `admin/index.vue` KPI card + `AdminDashboardCharts.vue` / `useDashboardCharts.ts` daily trend tab.
 - Cart persistence (`app/composables/useCart.ts`):
   - Saved per restaurant in `localStorage` (`menujet_cart_<slug>`) with a 2-hour TTL.
   - After refresh, the cart is restored, a "Continue Order" toast is shown, and the Bio Hub welcome page is skipped.
@@ -37,9 +38,9 @@ Status snapshot of the project. Update this file whenever a task completes, prog
 - Platform WhatsApp renewal reminders include plan price and InstaPay / Vodafone Cash details.
 
 ### Landing & auth
-- Split hero with interactive phone showcase, demo video section, footer call button.
+- Split hero with interactive phone showcase, 14-day free trial + starting price messaging, direct signup + live menu preview (`/menu/bgo`) CTAs, demo video section, footer call button, mobile sticky bottom trial bar (`FloatingActions.vue`), and hybrid `Pricing.vue` (focused Basic/Pro cards with daily cost comparison + 2-months-free yearly offer + expandable 4-section feature comparison table with dimmed unavailable cells).
 - Dynamic client logos in `app/components/landing/Clients.vue` via `server/api/public/clients.get.ts` (`/api/public/clients`, 5-minute cache invalidated on platform changes via `server/utils/publicCache.ts`) driven by `profiles.show_in_clients = true` and `is_demo = false` (desktop slider activates when `> 4` clients); removed static `app/assets/logos/` files and added client-side max-400px WebP compression on logo uploads in `app/composables/useSettings.ts`.
-- Platform management (`/platform`): added `show_in_clients` and `is_demo` toggles in `RestaurantsTable.vue` and `RenewSubscriptionModal.vue` (`basic` / `pro` plans only), and excluded `is_demo` / `trial` accounts from public stats (`server/api/public/stats.get.ts`) and platform revenue overview (`server/api/platform/overview.get.ts`).
+- Platform management (`/platform`): added `show_in_clients` and `is_demo` toggles in `RestaurantsTable.vue` and `RenewSubscriptionModal.vue` (`basic` / `pro` plans only), scoped public stats (`server/api/public/stats.get.ts`) strictly to featured clients (`show_in_clients = true` and `is_demo = false`), and excluded `is_demo` / `trial` accounts from platform revenue overview (`server/api/platform/overview.get.ts`).
 - Login page footer: "Powered by MenuJet".
 
 ### Data
@@ -73,4 +74,5 @@ Status snapshot of the project. Update this file whenever a task completes, prog
 - DB changes needing manual SQL:
   - Previously provided: `profiles.additional_phones jsonb`, `check_menu_items_limit()` trigger update.
   - New for Solution 2 (`/platform` client/demo flags): `ALTER TABLE profiles ADD COLUMN IF NOT EXISTS show_in_clients boolean NOT NULL DEFAULT false, ADD COLUMN IF NOT EXISTS is_demo boolean NOT NULL DEFAULT false;`.
+  - New for Item Discounts & Menu Visits: `menu_items.old_price numeric(10,2)` and `public.menu_visits` table (`id`, `user_id`, `source`, `created_at` + owner SELECT RLS policy).
 - Shell is Windows PowerShell 5.1 — chain commands with `; if ($LASTEXITCODE -eq 0) { ... }` instead of `&&`.

@@ -250,12 +250,28 @@
             <div
               class="bg-orange-50 rounded-2xl p-3 border border-orange-100 flex items-center justify-between"
             >
-              <p class="text-sm font-bold text-orange-400">
-                {{ canPlaceOrder ? $t("common.total") : $t("common.price") }}
-              </p>
-              <p class="text-xl font-black text-orange-600">
-                {{ total }} {{ $t("admin.currency") }}
-              </p>
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-bold text-orange-400">
+                  {{ canPlaceOrder ? $t("common.total") : $t("common.price") }}
+                </p>
+                <span
+                  v-if="hasDiscount"
+                  class="px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-black"
+                >
+                  -{{ discountPercent }}%
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span
+                  v-if="hasDiscount"
+                  class="text-xs font-bold text-gray-400 line-through"
+                >
+                  {{ oldTotal }} {{ $t("admin.currency") }}
+                </span>
+                <p class="text-xl font-black text-orange-600">
+                  {{ total }} {{ $t("admin.currency") }}
+                </p>
+              </div>
             </div>
 
             <!-- Add to Cart Button or Closed Notice or Browse Only Notice -->
@@ -388,28 +404,46 @@ watch(
   },
 );
 
-const currentPrice = computed(() => {
-  let basePrice = 0;
+const currentBasePrice = computed(() => {
   if (pricingType.value === "size") {
-    basePrice = Number(
+    return Number(
       props.item.prices?.[selectedSize.value] || props.item.price || 0,
     );
-  } else if (pricingType.value === "patty") {
-    basePrice = Number(
+  }
+  if (pricingType.value === "patty") {
+    return Number(
       props.item.prices?.[selectedPatty.value] || props.item.price || 0,
     );
-  } else if (pricingType.value === "count") {
+  }
+  if (pricingType.value === "count") {
     const entry = countEntries.value.find(
       (e) => e.label === selectedCount.value,
     );
-    basePrice = entry ? entry.price : 0;
-  } else {
-    basePrice = Number(props.item.prices?.fixed || props.item.price || 0);
+    return entry ? entry.price : 0;
   }
+  return Number(props.item.prices?.fixed || props.item.price || 0);
+});
 
-  // Add extras prices
+const currentPrice = computed(() => {
   const extrasTotal = selectedExtras.value.reduce((acc, curr) => acc + Number(curr.price), 0);
-  return basePrice + extrasTotal;
+  return currentBasePrice.value + extrasTotal;
+});
+
+const hasDiscount = computed(() => {
+  const oldP = Number(props.item?.old_price || 0);
+  return currentBasePrice.value > 0 && oldP > currentBasePrice.value;
+});
+
+const discountPercent = computed(() => {
+  if (!hasDiscount.value) return 0;
+  const oldP = Number(props.item?.old_price || 0);
+  return Math.round(((oldP - currentBasePrice.value) / oldP) * 100);
+});
+
+const oldTotal = computed(() => {
+  const oldP = Number(props.item?.old_price || 0);
+  const extrasTotal = selectedExtras.value.reduce((acc, curr) => acc + Number(curr.price), 0);
+  return ((oldP + extrasTotal) * qty.value).toFixed(0);
 });
 
 const total = computed(() => (currentPrice.value * qty.value).toFixed(0));

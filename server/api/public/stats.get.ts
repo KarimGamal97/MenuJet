@@ -7,7 +7,11 @@ interface PublicStatsResponse {
 
 interface StatsProfileRow {
   user_id: string | null;
-  subscription_status: string | null;
+  role?: string | null;
+  slug?: string | null;
+  logo?: string | null;
+  subscription_status?: string | null;
+  show_in_clients?: boolean | null;
   is_demo?: boolean | null;
 }
 
@@ -74,9 +78,11 @@ export default defineEventHandler(
 
       let { data: profiles, error: profilesError } = await adminClient
         .from("profiles")
-        .select("user_id, subscription_status, is_demo")
+        .select("user_id, role, slug, logo, show_in_clients, is_demo")
         .is("owner_id", null)
-        .neq("role", "super_admin");
+        .eq("show_in_clients", true)
+        .not("slug", "is", null)
+        .not("logo", "is", null);
 
       if (
         profilesError &&
@@ -85,9 +91,8 @@ export default defineEventHandler(
       ) {
         const fallback = await adminClient
           .from("profiles")
-          .select("user_id, subscription_status")
-          .is("owner_id", null)
-          .neq("role", "super_admin");
+          .select("user_id, role, subscription_status")
+          .is("owner_id", null);
         profiles = fallback.data as StatsProfileRow[] | null;
         profilesError = fallback.error;
       }
@@ -96,7 +101,14 @@ export default defineEventHandler(
 
       const ownerIds = ((profiles || []) as StatsProfileRow[])
         .filter((p) => {
-          if (p.is_demo) return false;
+          if (p.role === "super_admin" || p.is_demo) return false;
+          if (typeof p.show_in_clients === "boolean") {
+            return (
+              p.show_in_clients &&
+              Boolean(String(p.slug || "").trim()) &&
+              Boolean(String(p.logo || "").trim())
+            );
+          }
           const status = String(p.subscription_status || "").trim().toLowerCase();
           return status !== "trial" && status !== "inactive";
         })
@@ -132,7 +144,6 @@ export default defineEventHandler(
       cachedStats = freshStats;
       cachedAt = now;
       cachedVersion = version;
-      cachedAt = now;
       return freshStats;
     } catch (error) {
       console.error("Public stats error:", error);

@@ -10,10 +10,10 @@
   >
     <!-- Badge on top left -->
     <span
-      v-if="item.badge && (isAdmin || item.available !== false)"
+      v-if="(item.badge || hasDiscount) && (isAdmin || item.available !== false)"
       class="absolute top-0 left-0 bg-red-600 text-white text-[10px] font-black px-4 py-1.5 rounded-tl-[2rem] rounded-br-2xl uppercase tracking-wider shadow-sm z-10 pointer-events-none"
     >
-      {{ item.badge }}
+      {{ item.badge || $t("menu.discount_off", { percent: discountPercent }) }}
     </span>
 
     <div class="flex items-center gap-4 text-right min-w-0 flex-1">
@@ -56,13 +56,29 @@
         <div v-if="item.description" class="text-gray-400 text-xs line-clamp-2">
           {{ item.description }}
         </div>
-        <p
+        <div
           v-if="displayPrice"
-          class="font-black text-xs mt-1 transition-colors"
-          :class="item.available === false && !isAdmin ? 'text-gray-400' : 'text-orange-600'"
+          class="flex items-center flex-wrap gap-2 mt-1"
         >
-          {{ displayPrice }} {{ $t("currency") }}
-        </p>
+          <p
+            class="font-black text-xs transition-colors"
+            :class="item.available === false && !isAdmin ? 'text-gray-400' : 'text-orange-600'"
+          >
+            {{ displayPrice }} {{ $t("currency") }}
+          </p>
+          <span
+            v-if="hasDiscount"
+            class="text-[11px] font-bold text-gray-400 line-through"
+          >
+            {{ oldPrice }} {{ $t("currency") }}
+          </span>
+          <span
+            v-if="hasDiscount && item.badge"
+            class="text-[10px] font-black text-red-600 bg-red-50 px-1.5 py-0.5 rounded-lg"
+          >
+            -{{ discountPercent }}%
+          </span>
+        </div>
       </div>
     </div>
 
@@ -175,6 +191,19 @@ const displayPrice = computed(() => {
     }
   }
   return props.item.price || null;
+});
+
+const oldPrice = computed(() => Number(props.item.old_price || 0));
+
+const hasDiscount = computed(() => {
+  const current = Number(displayPrice.value || 0);
+  return current > 0 && oldPrice.value > current;
+});
+
+const discountPercent = computed(() => {
+  if (!hasDiscount.value) return 0;
+  const current = Number(displayPrice.value || 0);
+  return Math.round(((oldPrice.value - current) / oldPrice.value) * 100);
 });
 
 const handleCardClick = () => {

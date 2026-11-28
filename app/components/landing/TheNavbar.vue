@@ -177,8 +177,8 @@
 
         <!-- Login Button (Same Height h-11) -->
         <NuxtLink
-          to="/login"
-          class="h-11 px-5 inline-flex items-center justify-center rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-orange-500 dark:hover:border-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10 text-slate-800 dark:text-slate-100 hover:text-orange-600 dark:hover:text-orange-400 text-sm font-black transition-all duration-200 cursor-pointer text-center"
+          :to="localePath('/login')"
+          class="h-11 px-5 inline-flex items-center justify-center rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-orange-500 dark:hover:border-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10 text-slate-800 dark:text-slate-100 hover:text-orange-600 dark:hover:text-orange-400 text-sm font-black transition-all duration-200 cursor-pointer text-center whitespace-nowrap"
         >
           {{ $t('nav.login') }}
         </NuxtLink>
@@ -322,7 +322,7 @@
 
         <div class="flex flex-col gap-2.5">
           <NuxtLink 
-            to="/login" 
+            :to="localePath('/login')" 
             @click="isMobileMenuOpen = false" 
             class="w-full py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-orange-500 dark:hover:border-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/10 text-slate-800 dark:text-slate-100 hover:text-orange-600 dark:hover:text-orange-400 font-black text-sm transition-colors"
           >
@@ -339,6 +339,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import navbarLogo from '~/assets/navbar-logo.svg'
 
 const { locale, setLocale, t } = useI18n()
+const localePath = useLocalePath()
 const { isDark, toggleTheme } = useTheme()
 
 const isMobileMenuOpen = ref(false)

@@ -10,6 +10,7 @@ export interface PublicClientItem {
 
 interface ProfileClientRow {
   slug: string | null;
+  role?: string | null;
   business_name: string | null;
   business_name_ar: string | null;
   business_name_en: string | null;
@@ -48,12 +49,10 @@ export default defineEventHandler(
       const { data: profiles, error } = await adminClient
         .from("profiles")
         .select(
-          "slug, business_name, business_name_ar, business_name_en, logo, show_in_clients, is_demo",
+          "slug, role, business_name, business_name_ar, business_name_en, logo, show_in_clients, is_demo",
         )
         .is("owner_id", null)
-        .or("role.is.null,role.neq.super_admin")
         .eq("show_in_clients", true)
-        .or("is_demo.is.null,is_demo.eq.false")
         .not("slug", "is", null)
         .not("logo", "is", null)
         .order("created_at", { ascending: true });
@@ -70,7 +69,7 @@ export default defineEventHandler(
       const featuredClients: PublicClientItem[] = [];
 
       for (const row of (profiles || []) as ProfileClientRow[]) {
-        if (!row.show_in_clients || row.is_demo) continue;
+        if (row.role === "super_admin" || !row.show_in_clients || row.is_demo) continue;
         const slug = String(row.slug || "").trim();
         const logo = String(row.logo || "").trim();
         if (!slug || !logo || seenSlugs.has(slug)) {

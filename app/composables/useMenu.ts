@@ -37,11 +37,25 @@ export const useMenu = () => {
     if (!userId) return false;
     loading.value = true;
     try {
-      const { data, error } = await client
+      let { data, error } = await client
         .from("menu_items")
         .insert([{ ...item, user_id: userId }])
         .select()
         .single();
+
+      if (
+        error &&
+        (error.message?.includes("column") || (error as { code?: string }).code === "PGRST204")
+      ) {
+        const { old_price: _ignored, ...fallbackItem } = item;
+        const retry = await client
+          .from("menu_items")
+          .insert([{ ...fallbackItem, user_id: userId }])
+          .select()
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
 
       if (error) throw error;
       items.value.unshift(data as MenuItem);
@@ -60,12 +74,27 @@ export const useMenu = () => {
     if (!id) return false;
     loading.value = true;
     try {
-      const { data, error } = await client
+      let { data, error } = await client
         .from("menu_items")
         .update(updates)
         .eq("id", id)
         .select()
         .single();
+
+      if (
+        error &&
+        (error.message?.includes("column") || (error as { code?: string }).code === "PGRST204")
+      ) {
+        const { old_price: _ignored, ...fallbackUpdates } = updates;
+        const retry = await client
+          .from("menu_items")
+          .update(fallbackUpdates)
+          .eq("id", id)
+          .select()
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
 
       if (error) throw error;
 

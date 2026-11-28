@@ -1,7 +1,10 @@
 import Chart from 'chart.js/auto'
 import type { Ref } from 'vue'
 
-export function useDashboardCharts(orders: Ref<any[]> | (() => any[])) {
+export function useDashboardCharts(
+  orders: Ref<any[]> | (() => any[]),
+  visits?: Ref<any[]> | (() => any[]),
+) {
   const periods = [
     { days: 7, label: 'آخر 7 أيام' },
     { days: 14, label: 'آخر 14 يوم' },
@@ -9,7 +12,7 @@ export function useDashboardCharts(orders: Ref<any[]> | (() => any[])) {
   ]
 
   const selectedPeriod = ref(7)
-  const metricType = ref<'orders' | 'revenue'>('orders')
+  const metricType = ref<'orders' | 'revenue' | 'visits'>('orders')
   const trendCanvasRef = ref<HTMLCanvasElement | null>(null)
 
   let trendChartInstance: Chart | null = null
@@ -17,6 +20,7 @@ export function useDashboardCharts(orders: Ref<any[]> | (() => any[])) {
   const arabicDayNames = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
 
   const getOrdersList = () => (typeof orders === 'function' ? orders() : orders.value) || []
+  const getVisitsList = () => (visits ? (typeof visits === 'function' ? visits() : visits.value) : []) || []
 
   const getLocalDateKey = (isoStr: string) => {
     if (!isoStr) return ''
@@ -47,8 +51,11 @@ export function useDashboardCharts(orders: Ref<any[]> | (() => any[])) {
       shortDate: string
       ordersCount: number
       revenue: number
+      qrScansCount: number
+      directVisitsCount: number
     }> = []
     const today = new Date()
+    const visitsList = getVisitsList()
 
     for (let i = selectedPeriod.value - 1; i >= 0; i--) {
       const target = new Date(today)
@@ -72,7 +79,21 @@ export function useDashboardCharts(orders: Ref<any[]> | (() => any[])) {
         0
       )
 
-      result.push({ dateKey, dayName, shortDate, ordersCount, revenue })
+      const dayVisits = visitsList.filter(
+        (v: any) => getLocalDateKey(v.created_at) === dateKey
+      )
+      const qrScansCount = dayVisits.filter((v: any) => v.source === 'qr').length
+      const directVisitsCount = dayVisits.length - qrScansCount
+
+      result.push({
+        dateKey,
+        dayName,
+        shortDate,
+        ordersCount,
+        revenue,
+        qrScansCount,
+        directVisitsCount,
+      })
     }
 
     return result
@@ -145,6 +166,7 @@ export function useDashboardCharts(orders: Ref<any[]> | (() => any[])) {
     const mobile = isMobile.value
     const labels = daysData.value.map((d) => [d.dayName, d.shortDate])
     const isOrders = metricType.value === 'orders'
+    const isVisits = metricType.value === 'visits'
     const dataValues = isOrders
       ? daysData.value.map((d) => d.ordersCount)
       : daysData.value.map((d) => d.revenue)
@@ -183,7 +205,69 @@ export function useDashboardCharts(orders: Ref<any[]> | (() => any[])) {
     }
 
     try {
-      if (isOrders) {
+      if (isVisits) {
+        trendChartInstance = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'مسح QR',
+                data: daysData.value.map((d) => d.qrScansCount),
+                backgroundColor: '#7C3AED',
+                borderRadius: 6,
+                borderSkipped: false,
+                maxBarThickness: selectedPeriod.value > 14 ? 14 : 26,
+              },
+              {
+                label: 'روابط مباشرة',
+                data: daysData.value.map((d) => d.directVisitsCount),
+                backgroundColor: '#DDD6FE',
+                borderRadius: 6,
+                borderSkipped: false,
+                maxBarThickness: selectedPeriod.value > 14 ? 14 : 26,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                  font: { family: 'Tajawal, sans-serif', size: 11, weight: 'bold' },
+                  usePointStyle: true,
+                },
+              },
+              tooltip: {
+                ...baseTooltip,
+                callbacks: {
+                  title: formatTooltipTitle,
+                  label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} زيارة`,
+                },
+              },
+            },
+            scales: {
+              y: {
+                stacked: true,
+                beginAtZero: true,
+                ticks: {
+                  stepSize: 1,
+                  font: { family: 'Tajawal, sans-serif', size: 11 },
+                  color: '#9CA3AF',
+                },
+                grid: { color: '#F3F4F6' },
+              },
+              x: {
+                ...xScale,
+                stacked: true,
+              },
+            },
+          },
+        })
+      } else if (isOrders) {
         trendChartInstance = new Chart(canvas, {
           type: 'bar',
           data: {
@@ -308,6 +392,7 @@ export function useDashboardCharts(orders: Ref<any[]> | (() => any[])) {
   })
 
   watch(getOrdersList, () => refreshAllCharts(), { deep: true })
+  watch(getVisitsList, () => refreshAllCharts(), { deep: true })
 
   onMounted(() => {
     if (typeof window !== 'undefined') {

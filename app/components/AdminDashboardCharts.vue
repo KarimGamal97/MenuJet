@@ -56,11 +56,17 @@
               </span>
             </h3>
             <p class="text-xs text-gray-400 font-medium mt-1">
-              {{ metricType === 'orders' ? 'إجمالي الطلبات المسجلة لكل يوم' : 'إجمالي المبيعات المحققة بالجنيه' }}
+              {{
+                metricType === 'orders'
+                  ? 'إجمالي الطلبات المسجلة لكل يوم'
+                  : metricType === 'revenue'
+                    ? 'إجمالي المبيعات المحققة بالجنيه'
+                    : 'زيارات المنيو ومسح كود QR لكل يوم'
+              }}
             </p>
           </div>
 
-          <div class="flex items-center gap-1 p-1 bg-gray-50 border border-gray-100 rounded-xl self-start sm:self-auto">
+          <div class="flex items-center gap-1 p-1 bg-gray-50 border border-gray-100 rounded-xl self-start sm:self-auto flex-wrap">
             <button
               type="button"
               @click="metricType = 'orders'"
@@ -87,6 +93,19 @@
               <BaseIcon name="wallet" class="w-3.5 h-3.5" />
               <span>المبيعات</span>
             </button>
+            <button
+              type="button"
+              @click="metricType = 'visits'"
+              :class="[
+                'flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer',
+                metricType === 'visits'
+                  ? 'bg-white text-purple-600 shadow-sm font-black'
+                  : 'text-gray-500 hover:text-gray-900'
+              ]"
+            >
+              <BaseIcon name="qr-code" class="w-3.5 h-3.5" />
+              <span>{{ $t("admin.visits_chart_tab") }}</span>
+            </button>
           </div>
         </div>
 
@@ -107,6 +126,10 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  visits: {
+    type: Array,
+    default: () => [],
+  },
   loading: {
     type: Boolean,
     default: false,
@@ -122,5 +145,5 @@ const {
   avgDailyOrders,
   topDishesList,
   topDish,
-} = useDashboardCharts(() => props.orders);
+} = useDashboardCharts(() => props.orders, () => props.visits);
 </script>

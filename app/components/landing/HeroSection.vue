@@ -43,17 +43,22 @@
           </p>
 
           <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center">
-            <PrimaryButton href="#contact" @click.prevent="scrollToSection('contact')" class="w-full sm:w-auto !px-8 !py-3.5">
+            <PrimaryButton :to="localePath('/login?mode=signup')" class="w-full sm:w-auto !px-8 !py-3.5">
               {{ $t('hero.cta_start') }}
             </PrimaryButton>
-            <SecondaryButton href="#features" @click.prevent="scrollToSection('features')" class="w-full sm:w-auto !px-8 !py-3.5">
-              <BaseIcon name="play-circle" class="h-6 w-6 text-orange-500 group-hover:scale-110 transition-transform" />
+            <SecondaryButton
+              :href="localePath('/menu/bgo')"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full sm:w-auto !px-8 !py-3.5"
+            >
+              <BaseIcon name="eye" class="h-5 w-5 text-orange-600 dark:text-orange-400 group-hover:scale-110 transition-transform" />
               {{ $t('hero.cta_demo') }}
             </SecondaryButton>
           </div>
 
           <!-- Trust Badges -->
-          <div class="mt-8 flex flex-wrap justify-center lg:justify-start items-center gap-5 sm:gap-6 text-sm sm:text-base text-gray-600 dark:text-slate-300 font-medium">
+          <div class="mt-8 flex flex-col items-start w-fit mx-auto sm:w-auto sm:mx-0 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start sm:items-center gap-3.5 sm:gap-6 text-sm sm:text-base text-gray-600 dark:text-slate-300 font-medium">
             <div class="flex items-center gap-2">
               <BaseIcon name="check-circle" solid class="w-5 h-5 text-orange-500 shrink-0" />
               <span class="leading-none">{{ $t('hero.badges.setup') }}</span>
@@ -81,6 +86,7 @@
 <script setup>
 import { ref } from 'vue'
 
+const localePath = useLocalePath()
 const { isInstallable, triggerInstall } = usePwaInstall()
 
 const mouseX = ref(0)

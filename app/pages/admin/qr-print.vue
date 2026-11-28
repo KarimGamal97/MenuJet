@@ -248,7 +248,8 @@ const fullMenuUrl = computed(() => {
 });
 
 const qrCodeUrl = computed(() => {
-  return `https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&margin=0&data=${encodeURIComponent(fullMenuUrl.value)}`;
+  const qrTargetUrl = `${fullMenuUrl.value}?source=qr`;
+  return `https://api.qrserver.com/v1/create-qr-code/?size=1000x1000&margin=0&data=${encodeURIComponent(qrTargetUrl)}`;
 });
 
 // Upload logo
