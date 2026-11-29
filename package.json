@@ -24,6 +24,7 @@
     "vue-sonner": "^2.0.9"
   },
   "devDependencies": {
+    "@nuxt/fonts": "^1.2.1",
     "@nuxtjs/supabase": "^2.0.4",
     "@vite-pwa/nuxt": "^1.1.1"
   }

@@ -93,7 +93,7 @@ useHead(() => ({
 
 <style>
 body {
-  font-family: 'Cairo', 'Tajawal', sans-serif;
+  font-family: "IBM Plex Sans Arabic", sans-serif;
 }
 .text-teal-900 { color: #004d4d; }
 </style>

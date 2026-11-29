@@ -177,8 +177,8 @@ export function useDashboardCharts(
     const baseTooltip = {
       textDirection: 'rtl',
       backgroundColor: '#1F2937',
-      titleFont: { family: 'Tajawal, sans-serif', size: 13, weight: 'bold' as const },
-      bodyFont: { family: 'Tajawal, sans-serif', size: 12 },
+      titleFont: { family: 'IBM Plex Sans Arabic, sans-serif', size: 13, weight: 'bold' as const },
+      bodyFont: { family: 'IBM Plex Sans Arabic, sans-serif', size: 12 },
       padding: 12,
       cornerRadius: 12,
     }
@@ -192,7 +192,7 @@ export function useDashboardCharts(
       grid: { display: false },
       ticks: {
         font: {
-          family: 'Tajawal, sans-serif',
+          family: 'IBM Plex Sans Arabic, sans-serif',
           size: mobile ? 9 : 11,
           weight: 'bold' as const,
         },
@@ -237,7 +237,7 @@ export function useDashboardCharts(
                 display: true,
                 position: 'top',
                 labels: {
-                  font: { family: 'Tajawal, sans-serif', size: 11, weight: 'bold' },
+                  font: { family: 'IBM Plex Sans Arabic, sans-serif', size: 11, weight: 'bold' },
                   usePointStyle: true,
                 },
               },
@@ -255,7 +255,7 @@ export function useDashboardCharts(
                 beginAtZero: true,
                 ticks: {
                   stepSize: 1,
-                  font: { family: 'Tajawal, sans-serif', size: 11 },
+                  font: { family: 'IBM Plex Sans Arabic, sans-serif', size: 11 },
                   color: '#9CA3AF',
                 },
                 grid: { color: '#F3F4F6' },
@@ -308,7 +308,7 @@ export function useDashboardCharts(
                 beginAtZero: true,
                 ticks: {
                   stepSize: 1,
-                  font: { family: 'Tajawal, sans-serif', size: 11 },
+                  font: { family: 'IBM Plex Sans Arabic, sans-serif', size: 11 },
                   color: '#9CA3AF',
                 },
                 grid: { color: '#F3F4F6' },
@@ -367,7 +367,7 @@ export function useDashboardCharts(
               y: {
                 beginAtZero: true,
                 ticks: {
-                  font: { family: 'Tajawal, sans-serif', size: 11 },
+                  font: { family: 'IBM Plex Sans Arabic, sans-serif', size: 11 },
                   color: '#9CA3AF',
                   callback: (val) => `${Number(val).toLocaleString()} ج.م`,
                 },

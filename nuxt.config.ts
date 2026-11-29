@@ -24,32 +24,12 @@ export default defineNuxtConfig({
           type: "image/x-icon",
           href: "/favicon.ico",
         },
-        {
-          rel: "preconnect",
-          href: "https://fonts.googleapis.com",
-        },
-        {
-          rel: "preconnect",
-          href: "https://fonts.gstatic.com",
-          crossorigin: "",
-        },
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap",
-          media: "print",
-          onload: "this.media='all'",
-        },
-      ],
-      noscript: [
-        {
-          innerHTML:
-            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap">',
-        },
       ],
     },
   },
   compatibilityDate: "2026-03-27",
   modules: [
+    "@nuxt/fonts",
     "@nuxtjs/i18n",
     "@nuxtjs/supabase",
     "@nuxtjs/tailwindcss",
@@ -57,6 +37,25 @@ export default defineNuxtConfig({
     '@vercel/analytics'
     // "@vite-pwa/nuxt",
   ],
+  fonts: {
+    defaults: {
+      subsets: ["arabic", "latin"],
+      weights: [400, 500, 600, 700],
+      styles: ["normal"],
+    },
+    families: [
+      {
+        name: "IBM Plex Sans Arabic",
+        provider: "google",
+        weights: [400, 500, 600, 700],
+        subsets: ["arabic", "latin"],
+        preload: {
+          subsets: ["arabic", "latin"],
+          weights: [400, 600, 700],
+        },
+      },
+    ],
+  },
   tailwindcss: {
     config: {
       darkMode: "class",

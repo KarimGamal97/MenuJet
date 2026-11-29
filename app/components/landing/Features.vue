@@ -48,9 +48,3 @@
 
 <script setup>
 </script>
-
-<style scoped>
-h3 {
-  font-family: 'Cairo', 'Tajawal', sans-serif;
-}
-</style>

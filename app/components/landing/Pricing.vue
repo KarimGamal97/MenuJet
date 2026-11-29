@@ -513,9 +513,3 @@ const scrollToSection = (sectionId) => {
   }
 }
 </script>
-
-<style scoped>
-#pricing {
-  font-family: 'Cairo', 'Tajawal', sans-serif;
-}
-</style>

@@ -62,7 +62,7 @@ Status snapshot of the project. Update this file whenever a task completes, prog
 - `app/components/landing/TheNavbar.vue` & `i18n/locales/*.json`: added localized `aria-label` (`nav.toggle_menu`) and `aria-expanded` to the mobile menu button.
 - `app/components/landing/HeroShowcase.vue` & `Pricing.vue`: improved WCAG text contrast on placeholder search text, 11px price text (`text-orange-700`), and `/ month` / `/ year` labels (`text-slate-600 dark:text-slate-300`).
 - `app/components/landing/Clients.vue` & `TheFooter.vue`: added larger clickable hit area around slider indicator dots, replaced skipped `<h4>` footer column headings with `<p>`, and strengthened footer copyright text contrast (`text-slate-600 dark:text-slate-300`).
-- `nuxt.config.ts`: added `preconnect` for `fonts.googleapis.com` and `fonts.gstatic.com`, switched `Tajawal` Google Fonts `<link>` to non-blocking `media="print"` + `onload` (with `<noscript>` fallback), and deferred `gtag.js` script injection until after `window.load`.
+- `nuxt.config.ts`: added `@nuxt/fonts` for self-hosted `IBM Plex Sans Arabic` font bundling (`400, 500, 600, 700`, `arabic`/`latin`) with preloaded primary weights and metric fallback across the entire app (replacing `Tajawal`/`Cairo` and external Google Fonts `<link>`), and deferred `gtag.js` script injection until after `window.load`.
 
 ### Pending / To verify
 - Run `npm run build` locally to confirm full production build passes after all changes.

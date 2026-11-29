@@ -89,9 +89,3 @@ const sendWhatsApp = () => {
   window.open(`https://wa.me/201132234124?text=${encodeURIComponent(msg)}`, '_blank')
 }
 </script>
-
-<style scoped>
-#contact {
-  font-family: 'Cairo', sans-serif;
-}
-</style>
