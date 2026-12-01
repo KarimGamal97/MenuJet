@@ -386,6 +386,17 @@ const handleEditFromHistory = (order) => {
   }
 };
 
+const SOCIAL_PREVIEW_BOT_RE =
+  /whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|slackbot|linkedinbot|discordbot/i;
+
+const reqEvent = import.meta.server ? useRequestEvent() : null;
+const requestUserAgent = String(reqEvent?.node?.req?.headers?.["user-agent"] || "");
+const isSocialPreviewBot = import.meta.server && SOCIAL_PREVIEW_BOT_RE.test(requestUserAgent);
+
+if (isSocialPreviewBot && reqEvent?.node?.res) {
+  reqEvent.node.res.setHeader("Cache-Control", "no-store");
+}
+
 const {
   data: restaurant,
   error,
@@ -400,6 +411,10 @@ const {
       .single();
 
     if (pError) throw pError;
+
+    if (isSocialPreviewBot) {
+      return { ...profile, menu_items: [] };
+    }
 
     const { data: items } = await client
       .from("menu_items")

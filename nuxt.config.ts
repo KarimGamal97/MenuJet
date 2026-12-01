@@ -1,3 +1,15 @@
+const STATIC_PAGE_CACHE = {
+  headers: {
+    "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
+  },
+};
+
+const MENU_PAGE_CACHE = {
+  headers: {
+    "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+  },
+};
+
 export default defineNuxtConfig({
   css: ["~/assets/main.css"],
   app: {
@@ -53,6 +65,20 @@ export default defineNuxtConfig({
     },
   },
   compatibilityDate: "2026-03-27",
+  routeRules: {
+    "/": STATIC_PAGE_CACHE,
+    "/en": STATIC_PAGE_CACHE,
+    "/menu/**": MENU_PAGE_CACHE,
+    "/en/menu/**": MENU_PAGE_CACHE,
+    "/faq": STATIC_PAGE_CACHE,
+    "/en/faq": STATIC_PAGE_CACHE,
+    "/privacy": STATIC_PAGE_CACHE,
+    "/en/privacy": STATIC_PAGE_CACHE,
+    "/terms": STATIC_PAGE_CACHE,
+    "/en/terms": STATIC_PAGE_CACHE,
+    "/refund": STATIC_PAGE_CACHE,
+    "/en/refund": STATIC_PAGE_CACHE,
+  },
   modules: [
     "@nuxt/fonts",
     "@nuxtjs/i18n",

@@ -10,14 +10,14 @@ function syncDomTheme(dark: boolean) {
 }
 
 export function useTheme() {
-  const themeCookie = useCookie<ThemeMode>(THEME_COOKIE_NAME, {
-    default: () => "light",
+  const themeCookie = useCookie<ThemeMode | null>(THEME_COOKIE_NAME, {
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  const isDark = computed(() => themeCookie.value === "dark");
+  const theme = computed<ThemeMode>(() => (themeCookie.value === "dark" ? "dark" : "light"));
+  const isDark = computed(() => theme.value === "dark");
 
   const setTheme = (mode: ThemeMode) => {
     themeCookie.value = mode;
@@ -29,7 +29,7 @@ export function useTheme() {
   };
 
   return {
-    theme: themeCookie,
+    theme,
     isDark,
     setTheme,
     toggleTheme,
