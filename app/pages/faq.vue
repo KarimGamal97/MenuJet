@@ -199,13 +199,8 @@ const filteredQuestions = computed(() => {
   })
 })
 
-useHead({
-  title: computed(() => `${t('faq_page.title')} - MenuJet`),
-  meta: [
-    {
-      name: 'description',
-      content: computed(() => t('faq_page.subtitle'))
-    }
-  ]
+usePageSeo({
+  title: () => `${t('faq_page.title')} - MenuJet`,
+  description: () => t('faq_page.subtitle')
 })
 </script>

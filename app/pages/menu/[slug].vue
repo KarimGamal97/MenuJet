@@ -552,19 +552,12 @@ const menuSeoDescription = computed(() => {
     : t("seo.menu_desc_default", { name });
 });
 
-useSeoMeta({
+usePageSeo({
   title: menuSeoTitle,
   description: menuSeoDescription,
-  ogTitle: menuSeoTitle,
-  ogDescription: menuSeoDescription,
-  ogType: "website",
-  ogImage: computed(
-    () => restaurant.value?.logo || "https://getmenujet.com/pwa-512x512.png"
-  ),
-  twitterCard: "summary_large_image",
-  robots: computed(() =>
-    !restaurant.value || isSubscriptionExpired.value ? "noindex, nofollow" : "index, follow"
-  ),
+  image: () => (!isSubscriptionExpired.value ? restaurant.value?.logo : null),
+  robots: () =>
+    !restaurant.value || isSubscriptionExpired.value ? "noindex, nofollow" : "index, follow",
 });
 
 useHead(() => {

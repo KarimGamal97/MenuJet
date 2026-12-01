@@ -52,9 +52,10 @@ Status snapshot of the project. Update this file whenever a task completes, prog
 - `public/robots.txt` blocks `/admin`, `/platform`, `/login`, `/confirm`, `/api/` and points to `/sitemap.xml`.
 - `server/routes/sitemap.xml.ts`: dynamic multilingual XML sitemap covering public pages + active non-expired `/menu/<slug>` pages with `hreflang` (`ar`, `ar-EG`, `ar-SA`, `en`, `x-default`).
 - `app/app.vue`: global dynamic `canonical` and `hreflang` links on public routes; `noindex, nofollow` applied on `admin.vue`, `login.vue`, `confirm.vue`, and expired/missing menus.
-- `app/pages/index.vue`: bilingual `useSeoMeta` + `SoftwareApplication` and `Organization` JSON-LD schemas.
+- `app/composables/usePageSeo.ts`, `index.vue`, `faq.vue`, `privacy.vue`, `terms.vue`, `refund.vue`: centralized Open Graph / Twitter Card helper (`og:title`, `og:description`, `og:url`, `og:image` -> `https://getmenujet.com/og.png?v=1` at `1200x630`, `og:image:secure_url`, `og:image:type`, `og:image:alt`, `twitter:*`) plus `SoftwareApplication` and `Organization` JSON-LD schemas on landing.
+- `public/og.png` & `nuxt.config.ts`: added dedicated `1200x630` social preview card (`public/og.png`, ~81 KB) and updated `app.head` with `theme-color` (`#ea580c`) and `?v=1` favicon/icon links (`favicon.ico`, `pwa-192x192.png`, `pwa-512x512.png`, `apple-touch-icon`).
 - `app/components/landing/StatsSection.vue`: removed `lazy: true` from `useFetch` so SSR HTML renders real numbers instead of `0`, while preserving client-side scroll animation.
-- `app/pages/menu/[slug].vue`, `MenuHeader.vue`, `MenuFooter.vue`: removed `lazy: true` for real SSR menu rendering, added `<h1>` + dynamic SEO meta + `Restaurant`/`Menu` JSON-LD + `Powered by MenuJet` backlink on every menu.
+- `app/pages/menu/[slug].vue`, `MenuHeader.vue`, `MenuFooter.vue`: removed `lazy: true` for real SSR menu rendering, added `<h1>` + `usePageSeo` with WhatsApp-safe raster (`jpg`/`jpeg`/`png`) `?v=1` fallback to `og.png?v=1` + `Restaurant`/`Menu` JSON-LD + `Powered by MenuJet` backlink on every menu.
 
 ### Performance & accessibility
 - Removed `<SplashScreen>` from `app/app.vue` and `menuSplashPending` from `app/pages/menu/[slug].vue` so public `/` and `/menu/[slug]` no longer block FCP/LCP behind the splash overlay.
@@ -65,8 +66,6 @@ Status snapshot of the project. Update this file whenever a task completes, prog
 - `nuxt.config.ts`: added `@nuxt/fonts` for self-hosted `IBM Plex Sans Arabic` font bundling (`400, 500, 600, 700`, `arabic`/`latin`) with preloaded primary weights and metric fallback across the entire app (replacing `Tajawal`/`Cairo` and external Google Fonts `<link>`), and deferred `gtag.js` script injection until after `window.load`.
 
 ### Pending / To verify
-- Run `npm run build` locally to confirm full production build passes after all changes.
-- Generate/upload dedicated `1200x630` `public/og.png` social preview image (currently referencing `/pwa-512x512.png`).
 - Optional Phase 3 SEO landing pages (`/qr-menu`, `/whatsapp-ordering`, `/cashier-system`, `/cafes`, `/restaurants`, `/blog/*`) — requires adding those routes to `supabase.redirectOptions.exclude` in `nuxt.config.ts`.
 - Test cart persistence on a real phone (add items → refresh → cart restored, toast shown, menu opens directly).
 

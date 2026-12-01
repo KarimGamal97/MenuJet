@@ -255,8 +255,6 @@ const props = defineProps({
   },
 })
 
-const { locale } = useI18n()
-
 const stageRef = ref(null)
 const isHovered = ref(false)
 const localX = ref(0)
@@ -331,15 +329,11 @@ const activeX = computed(() => (isHovered.value ? localX.value : props.mouseX * 
 const activeY = computed(() => (isHovered.value ? localY.value : props.mouseY * 0.4))
 
 const phoneTransformStyle = computed(() => {
-  const restTiltZ = locale.value === 'ar' ? 2 : -2
-  const rotY = activeX.value * (isHovered.value ? 9 : 3.5)
-  const rotX = -activeY.value * (isHovered.value ? 7.5 : 2.5)
   const liftY = isHovered.value ? -4 : 0
-  const liftScale = isHovered.value ? 1.025 : 1
-  const rotZ = isHovered.value ? restTiltZ * 0.35 : restTiltZ
+  const liftScale = isHovered.value ? 1.015 : 1
 
   return {
-    transform: `perspective(1200px) translateY(${liftY}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ}deg) scale(${liftScale})`,
+    transform: `translateY(${liftY}px) scale(${liftScale})`,
   }
 })
 

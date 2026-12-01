@@ -151,13 +151,8 @@
 <script setup>
 const { t } = useI18n()
 
-useHead({
-  title: computed(() => `${t('privacy_page.title')} - MenuJet`),
-  meta: [
-    {
-      name: 'description',
-      content: computed(() => t('privacy_page.subtitle'))
-    }
-  ]
+usePageSeo({
+  title: () => `${t('privacy_page.title')} - MenuJet`,
+  description: () => t('privacy_page.subtitle')
 })
 </script>

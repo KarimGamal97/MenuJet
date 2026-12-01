@@ -42,7 +42,7 @@
                 <input v-model="form.restaurant" type="text" :placeholder="$t('contact.restaurant_placeholder')" class="w-full p-4 rounded-xl border border-gray-200 dark:border-slate-700 text-gray-900 dark:text-white dark:placeholder-slate-400 outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all bg-gray-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-800" required>
               </div>
               
-              <PrimaryButton type="submit" class="w-full !py-4 !px-4 sm:!px-8 !rounded-xl !text-base sm:!text-xl mt-4 whitespace-nowrap">
+              <PrimaryButton type="submit" class="w-full !py-4 !px-4 sm:!px-8 !rounded-xl !text-base sm:!text-xl mt-4 whitespace-nowrap !bg-none !bg-[#25D366] hover:!bg-[#1ebe5d] !shadow-[#25D366]/30 hover:!shadow-[#25D366]/50">
                 <BaseIcon name="whatsapp" solid class="w-6 h-6" />
                 {{ $t('contact.cta') }}
               </PrimaryButton>

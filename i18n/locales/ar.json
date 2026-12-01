@@ -166,7 +166,7 @@
     }
   },
   "contact": {
-    "title": "جاهز تطور مطعمك؟",
+    "title": "جاهز تطور مكانك؟",
     "subtitle": "سيب بياناتك وهنكلمك نفعلك حسابك المجاني فوراً",
     "name_placeholder": "الاسم",
     "restaurant_placeholder": "اسم المطعم",
@@ -1067,11 +1067,11 @@
     "link_pricing": "الباقات والأسعار",
     "link_faq": "الأسئلة الشائعة",
     "link_demo": "طلب تجربة مجانية",
-    "col_legal": "القوانين والشفافية",
+    "col_legal": "القوانين",
     "link_privacy": "سياسة الخصوصية",
     "link_terms": "الشروط والأحكام",
     "link_refund": "سياسة الاسترجاع",
-    "col_support": "الدعم والحساب",
+    "col_support": "الحساب و الدعم",
     "link_login": "تسجيل الدخول",
     "link_register": "إنشاء حساب جديد",
     "link_whatsapp": "واتساب الدعم الفني",

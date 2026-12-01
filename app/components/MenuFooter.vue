@@ -1,6 +1,6 @@
 <template>
   <footer class="py-6 text-center relative z-10 select-none">
-    <div class="flex items-center justify-center gap-1.5 text-xs font-bold text-gray-400">
+    <div dir="ltr" class="flex items-center justify-center gap-1.5 text-xs font-bold text-gray-400">
       <span>Powered by</span>
       <NuxtLink
         to="/"

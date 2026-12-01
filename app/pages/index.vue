@@ -27,22 +27,9 @@ const { t, locale } = useI18n();
 const seoTitle = computed(() => t("seo.home_title"));
 const seoDesc = computed(() => t("seo.home_desc"));
 
-const pageUrl = computed(() =>
-  locale.value === "ar" ? "https://getmenujet.com/" : "https://getmenujet.com/en"
-);
-
-useSeoMeta({
+usePageSeo({
   title: seoTitle,
   description: seoDesc,
-  ogTitle: seoTitle,
-  ogDescription: seoDesc,
-  ogType: "website",
-  ogUrl: pageUrl,
-  ogImage: "https://getmenujet.com/pwa-512x512.png",
-  twitterCard: "summary_large_image",
-  twitterTitle: seoTitle,
-  twitterDescription: seoDesc,
-  twitterImage: "https://getmenujet.com/pwa-512x512.png",
 });
 
 useHead(() => ({

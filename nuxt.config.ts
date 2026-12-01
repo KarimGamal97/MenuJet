@@ -18,11 +18,36 @@ export default defineNuxtConfig({
           `,
         },
       ],
+      meta: [
+        { name: "theme-color", content: "#ea580c" },
+      ],
       link: [
         {
           rel: "icon",
           type: "image/x-icon",
-          href: "/favicon.ico",
+          href: "/favicon.ico?v=1",
+        },
+        {
+          rel: "shortcut icon",
+          type: "image/x-icon",
+          href: "/favicon.ico?v=1",
+        },
+        {
+          rel: "icon",
+          type: "image/png",
+          sizes: "192x192",
+          href: "/pwa-192x192.png?v=1",
+        },
+        {
+          rel: "icon",
+          type: "image/png",
+          sizes: "512x512",
+          href: "/pwa-512x512.png?v=1",
+        },
+        {
+          rel: "apple-touch-icon",
+          sizes: "192x192",
+          href: "/pwa-192x192.png?v=1",
         },
       ],
     },
