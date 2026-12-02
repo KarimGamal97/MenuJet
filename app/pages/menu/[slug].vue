@@ -42,6 +42,12 @@
       />
 
       <template v-else>
+        <DemoModeBar
+          v-if="restaurant.is_builtin_demo"
+          v-model="demoModeOverride"
+          :locale="locale"
+        />
+
         <MenuHeader
           :restaurant="restaurant"
           :locale="locale"
@@ -346,10 +352,12 @@
 
 <script setup>
 import { buildWhatsAppUrl } from "~/utils/helpers";
+import { buildDemoRestaurant, isBuiltinDemoSlug } from "~/utils/demoMenus";
 
 const { locale, t } = useI18n();
 const route = useRoute();
 const client = useSupabaseClient();
+const demoModeOverride = ref("pro");
 const { $toast } = useNuxtApp();
 const { cartCount, totalPrice, startEditingOrder, initCartForRestaurant } = useCart();
 
@@ -404,10 +412,15 @@ const {
 } = await useAsyncData(
   `menu-${route.params.slug}`,
   async () => {
+    const currentSlug = String(route.params.slug || "");
+    if (isBuiltinDemoSlug(currentSlug)) {
+      return buildDemoRestaurant(currentSlug, locale.value);
+    }
+
     const { data: profile, error: pError } = await client
       .from("profiles")
       .select("*, plans(*)")
-      .eq("slug", route.params.slug)
+      .eq("slug", currentSlug)
       .single();
 
     if (pError) throw pError;
@@ -423,6 +436,7 @@ const {
 
     return { ...profile, menu_items: items || [] };
   },
+  { watch: [locale] },
 );
 
 const primaryColor = computed(
@@ -479,7 +493,7 @@ onMounted(() => {
     const slug = String(route.params.slug || "").trim();
     const visitSource = route.query.source === "qr" ? "qr" : "direct";
     const trackVisitOnce = () => {
-      if (!slug || !restaurant.value?.user_id || isSubscriptionExpired.value) return;
+      if (!slug || !restaurant.value?.user_id || restaurant.value?.is_builtin_demo || isSubscriptionExpired.value) return;
       const visitKey = `menujet_visit_${slug}_${visitSource}`;
       try {
         if (window.sessionStorage.getItem(visitKey)) return;
@@ -572,12 +586,14 @@ usePageSeo({
   description: menuSeoDescription,
   image: () => (!isSubscriptionExpired.value ? restaurant.value?.logo : null),
   robots: () =>
-    !restaurant.value || isSubscriptionExpired.value ? "noindex, nofollow" : "index, follow",
+    !restaurant.value || restaurant.value.is_builtin_demo || isSubscriptionExpired.value
+      ? "noindex, nofollow"
+      : "index, follow",
 });
 
 useHead(() => {
   const r = restaurant.value;
-  if (!r || isSubscriptionExpired.value) return {};
+  if (!r || isSubscriptionExpired.value || r.is_builtin_demo) return {};
   const slug = encodeURIComponent(String(r.slug || route.params.slug || ""));
   const topItems = (r.menu_items || [])
     .filter((i) => i?.available !== false && i?.name)
@@ -625,13 +641,19 @@ useHead(() => {
   };
 });
 
-const activePlanId = computed(() =>
-  isActiveTrialCheck(restaurant.value) ? "pro" : resolvePlanId(restaurant.value)
-);
+const activePlanId = computed(() => {
+  if (restaurant.value?.is_builtin_demo) {
+    return demoModeOverride.value === "pro" ? "pro" : "basic";
+  }
+  return isActiveTrialCheck(restaurant.value) ? "pro" : resolvePlanId(restaurant.value);
+});
 
 // Ordering enabled toggle from restaurant settings
 const isWhatsappOrderingAllowed = computed(() => {
   if (!restaurant.value || isSubscriptionExpired.value) return false;
+  if (restaurant.value.is_builtin_demo) {
+    return demoModeOverride.value === "pro";
+  }
   const p = restaurant.value;
   const allowsWhatsapp =
     activePlanId.value === "pro" ||
@@ -721,6 +743,9 @@ const shouldDisplayBioHub = computed(() => {
 });
 
 const isOrderingEnabled = computed(() => {
+  if (restaurant.value?.is_builtin_demo) {
+    return demoModeOverride.value !== "browse";
+  }
   return restaurant.value?.whatsapp_ordering_enabled !== false;
 });
 

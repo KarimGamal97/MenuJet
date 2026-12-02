@@ -274,6 +274,16 @@ const categoryPresets = computed(() => [
     label: t("login.preset_sweets"),
     categories: ["حلويات شرقية", "تورت وجاتوه", "وافل وكريب", "مشروبات"],
   },
+  {
+    id: "store",
+    label: t("login.preset_store"),
+    categories: ["وصل حديثاً", "الأكثر مبيعاً", "عروض وباقات", "إكسسوارات وهدايا"],
+  },
+  {
+    id: "services",
+    label: t("login.preset_services"),
+    categories: ["الخدمات الأساسية", "باقات التوفير", "عروض خاصة", "خدمات إضافية"],
+  },
 ]);
 
 const goToStep2 = () => {

@@ -9,9 +9,9 @@
   },
   "hero": {
     "eyebrow": "14-Day Free Trial — Plans starting at 250 EGP/mo",
-    "title_part1": "Smart QR Menu That Boosts Orders",
+    "title_part1": "Smart QR Menu & Catalog That Grows Sales",
     "title_part2": "With 0% Commission",
-    "subtitle": "Save printing costs, update prices in seconds, and receive orders via WhatsApp and Cashier with ease.",
+    "subtitle": "Whether you run a restaurant, cafe, online store, salon, or any business with a price list — showcase your items or services, update prices in seconds, and receive WhatsApp orders with ease.",
     "cta_start": "Start 14-Day Free Trial",
     "cta_demo": "View Live Menu",
     "cta_download": "Download App",
@@ -49,18 +49,18 @@
   "features": {
     "title_part1": "How It",
     "title_part2": "Works?",
-    "subtitle": "Four simple steps from registration to the first table scan.",
+    "subtitle": "Four simple steps from sign-up to your first customer order.",
     "step1": {
       "title": "Create Your Account",
       "desc": "Sign up for free and access your dashboard in minutes."
     },
     "step2": {
-      "title": "Add Your Items",
-      "desc": "Categories, photos, prices, and deals — no technical skills needed."
+      "title": "Add Products or Services",
+      "desc": "Categories, photos, prices, sizes, and offers — no technical skills needed."
     },
     "step3": {
-      "title": "Print QR Code",
-      "desc": "Download the code and place it on tables or at the entrance."
+      "title": "Print QR or Share Link",
+      "desc": "Place your QR code at your location or share your link on Instagram & WhatsApp."
     },
     "step4": {
       "title": "Customers Scan",
@@ -69,7 +69,7 @@
   },
   "pricing": {
     "title": "Choose the Perfect Plan for You",
-    "subtitle": "Select the plan that fits your restaurant needs and budget — 0% commission on all orders",
+    "subtitle": "Select the plan that fits your business needs and budget — 0% commission on all orders",
     "currency_egp": "Egyptian Pound",
     "currency_sar": "Saudi Riyal",
     "symbol_egp": "EGP",
@@ -166,10 +166,10 @@
     }
   },
   "contact": {
-    "title": "Ready to upgrade your restaurant?",
+    "title": "Ready to grow your business?",
     "subtitle": "Leave your details and we'll contact you to activate your free account immediately.",
     "name_placeholder": "Name",
-    "restaurant_placeholder": "Restaurant Name",
+    "restaurant_placeholder": "Your Business Name",
     "cta": "Request Demo on WhatsApp",
     "feature_1": "Free Full Menu Setup",
     "feature_2": "0% Commission on All Orders",
@@ -192,21 +192,21 @@
     "error_identifier": "Please enter a valid phone number or email",
     "error_credentials": "Invalid phone/email or password",
     "success": "Welcome back!",
-    "signup_title": "Create New Restaurant Account",
+    "signup_title": "Create Your Business Account",
     "signup_subtitle": "Start your 14-day free trial now, no credit card required",
     "tab_signin": "Log In",
     "tab_signup": "New Free Trial",
     "google_signup": "Quick Sign Up with Google",
     "google_signin": "Sign In with Google",
     "or_email": "Or with email",
-    "business_name_placeholder": "Restaurant or cafe name (e.g. Burger Shop)",
+    "business_name_placeholder": "Your business name (e.g. Rawaaq Roastery / Misk Boutique)",
     "signup_submit": "Create Account & Start Free Trial",
     "have_account_toggle": "Already have an account? Click here to sign in",
     "no_account_toggle": "Don't have an account? Click here to start free trial",
-    "error_business_name_required": "Restaurant name is required",
-    "default_business_name": "New Restaurant",
+    "error_business_name_required": "Business name is required",
+    "default_business_name": "New Business",
     "error_signup_generic": "An error occurred while creating your account",
-    "signup_success": "Your account is created and your restaurant is ready!",
+    "signup_success": "Your account is created and your digital menu is ready!",
     "signup_email_confirmation": "Account created successfully! Please check your email to confirm registration then log in.",
     "unexpected_error": "An unexpected error occurred, please try again later",
     "error_google_failed": "Google sign-in failed",
@@ -225,6 +225,8 @@
     "preset_burger": "Burger & Sandwiches",
     "preset_cafe": "Cafe & Drinks",
     "preset_sweets": "Desserts & Bakery",
+    "preset_store": "Online Store & Products",
+    "preset_services": "Services & Salons",
     "menu_color_label": "Primary Menu Color",
     "order_mode_label": "Menu Ordering Mode",
     "mode_orders": "Accept Orders",
@@ -1056,7 +1058,7 @@
     "q14_a": "Yes. It fits cafes, dessert shops, bakeries, cloud kitchens, and any business with a price list, supporting fixed pricing, sizes (Small/Medium/Large), or weight and quantity options."
   },
   "landing_footer": {
-    "desc": "The comprehensive platform for restaurants and cafes to convert paper menus into fast, smart digital menus with QR codes and 0% commission.",
+    "desc": "The all-in-one platform to turn your price list or products into a fast smart QR menu & catalog with 0% commission.",
     "badge_commission": "0% Commission on Orders",
     "badge_support": "24/7 Technical Support",
     "social_facebook": "Facebook Page",
@@ -1080,9 +1082,9 @@
   },
   "clients": {
     "badge": "Success Partners",
-    "title_part1": "Restaurants & Cafes",
+    "title_part1": "Businesses & Brands",
     "title_part2": "Trusting MenuJet",
-    "subtitle": "Explore live digital menus successfully operating with our partners and experience seamless ordering",
+    "subtitle": "Explore live digital menus and catalogs operating with our partners and experience seamless browsing and ordering",
     "view_menu": "View Live Menu",
     "tamim_name": "Tamim Restaurant",
     "tamim_desc": "Oriental Cuisine & Grills",
@@ -1095,31 +1097,31 @@
     "badge": "Numbers That Speak",
     "title_part1": "Built To",
     "title_part2": "Grow Your Sales",
-    "subtitle": "Consistent sales growth for partner restaurants and cafes with minimal overhead and zero commissions",
+    "subtitle": "Consistent sales growth for partner businesses with minimal overhead and zero commissions",
     "sales": {
       "unit": "EGP",
-      "title": "Restaurant Sales Processed",
+      "title": "Sales Processed on Platform",
       "desc": "Direct WhatsApp & cashier orders with zero commission"
     },
     "items": {
       "title": "Active Menu Items",
-      "desc": "Dishes and drinks managed and updated live"
+      "desc": "Products and services managed and updated live"
     },
     "commission": {
       "value": "0%",
       "title": "Order Commission",
-      "desc": "Keep 100% of your restaurant revenue"
+      "desc": "Keep 100% of your business revenue"
     },
     "setup": {
       "unit": "Mins",
-      "title": "To Launch Your Menu",
+      "title": "To Launch Your Digital Menu",
       "desc": "Live on mobile & WhatsApp in minutes"
     },
     "cta": "Start Your Free Trial Now"
   },
   "floating": {
     "whatsapp_label": "Chat with us on WhatsApp",
-    "whatsapp_message": "Hello MenuJet team, I would like to inquire about the digital menu.",
+    "whatsapp_message": "Hello MenuJet team, I would like to inquire about a digital menu & catalog for my business.",
     "back_to_top": "Back to top"
   },
   "demo_video": {
@@ -1127,12 +1129,46 @@
     "title_part1": "See",
     "title_highlight": "MenuJet",
     "title_part2": "in Action",
-    "subtitle": "Watch the full journey from launching your digital menu to receiving customer orders via QR and WhatsApp.",
+    "subtitle": "Watch the full journey from launching your digital menu or catalog to receiving orders via QR and WhatsApp.",
     "unsupported": "Your browser does not support video playback."
   },
+  "use_cases": {
+    "badge": "Built for Any Business",
+    "title_part1": "Whatever You Sell,",
+    "title_part2": "Preview It Live",
+    "subtitle": "Pick an industry close to yours and test the live catalog, pricing, and mobile ordering experience.",
+    "open_demo": "Explore Demo",
+    "plan_switch_note": "Toggle between Pro, Basic, and Browse-Only modes using the top bar inside any demo.",
+    "demos": {
+      "restaurant_cat": "Restaurants & Grills",
+      "restaurant_name": "El-Zaeem Grills",
+      "cafe_cat": "Specialty Cafes",
+      "cafe_name": "Rawaaq Roastery",
+      "bakery_cat": "Bakeries & Patisserie",
+      "bakery_name": "Karam Patisserie",
+      "kitchen_cat": "Home & Cloud Kitchens",
+      "kitchen_name": "Sofret Hanem",
+      "market_cat": "Fresh Markets & Spices",
+      "market_name": "Al-Waha Market",
+      "store_cat": "Online Stores & Brands",
+      "store_name": "Misk Gifts Boutique",
+      "salon_cat": "Salons & Beauty",
+      "salon_name": "Fayrouz Beauty House",
+      "services_cat": "Home & Maintenance Care",
+      "services_name": "Enjaz Home Care"
+    }
+  },
+  "demo_bar": {
+    "label": "Interactive Demo Mode:",
+    "pro": "Pro (WhatsApp + Pay)",
+    "basic": "Basic (Cashier Orders)",
+    "browse": "Browse Only",
+    "cta": "Create Yours Free",
+    "order_simulated": "Demo order simulated successfully!"
+  },
   "seo": {
-    "home_title": "MenuJet | Smart QR Menu for Restaurants & Cafes — 0% Commission",
-    "home_desc": "Launch your smart QR digital menu in minutes. Accept dine-in and delivery orders via WhatsApp and Cashier with 0% commission. 14-day free trial.",
+    "home_title": "MenuJet | Smart QR Menu & Catalog for Your Business — 0% Commission",
+    "home_desc": "Create a smart QR menu or product catalog for your business (restaurant, cafe, online store, salon, or services) in 5 minutes with 0% commission. 14-day free trial.",
     "basic_plan_name": "Basic Plan",
     "pro_plan_name": "Pro Plan",
     "confirm_title": "Confirming Sign In | MenuJet",

@@ -1,5 +1,6 @@
 import instapayLogo from '~/assets/instapay-logo.png'
 import vodafoneCashLogo from '~/assets/vodafone-cash-logo.png'
+import { isBuiltinDemoSlug } from '~/utils/demoMenus'
 
 interface CheckoutProps {
   whatsappNumber: string
@@ -262,6 +263,32 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
 
     if (hasError) return
 
+    if (isBuiltinDemoSlug(props.restaurantSlug)) {
+      const demoOrderNum = '101'
+      orderNumber.value = demoOrderNum
+      addOrder({
+        id: demoOrderNum,
+        dbId: null,
+        restaurantId: props.restaurantUserId || props.restaurantSlug,
+        restaurantSlug: props.restaurantSlug,
+        items: [...cart.value],
+        total: totalPrice.value,
+        type: 'cashier',
+        status: 'pending',
+        time: new Date().toISOString(),
+        customer: { phone: cashierPhone.value.trim() },
+      })
+      showCashierCheckout.value = false
+      showCashierModal.value = true
+      setTimeout(() => {
+        clearCart()
+        cancelEditingOrder()
+        onClose()
+        $toast?.success(t('demo_bar.order_simulated'))
+      }, 300)
+      return
+    }
+
     isSubmitting.value = true
 
     try {
@@ -457,6 +484,38 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     }
 
     if (hasError) return
+
+    if (isBuiltinDemoSlug(props.restaurantSlug)) {
+      const link = whatsappLink.value
+      const isMobile =
+        typeof navigator !== 'undefined' &&
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+      if (isMobile) {
+        window.location.href = link
+      } else {
+        window.open(link, '_blank')
+      }
+      addOrder({
+        id: 'DEMO-' + Date.now().toString().slice(-4),
+        dbId: null,
+        restaurantId: props.restaurantUserId || props.restaurantSlug,
+        restaurantSlug: props.restaurantSlug,
+        items: [...cart.value],
+        total: totalPrice.value,
+        type: 'whatsapp',
+        status: 'pending',
+        time: new Date().toISOString(),
+        customer: { ...customerForm.value },
+      })
+      $toast?.success(t('demo_bar.order_simulated'))
+      setTimeout(() => {
+        clearCart()
+        cancelEditingOrder()
+        showWhatsappCheckout.value = false
+        onClose()
+      }, 300)
+      return
+    }
 
     isSubmitting.value = true
     let nextOrderNum: number | string | null = null
