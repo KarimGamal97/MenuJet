@@ -1130,7 +1130,10 @@
     "title_highlight": "MenuJet",
     "title_part2": "in Action",
     "subtitle": "Watch the full journey from launching your digital menu or catalog to receiving orders via QR and WhatsApp.",
-    "unsupported": "Your browser does not support video playback."
+    "unsupported": "Your browser does not support video playback.",
+    "cover_title": "How MenuJet works in 4 simple steps",
+    "play_cta": "Play with sound",
+    "duration": "0:48"
   },
   "use_cases": {
     "badge": "Built for Any Business",
