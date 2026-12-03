@@ -9,6 +9,7 @@
       <LandingUseCasesDemos />
       <LandingClients />
       <LandingStatsSection />
+      <LandingCapabilities />
       <LandingFeatures />
       <LandingDemoVideo />
       <LandingPricing />

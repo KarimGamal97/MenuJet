@@ -15,8 +15,8 @@
         class="relative bg-white rounded-t-[2.5rem] sm:rounded-[2.5rem] w-full max-w-md shadow-2xl z-10 max-h-[95vh] flex flex-col overflow-hidden"
       >
         <div class="px-8 pt-8 pb-4 border-b border-gray-50 sticky top-0 bg-white z-20">
-          <h2 class="text-2xl font-black text-gray-800 mb-1">{{ $t("cart.checkout_title") }}</h2>
-          <p class="text-xs text-gray-400 font-bold">{{ $t("cart.checkout_subtitle_whatsapp") }}</p>
+          <h2 class="text-2xl font-black text-gray-800 mb-1">{{ modeLabel("checkout_title") }}</h2>
+          <p class="text-xs text-gray-400 font-bold">{{ modeLabel("checkout_subtitle_whatsapp") }}</p>
         </div>
 
         <div class="flex-1 overflow-y-auto px-8 py-6 space-y-6 custom-scrollbar pb-10">
@@ -52,7 +52,7 @@
 
           <div>
             <label class="block text-[10px] font-black uppercase tracking-wider text-gray-400 mb-3 text-right">
-              {{ $t("cart.delivery_method") }}
+              {{ modeLabel("delivery_method") }}
             </label>
             <div class="flex gap-3">
               <button
@@ -65,7 +65,7 @@
                 ]"
               >
                 <BaseIcon name="map-pin" class="w-4 h-4" />
-                {{ $t("cart.delivery") }}
+                {{ modeLabel("delivery") }}
               </button>
               <button
                 @click="updateField('method', 'استلام من المحل')"
@@ -77,15 +77,15 @@
                 ]"
               >
                 <BaseIcon name="store" class="w-4 h-4" />
-                {{ $t("cart.pickup_store") }}
+                {{ modeLabel("pickup_store") }}
               </button>
             </div>
           </div>
 
           <div v-if="customerForm.method === 'توصيل'" class="mt-4 pt-6 border-t border-gray-100 animate-in fade-in slide-in-from-top-4 duration-500">
             <div class="text-right mb-5">
-              <h3 class="font-black text-gray-800 text-lg">{{ $t("cart.delivery_select_title") }}</h3>
-              <p class="text-[11px] text-gray-400 font-bold mt-1">{{ $t("cart.delivery_select_subtitle") }}</p>
+              <h3 class="font-black text-gray-800 text-lg">{{ modeLabel("delivery_select_title") }}</h3>
+              <p class="text-[11px] text-gray-400 font-bold mt-1">{{ modeLabel("delivery_select_subtitle") }}</p>
             </div>
 
             <template v-if="deliveryAreas && deliveryAreas.length > 0">
@@ -132,7 +132,7 @@
 
             <p v-if="errors.deliveryArea" class="text-xs text-red-500 font-bold mt-4 text-center bg-red-50 py-2 rounded-xl border border-red-100">{{ errors.deliveryArea }}</p>
 
-            <div v-if="selectedDeliveryArea" class="mt-6 pt-6 border-t border-gray-100 animate-in fade-in slide-in-from-top-4 duration-500 text-right">
+            <div v-if="selectedDeliveryArea || !deliveryAreas?.length" class="mt-6 pt-6 border-t border-gray-100 animate-in fade-in slide-in-from-top-4 duration-500 text-right">
               <label :class="['block text-[10px] font-black uppercase tracking-wider mb-2', errors.addressDetail ? 'text-red-500' : 'text-gray-400']">
                 {{ $t("cart.address_detail_label") }}
               </label>
@@ -244,7 +244,7 @@
             ></div>
             <template v-else>
               <BaseIcon name="whatsapp" class="w-6 h-6 fill-current" />
-              {{ $t("cart.confirm_whatsapp") }}
+              {{ modeLabel("confirm_whatsapp") }}
             </template>
           </button>
           <button
@@ -287,6 +287,7 @@ interface CustomerForm {
 const props = defineProps<{
   open: boolean
   primaryColor: string
+  businessType?: string
   phoneNumberEnabled: boolean
   deliveryAreas: DeliveryArea[]
   selectedDeliveryArea: DeliveryArea | null
@@ -296,6 +297,8 @@ const props = defineProps<{
   errors: Record<string, string>
   isSubmitting: boolean
 }>()
+
+const { label: modeLabel } = useBusinessMode(() => props.businessType)
 
 const emit = defineEmits<{
   close: []

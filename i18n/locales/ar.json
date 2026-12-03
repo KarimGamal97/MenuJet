@@ -713,6 +713,7 @@
     "browse_only_notice": "عرض المنيو فقط — اطلب مباشرة داخل المكان"
   },
   "nav": {
+    "capabilities": "المزايا",
     "features": "كيف يعمل",
     "faqs": "الأسئلة الشائعة",
     "pricing": "الباقات",
@@ -1180,5 +1181,168 @@
     "menu_desc_with_cats": "تصفح منيو {name} الإلكتروني بالأسعار ({cats}) واطلب أونلاين بسهولة عبر MenuJet.",
     "menu_desc_default": "تصفح منيو {name} الإلكتروني والأسعار المحدثة لحظياً عبر MenuJet.",
     "menu_items_section": "الأصناف"
+  },
+  "business_modes": {
+    "selector_label": "نوع النشاط",
+    "selector_hint": "يضبط أسماء الأزرار والسلة ولوحة التحكم تلقائياً لتناسب طبيعة مشروعك",
+    "products_title": "منتجات ومأكولات",
+    "products_desc": "مطاعم، كافيهات، مخابز، متاجر، سوبر ماركت",
+    "services_title": "خدمات وحجوزات",
+    "services_desc": "صالونات، صيانة منزلية، عيادات، شركات خدمات",
+    "products": {
+      "add_to_cart": "أضف للسلة",
+      "cart_title": "طلبك",
+      "cart_empty": "سلة الطلبات فارغة",
+      "clear_cart": "تفريغ السلة",
+      "order_whatsapp": "اطلب عبر واتساب",
+      "order_cashier": "اطلب عند الكاشير",
+      "checkout_title": "تفاصيل الطلب",
+      "checkout_subtitle_whatsapp": "أدخل بياناتك لإرسال الطلب عبر واتساب",
+      "confirm_whatsapp": "تأكيد وإرسال للواتساب",
+      "delivery_method": "طريقة الاستلام",
+      "delivery": "توصيل",
+      "pickup_store": "استلام من المحل",
+      "delivery_select_title": "اختر منطقة التوصيل",
+      "delivery_select_subtitle": "حدد منطقتك لحساب تكلفة التوصيل",
+      "delivery_cost_label": "رسوم التوصيل",
+      "cashier_title": "تم استلام طلبك بنجاح!",
+      "cashier_subtitle": "احتفظ برقم الطلب وتوجه للكاشير",
+      "confirm_order": "تأكيد الطلب",
+      "confirm_order_prompt": "هل أنت متأكد من إرسال طلبك الآن؟",
+      "whatsapp_msg_header": "طلب جديد",
+      "whatsapp_details_title": "تفاصيل الطلب:",
+      "whatsapp_method_label": "الاستلام",
+      "history_title": "طلباتي",
+      "history_empty": "لا توجد طلبات سابقة بعد",
+      "about_business": "عن المكان",
+      "browse_only_notice": "عرض الأسعار فقط — اطلب مباشرة داخل المكان",
+      "business_name_label": "اسم النشاط / المطعم",
+      "business_name_placeholder": "مثال: مشويات الزعيم أو متجر النور",
+      "nav_catalog": "المنيو",
+      "nav_items": "الأصناف",
+      "nav_sections": "الأقسام",
+      "nav_orders": "الطلبات",
+      "menu_title": "إدارة الأصناف",
+      "add_item": "إضافة صنف",
+      "add_modal_title": "إضافة صنف جديد",
+      "edit_modal_title": "تعديل الصنف",
+      "item_name_label": "اسم الصنف",
+      "categories_title": "أقسام المنيو",
+      "categories_subtitle": "أضف، عدّل، أو رتّب أقسام المنيو الخاص بنشاطك بسهولة",
+      "go_to_items": "إدارة الأصناف",
+      "live_orders_title": "الطلبات الحالية",
+      "delivery_areas_title": "مناطق التوصيل وأسعارها",
+      "enable_whatsapp_ordering": "تفعيل الطلب عبر واتساب",
+      "enable_cashier_ordering": "تفعيل الطلب عند الكاشير",
+      "settings_tab_delivery": "التوصيل والدفع",
+      "settings_tab_operations": "التشغيل والطلبات",
+      "items_label": "إجمالي الأصناف",
+      "items_unit": "صنف",
+      "orders_label": "إجمالي الطلبات",
+      "orders_unit": "طلب"
+    },
+    "services": {
+      "add_to_cart": "اختر الخدمة",
+      "cart_title": "حجزك",
+      "cart_empty": "لم تختر أي خدمة بعد",
+      "clear_cart": "مسح الاختيارات",
+      "order_whatsapp": "احجز عبر واتساب",
+      "order_cashier": "تأكيد في الاستقبال",
+      "checkout_title": "تفاصيل الحجز",
+      "checkout_subtitle_whatsapp": "أدخل بياناتك لتأكيد الحجز عبر واتساب",
+      "confirm_whatsapp": "تأكيد الحجز عبر واتساب",
+      "delivery_method": "مكان تقديم الخدمة",
+      "delivery": "زيارة منزلية",
+      "pickup_store": "زيارة الفرع",
+      "delivery_select_title": "اختر منطقتك للزيارة المنزلية",
+      "delivery_select_subtitle": "حدد منطقتك لحساب رسوم الانتقال",
+      "delivery_cost_label": "رسوم الانتقال",
+      "cashier_title": "تم تسجيل حجزك بنجاح!",
+      "cashier_subtitle": "احتفظ برقم الحجز وتوجه للاستقبال",
+      "confirm_order": "تأكيد الحجز",
+      "confirm_order_prompt": "هل أنت متأكد من تأكيد حجزك الآن؟",
+      "whatsapp_msg_header": "طلب حجز خدمة جديد",
+      "whatsapp_details_title": "الخدمات المختارة:",
+      "whatsapp_method_label": "مكان الخدمة",
+      "history_title": "حجوزاتي",
+      "history_empty": "لا توجد حجوزات سابقة بعد",
+      "about_business": "عن المكان",
+      "browse_only_notice": "عرض الخدمات والأسعار فقط — تواصل معنا للحجز",
+      "business_name_label": "اسم المركز / النشاط",
+      "business_name_placeholder": "مثال: بيوتي سبا أو الأسطى للخدمات",
+      "nav_catalog": "الخدمات",
+      "nav_items": "قائمة الخدمات",
+      "nav_sections": "أقسام الخدمات",
+      "nav_orders": "الحجوزات والطلبات",
+      "menu_title": "إدارة الخدمات",
+      "add_item": "إضافة خدمة",
+      "add_modal_title": "إضافة خدمة جديدة",
+      "edit_modal_title": "تعديل الخدمة",
+      "item_name_label": "اسم الخدمة",
+      "categories_title": "أقسام الخدمات",
+      "categories_subtitle": "أضف، عدّل، أو رتّب أقسام خدماتك بسهولة",
+      "go_to_items": "إدارة الخدمات",
+      "live_orders_title": "الحجوزات والطلبات الحالية",
+      "delivery_areas_title": "مناطق الزيارات المنزلية ورسوم الانتقال",
+      "enable_whatsapp_ordering": "تفعيل الحجز عبر واتساب",
+      "enable_cashier_ordering": "تفعيل الحجز داخل الفرع",
+      "settings_tab_delivery": "الزيارات والدفع",
+      "settings_tab_operations": "التشغيل والحجوزات",
+      "items_label": "إجمالي الخدمات",
+      "items_unit": "خدمة",
+      "orders_label": "إجمالي الحجوزات",
+      "orders_unit": "حجز"
+    }
+  },
+  "capabilities": {
+    "badge": "المزايا",
+    "title_line1": "كل ما يحتاجه مشروعك،",
+    "title_line2": "من المنيو حتى إدارة الطلبات",
+    "subtitle": "كل أدوات MenuJet في مكان واحد، مصممة لزيادة مبيعاتك وتوفير وقتك يومياً.",
+    "stat_number": "+50",
+    "stat_label": "ميزة في منصة واحدة متكاملة",
+    "stat_caption": "أهم الأدوات التي يعتمد عليها عملاؤنا يومياً — وتعمل كلها من لوحة تحكم واحدة.",
+    "items": {
+      "zero_commission": {
+        "title": "طلبات وحجوزات بدون عمولة",
+        "desc": "الطلب يصلك مباشرة، وأرباحك لك 100% بدون أي نسبة أو رسوم خفية."
+      },
+      "whatsapp_orders": {
+        "title": "الطلب والحجز عبر واتساب",
+        "desc": "رسالة واتساب مرتبة بالأصناف والإضافات والعنوان والأسعار بضغطة واحدة."
+      },
+      "live_cashier": {
+        "title": "شاشة الكاشير والطلبات الحية",
+        "desc": "تنبيه صوتي فوري لكل طلب جديد مع ترقيم تلقائي وتنظيم للشيفتات."
+      },
+      "qr_stand": {
+        "title": "كود QR جاهز للطباعة",
+        "desc": "ستاند QR باسم وشعار مشروعك يفتح المنيو على موبايل العميل في ثانية."
+      },
+      "epayments": {
+        "title": "دفع بإنستاباي وفودافون كاش",
+        "desc": "نسخ رقم التحويل بضغطة واحدة داخل شاشة الطلب مع تأكيد سريع."
+      },
+      "delivery_areas": {
+        "title": "مناطق التوصيل والزيارات",
+        "desc": "حدد مناطقك وأسعار التوصيل أو الانتقال لتُحسب تلقائياً في الإجمالي."
+      },
+      "smart_offers": {
+        "title": "العروض والخصومات الفورية",
+        "desc": "أضف السعر قبل وبعد ليظهر قسم العروض ونسبة الخصم تلقائياً لعملائك."
+      },
+      "analytics": {
+        "title": "إحصائيات المبيعات ومسح QR",
+        "desc": "تابع أكثر الأصناف طلباً، أوقات الذروة، وعدد زيارات المنيو يوم بيوم."
+      },
+      "team_roles": {
+        "title": "إدارة الموظفين والصلاحيات",
+        "desc": "أضف حسابات للكاشير والمشرفين بصلاحيات محددة لكل دور بأمان."
+      },
+      "bio_hub": {
+        "title": "صفحة روابط Bio Hub متكاملة",
+        "desc": "صفحة واحدة تجمع المنيو وواتساب وخريطة المكان وحسابات السوشيال ميديا."
+      }
+    }
   }
 }

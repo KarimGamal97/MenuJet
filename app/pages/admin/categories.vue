@@ -9,10 +9,10 @@
           </div>
           <div>
             <h2 class="text-2xl font-bold text-gray-800">
-              {{ $t("admin.categories_page_title") }}
+              {{ modeLabel("categories_title") }}
             </h2>
             <p class="text-sm text-gray-400 font-bold mt-1">
-              {{ $t("admin.categories_page_subtitle") }}
+              {{ modeLabel("categories_subtitle") }}
             </p>
           </div>
         </div>
@@ -22,7 +22,7 @@
           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200/80 text-xs font-black transition-all shrink-0"
         >
           <BaseIcon name="clipboard-list" class="w-4 h-4" />
-          <span>{{ $t("admin.go_to_items") }}</span>
+          <span>{{ modeLabel("go_to_items") }}</span>
         </NuxtLink>
       </div>
 
@@ -92,6 +92,8 @@
 
 <script setup>
 definePageMeta({ layout: "admin", middleware: "auth" });
+
+const { label: modeLabel } = useBusinessMode();
 
 const {
   profile,

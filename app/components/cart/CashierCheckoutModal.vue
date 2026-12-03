@@ -14,7 +14,7 @@
         class="relative bg-white rounded-t-[2.5rem] sm:rounded-[2.5rem] w-full max-w-sm shadow-2xl z-10 max-h-[92vh] flex flex-col overflow-hidden"
       >
         <div class="px-6 pt-8 pb-4 border-b border-gray-50">
-          <h2 class="text-2xl font-black text-gray-800 mb-1">{{ $t("cart.order_cashier") }}</h2>
+          <h2 class="text-2xl font-black text-gray-800 mb-1">{{ modeLabel("order_cashier") }}</h2>
           <p class="text-xs text-gray-400 font-bold">
             {{ phoneNumberEnabled ? $t("cart.checkout_subtitle_cashier") : $t("cart.checkout_subtitle_cashier_no_phone") }}
           </p>
@@ -22,7 +22,7 @@
 
         <div class="flex-1 overflow-y-auto px-6 py-6 space-y-5 custom-scrollbar">
           <div v-if="!phoneNumberEnabled && !tableNumberEnabled && !queueNumberEnabled" class="text-center py-4 text-gray-500 font-bold text-sm">
-            {{ $t("cart.confirm_order_prompt") }}
+            {{ modeLabel("confirm_order_prompt") }}
           </div>
 
           <div v-if="phoneNumberEnabled">
@@ -91,7 +91,7 @@
               v-if="isSubmitting"
               class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"
             ></div>
-            <span v-else>{{ $t("cart.confirm_order") }}</span>
+            <span v-else>{{ modeLabel("confirm_order") }}</span>
           </button>
         </div>
       </div>
@@ -100,8 +100,9 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   open: boolean
+  businessType?: string
   phoneNumberEnabled: boolean
   tableNumberEnabled: boolean
   queueNumberEnabled: boolean
@@ -111,6 +112,8 @@ defineProps<{
   errors: Record<string, string>
   isSubmitting: boolean
 }>()
+
+const { label: modeLabel } = useBusinessMode(() => props.businessType)
 
 const emit = defineEmits<{
   close: []

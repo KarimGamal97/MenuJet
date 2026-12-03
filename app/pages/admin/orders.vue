@@ -13,10 +13,10 @@
           <div
             class="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center"
           >
-            <BaseIcon name="cart" class="w-7 h-7 text-orange-600" />
+            <BaseIcon :name="isServices ? 'calendar' : 'cart'" class="w-7 h-7 text-orange-600" />
           </div>
           <h1 class="text-xl font-bold text-gray-800">
-            {{ $t("admin.live_orders") }}
+            {{ modeLabel("live_orders_title") }}
           </h1>
         </div>
 
@@ -200,6 +200,7 @@
 definePageMeta({ layout: "admin", middleware: "auth" });
 
 const { ownerId, canManageRestaurant } = useAuthUser();
+const { isServices, label: modeLabel } = useBusinessMode();
 
 // Cleanup State
 const showCleanupModal = ref(false);

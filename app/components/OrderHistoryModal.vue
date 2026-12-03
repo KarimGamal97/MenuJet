@@ -21,7 +21,7 @@
             >
               <BaseIcon name="history" class="w-6 h-6" />
             </div>
-            {{ $t("history.title") }}
+            {{ modeLabel("history_title") }}
           </h2>
           <button
             @click="$emit('close')"
@@ -36,7 +36,7 @@
             <div class="flex justify-center mb-6">
               <BaseIcon name="journal" class="w-20 h-20 text-gray-100" />
             </div>
-            <p class="text-gray-400 font-bold">{{ $t("history.empty") }}</p>
+            <p class="text-gray-400 font-bold">{{ modeLabel("history_empty") }}</p>
           </div>
 
           <div
@@ -134,6 +134,7 @@ const restaurantIdentifier = computed(
 );
 const { history } = useOrderHistory(restaurantIdentifier);
 const { locale, t } = useI18n();
+const { label: modeLabel } = useBusinessMode(() => props.restaurant?.business_type);
 
 const currentTime = ref(Date.now());
 let timerInterval = null;

@@ -15,9 +15,9 @@
       >
         <div class="flex items-center justify-between px-6 pt-6 pb-2">
           <h2 class="text-xl font-black text-gray-800 flex items-center gap-2">
-            <BaseIcon :name="editingOrder ? 'edit' : 'cart'" class="w-6 h-6 text-orange-600" />
+            <BaseIcon :name="editingOrder ? 'edit' : (isServices ? 'calendar' : 'cart')" class="w-6 h-6 text-orange-600" />
             <span v-if="editingOrder">{{ locale === 'ar' ? `تعديل الطلب #${editingOrder.id}` : `Edit Order #${editingOrder.id}` }}</span>
-            <span v-else>{{ $t("cart.title") }}</span>
+            <span v-else>{{ modeLabel("cart_title") }}</span>
           </h2>
           <div class="flex items-center gap-2">
             <button
@@ -27,7 +27,7 @@
               class="inline-flex items-center gap-1 px-2.5 h-9 rounded-2xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors text-xs font-black cursor-pointer"
             >
               <BaseIcon name="trash" class="w-4 h-4 shrink-0" />
-              <span>{{ $t("cart.clear_cart") }}</span>
+              <span>{{ modeLabel("clear_cart") }}</span>
             </button>
             <button
               @click="handleCloseCart"
@@ -58,7 +58,7 @@
             <div class="flex justify-center mb-6">
               <BaseIcon name="empty" class="w-20 h-20 text-gray-100" />
             </div>
-            <p class="text-gray-400 font-bold">{{ $t("cart.empty") }}</p>
+            <p class="text-gray-400 font-bold">{{ modeLabel("cart_empty") }}</p>
           </div>
 
           <CartItemRow
@@ -88,7 +88,7 @@
               ]"
             >
               <BaseIcon name="whatsapp" class="w-5 h-5 fill-current" />
-              {{ $t("cart.order_whatsapp") }}
+              {{ modeLabel("order_whatsapp") }}
             </button>
 
             <button
@@ -104,7 +104,7 @@
                 v-if="isSubmitting"
                 class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
               ></div>
-              <span v-else>{{ $t("cart.order_cashier") }}</span>
+              <span v-else>{{ modeLabel("order_cashier") }}</span>
             </button>
           </div>
         </div>
@@ -115,6 +115,7 @@
   <CartCashierSuccessModal
     :open="showCashierModal"
     :primaryColor="primaryColor"
+    :businessType="businessType"
     :orderNumber="orderNumber"
     @close="closeCashierModal"
   />
@@ -125,6 +126,7 @@
     v-model:tableNumber="tableNumber"
     v-model:queueNumber="queueNumber"
     :open="showCashierCheckout"
+    :businessType="businessType"
     :phoneNumberEnabled="phoneNumberEnabled"
     :tableNumberEnabled="tableNumberEnabled"
     :queueNumberEnabled="queueNumberEnabled"
@@ -140,6 +142,7 @@
     v-model:selectedDeliveryArea="selectedDeliveryArea"
     :open="showWhatsappCheckout"
     :primaryColor="primaryColor"
+    :businessType="businessType"
     :phoneNumberEnabled="phoneNumberEnabled"
     :deliveryAreas="deliveryAreas"
     :availablePaymentMethods="availablePaymentMethods"
@@ -168,9 +171,11 @@ const props = defineProps({
   vodafoneCashNumber: { type: String, default: "" },
   instapayAccount: { type: String, default: "" },
   primaryColor: { type: String, default: "#ea580c" },
+  businessType: { type: String, default: "products" },
 });
 
 const emit = defineEmits(["close"]);
+const { isServices, label: modeLabel } = useBusinessMode(() => props.businessType);
 
 const {
   locale,

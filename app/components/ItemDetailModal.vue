@@ -281,7 +281,7 @@
               class="w-full py-4 bg-orange-600 text-white font-black rounded-2xl text-sm hover:bg-orange-700 active:scale-[0.98] transition-all shadow-lg shadow-orange-200 flex items-center justify-center gap-2"
             >
               <BaseIcon name="plus" class="w-4 h-4" />
-              {{ $t("admin.add_to_cart") }}
+              {{ modeLabel("add_to_cart") }}
             </button>
             <div
               v-else-if="isClosed"
@@ -295,7 +295,7 @@
               class="w-full py-3.5 bg-gray-50 text-gray-500 font-bold rounded-2xl text-xs text-center border border-gray-100 flex items-center justify-center gap-2"
             >
               <BaseIcon name="journal" class="w-4 h-4 shrink-0 text-gray-400" />
-              <span>{{ $t("menu.browse_only_notice") }}</span>
+              <span>{{ modeLabel("browse_only_notice") }}</span>
             </div>
           </div>
         </div>
@@ -311,9 +311,11 @@ const props = defineProps({
   isClosed: { type: Boolean, default: false },
   allowOrdering: { type: Boolean, default: true },
   primaryColor: { type: String, default: "#ea580c" },
+  businessType: { type: String, default: "products" },
 });
 
 const emit = defineEmits(["close", "added"]);
+const { label: modeLabel } = useBusinessMode(() => props.businessType);
 const canPlaceOrder = computed(() => props.allowOrdering && !props.isClosed);
 const { addToCart } = useCart();
 const qty = ref(1);

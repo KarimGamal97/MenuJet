@@ -102,6 +102,7 @@ export function useSettingsForm() {
   const newDeliveryArea = ref<{ name: string; price: number | string }>({ name: '', price: '' })
 
   const form = ref({
+    business_type: 'products' as 'products' | 'services',
     business_name: '',
     slug: '',
     whatsapp_number: '',
@@ -144,6 +145,7 @@ export function useSettingsForm() {
         if (data) {
           originalSlug.value = data.slug || ''
           form.value = {
+            business_type: data.business_type === 'services' ? 'services' : 'products',
             business_name: data.business_name || '',
             slug: data.slug || '',
             whatsapp_number: data.whatsapp_number || '',
@@ -379,6 +381,7 @@ export function useSettingsForm() {
     if (!ownerId.value) return
 
     const settingsData = {
+      business_type: form.value.business_type === 'services' ? 'services' : 'products',
       business_name: form.value.business_name,
       business_name_ar: form.value.business_name,
       slug: (originalSlug.value || form.value.slug || '')

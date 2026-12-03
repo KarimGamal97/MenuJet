@@ -91,6 +91,7 @@ export interface AdditionalPhone {
 
 export interface Profile {
   user_id: string;
+  business_type?: "products" | "services" | string;
   business_name?: string;
   business_name_en?: string;
   slug?: string;

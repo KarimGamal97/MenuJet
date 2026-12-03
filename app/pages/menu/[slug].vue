@@ -276,6 +276,7 @@
         :primaryColor="primaryColor"
         :activeTab="activeBottomTab"
         :canOrder="canOrder"
+        :businessType="restaurant.business_type || 'products'"
         @openCart="showCart = true"
         @openHistory="showHistory = true"
         @openInfo="showInfoModal = true"
@@ -288,6 +289,7 @@
         :isClosed="!isActuallyOpen"
         :allowOrdering="isOrderingEnabled"
         :primaryColor="primaryColor"
+        :businessType="restaurant.business_type || 'products'"
         @close="showItemModal = false"
       />
 
@@ -296,6 +298,7 @@
         v-if="restaurant && restaurant.user_id"
         :isOpen="showCart"
         :primaryColor="primaryColor"
+        :businessType="restaurant.business_type || 'products'"
         :whatsappNumber="restaurant.whatsapp_number"
         :restaurantUserId="restaurant.user_id"
         :restaurantSlug="restaurant.slug || String(route.params.slug || '')"
@@ -466,11 +469,12 @@ onMounted(() => {
         sessionStorage.setItem(`menujet_menu_active_${slug}`, "1");
       } catch {}
       if ($toast) {
+        const { label: modeLabel } = useBusinessMode(() => restaurant.value?.business_type);
         $toast(t("cart.continue_order"), {
           id: "restore-cart",
           duration: 4500,
           action: {
-            label: t("cart.title"),
+            label: modeLabel("cart_title"),
             onClick: () => {
               showCart.value = true;
             },

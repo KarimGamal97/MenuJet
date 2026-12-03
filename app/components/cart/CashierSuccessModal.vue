@@ -20,10 +20,10 @@
             </div>
           </div>
           <h2 class="text-white font-black text-xl">
-            {{ $t("cart.cashier_title") }}
+            {{ modeLabel("cashier_title") }}
           </h2>
           <p class="text-gray-400 text-sm mt-2">
-            {{ $t("cart.cashier_subtitle") }}
+            {{ modeLabel("cashier_subtitle") }}
           </p>
         </div>
 
@@ -47,11 +47,14 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   open: boolean
   primaryColor: string
+  businessType?: string
   orderNumber: string
 }>()
+
+const { label: modeLabel } = useBusinessMode(() => props.businessType)
 
 const emit = defineEmits<{
   close: []

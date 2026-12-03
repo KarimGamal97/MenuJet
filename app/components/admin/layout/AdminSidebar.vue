@@ -538,18 +538,20 @@ const handleGroupClick = (link: SidebarLink, event?: MouseEvent) => {
   }
 }
 
+const { isServices, labelKey } = useBusinessMode()
+
 const visibleLinks = computed<SidebarLink[]>(() => {
   const menuChildren: SidebarChild[] = [
     {
       to: '/admin/menu',
       icon: 'clipboard-list',
-      labelKey: 'admin.menu_items',
+      labelKey: labelKey('nav_items'),
       show: true,
     },
     {
       to: '/admin/categories',
       icon: 'list',
-      labelKey: 'admin.menu_sections',
+      labelKey: labelKey('nav_sections'),
       show: props.canManageRestaurant,
     },
   ].filter((c) => c.show)
@@ -568,7 +570,7 @@ const visibleLinks = computed<SidebarLink[]>(() => {
       basePath: '/admin/settings',
       tab: 'operations',
       icon: 'clock',
-      labelKey: 'admin.settings_tab_operations',
+      labelKey: labelKey('settings_tab_operations'),
       show: true,
     },
     {
@@ -576,7 +578,7 @@ const visibleLinks = computed<SidebarLink[]>(() => {
       basePath: '/admin/settings',
       tab: 'delivery',
       icon: 'wallet',
-      labelKey: 'admin.settings_tab_delivery',
+      labelKey: labelKey('settings_tab_delivery'),
       show: true,
     },
     {
@@ -607,21 +609,21 @@ const visibleLinks = computed<SidebarLink[]>(() => {
     menuChildren.length > 1
       ? {
           key: 'menu-group',
-          icon: 'food',
-          labelKey: 'admin.menu_group',
+          icon: isServices.value ? 'briefcase' : 'food',
+          labelKey: labelKey('nav_catalog'),
           show: !props.isSuperAdmin,
           children: menuChildren,
         }
       : {
           to: '/admin/menu',
-          icon: 'food',
-          labelKey: 'admin.menu_group',
+          icon: isServices.value ? 'briefcase' : 'food',
+          labelKey: labelKey('nav_catalog'),
           show: !props.isSuperAdmin,
         },
     {
       to: '/admin/orders',
-      icon: 'cart',
-      labelKey: 'admin.orders',
+      icon: isServices.value ? 'calendar' : 'cart',
+      labelKey: labelKey('nav_orders'),
       show: !props.isSuperAdmin,
     },
     {

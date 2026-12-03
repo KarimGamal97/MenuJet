@@ -24,6 +24,7 @@ export interface DemoRestaurantProfile {
   id: string;
   user_id: string;
   slug: string;
+  business_type: "products" | "services";
   business_name: string;
   primary_color: string;
   logo: string;
@@ -527,6 +528,7 @@ export const buildDemoRestaurant = (
     id: slug,
     user_id: slug,
     slug,
+    business_type: slug === "demo-salon" || slug === "demo-services" ? "services" : "products",
     business_name: isEn ? template.nameEn : template.nameAr,
     primary_color: card.accentColor,
     logo: card.coverImage,

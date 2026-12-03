@@ -70,6 +70,7 @@
           v-model:newArea="newDeliveryArea"
           :canAllowBranches="can('allow_branches')"
           :areas="form.delivery_areas"
+          :businessType="form.business_type"
           @add="addDeliveryArea"
           @remove="removeDeliveryArea"
           @openUpgrade="openUpgradeForFeature"
@@ -128,42 +129,6 @@ definePageMeta({ layout: "admin", middleware: "auth" });
 
 const route = useRoute();
 
-const settingsTabs = [
-  {
-    key: "identity",
-    icon: "sparkles",
-    labelKey: "admin.settings_tab_identity",
-    subtitleKey: "admin.settings_subtitle_identity",
-  },
-  {
-    key: "operations",
-    icon: "clock",
-    labelKey: "admin.settings_tab_operations",
-    subtitleKey: "admin.settings_subtitle_operations",
-  },
-  {
-    key: "delivery",
-    icon: "wallet",
-    labelKey: "admin.settings_tab_delivery",
-    subtitleKey: "admin.settings_subtitle_delivery",
-  },
-  {
-    key: "biohub",
-    icon: "link",
-    labelKey: "admin.settings_tab_biohub",
-    subtitleKey: "admin.settings_subtitle_biohub",
-  },
-];
-
-const activeTab = computed(() => {
-  const q = typeof route.query.tab === "string" ? route.query.tab : "";
-  return settingsTabs.some((t) => t.key === q) ? q : "identity";
-});
-
-const currentSection = computed(
-  () => settingsTabs.find((t) => t.key === activeTab.value) ?? settingsTabs[0]!
-);
-
 const {
   profile,
   actionLoading,
@@ -192,4 +157,42 @@ const {
   handleAddNewShift,
   handleRemoveShift,
 } = useSettingsForm();
+
+const { labelKey } = useBusinessMode(() => form.value.business_type);
+
+const settingsTabs = computed(() => [
+  {
+    key: "identity",
+    icon: "sparkles",
+    labelKey: "admin.settings_tab_identity",
+    subtitleKey: "admin.settings_subtitle_identity",
+  },
+  {
+    key: "operations",
+    icon: "clock",
+    labelKey: labelKey("settings_tab_operations"),
+    subtitleKey: "admin.settings_subtitle_operations",
+  },
+  {
+    key: "delivery",
+    icon: "wallet",
+    labelKey: labelKey("settings_tab_delivery"),
+    subtitleKey: "admin.settings_subtitle_delivery",
+  },
+  {
+    key: "biohub",
+    icon: "link",
+    labelKey: "admin.settings_tab_biohub",
+    subtitleKey: "admin.settings_subtitle_biohub",
+  },
+]);
+
+const activeTab = computed(() => {
+  const q = typeof route.query.tab === "string" ? route.query.tab : "";
+  return settingsTabs.value.some((t) => t.key === q) ? q : "identity";
+});
+
+const currentSection = computed(
+  () => settingsTabs.value.find((t) => t.key === activeTab.value) ?? settingsTabs.value[0]!
+);
 </script>

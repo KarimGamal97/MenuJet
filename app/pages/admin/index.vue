@@ -33,14 +33,14 @@
           </div>
           <div class="flex flex-col w-full">
             <h3 class="text-gray-600 font-bold mt-4">
-              {{ $t("admin.items_label") }}
+              {{ modeLabel("items_label") }}
             </h3>
             <div class="flex items-center gap-2">
               <p class="text-3xl font-black text-orange-600">
                 {{ stats?.items }}
               </p>
               <span class="text-sm font-bold text-orange-300">{{
-                $t("admin.items_unit")
+                modeLabel("items_unit")
               }}</span>
             </div>
           </div>
@@ -54,15 +54,15 @@
           <div
             class="w-12 h-12 bg-blue-600/10 rounded-2xl flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform"
           >
-            <BaseIcon name="cart" class="w-7 h-7" />
+            <BaseIcon :name="isServices ? 'calendar' : 'cart'" class="w-7 h-7" />
           </div>
           <h3 class="text-gray-600 font-bold mt-4">
-            {{ $t("admin.visits_label") }}
+            {{ modeLabel("orders_label") }}
           </h3>
           <p class="text-3xl font-black text-blue-600">
             {{ stats?.orders }}
             <span class="text-sm font-bold text-blue-300">{{
-              $t("admin.visits_unit")
+              modeLabel("orders_unit")
             }}</span>
           </p>
         </NuxtLink>
@@ -173,6 +173,7 @@
 const client = useSupabaseClient();
 const { ownerId, canManageRestaurant, isPlatformOwner } = useAuthUser();
 const { isPro } = usePlan();
+const { isServices, label: modeLabel } = useBusinessMode();
 
 const showUpgradeModal = ref(false);
 

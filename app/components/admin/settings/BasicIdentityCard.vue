@@ -3,9 +3,51 @@
   <div class="md:col-span-2">
     <BaseInput
       v-model="form.business_name"
-      :label="$t('admin.restaurant_name')"
-      :placeholder="$t('admin.restaurant_name_placeholder')"
+      :label="modeLabel('business_name_label')"
+      :placeholder="modeLabel('business_name_placeholder')"
     />
+  </div>
+
+  <!-- Business Type Mode Selector -->
+  <div class="md:col-span-2 p-5 bg-gray-50/70 rounded-3xl border border-gray-100 space-y-3">
+    <div>
+      <label class="block text-sm font-bold text-gray-800 px-1">
+        {{ $t("business_modes.selector_label") }}
+      </label>
+      <p class="text-[11px] text-gray-400 font-bold mt-0.5 px-1">
+        {{ $t("business_modes.selector_hint") }}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button
+        v-for="opt in businessTypeOptions"
+        :key="opt.value"
+        type="button"
+        @click="form.business_type = opt.value"
+        :class="[
+          'p-4 rounded-2xl border-2 text-start transition-all cursor-pointer flex items-start gap-3',
+          (form.business_type || 'products') === opt.value
+            ? 'bg-white border-orange-500 shadow-sm ring-2 ring-orange-500/15'
+            : 'bg-white/70 border-gray-200/80 hover:border-orange-200'
+        ]"
+      >
+        <div
+          :class="[
+            'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors',
+            (form.business_type || 'products') === opt.value
+              ? 'bg-orange-600 text-white'
+              : 'bg-gray-100 text-gray-500'
+          ]"
+        >
+          <BaseIcon :name="opt.icon" class="w-5 h-5" />
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-black text-gray-900">{{ $t(opt.titleKey) }}</p>
+          <p class="text-[11px] text-gray-500 font-medium mt-0.5 leading-relaxed">{{ $t(opt.descKey) }}</p>
+        </div>
+      </button>
+    </div>
   </div>
 
   <!-- Logo Upload Section -->
@@ -171,7 +213,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-defineProps<{
+const props = defineProps<{
   form: Record<string, any>
   logoUploading: boolean
   menuUrl: string
@@ -185,4 +227,20 @@ const emit = defineEmits<{
 }>()
 
 const logoInputRef = ref<HTMLInputElement | null>(null)
+const { label: modeLabel } = useBusinessMode(() => props.form.business_type)
+
+const businessTypeOptions = [
+  {
+    value: 'products',
+    icon: 'store',
+    titleKey: 'business_modes.products_title',
+    descKey: 'business_modes.products_desc',
+  },
+  {
+    value: 'services',
+    icon: 'briefcase',
+    titleKey: 'business_modes.services_title',
+    descKey: 'business_modes.services_desc',
+  },
+] as const
 </script>

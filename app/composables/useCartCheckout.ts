@@ -6,6 +6,7 @@ interface CheckoutProps {
   whatsappNumber: string
   restaurantUserId: string
   restaurantSlug: string
+  businessType?: string
   deliveryAreas: Array<{ name: string; price: number }>
   tableNumberEnabled: boolean
   queueNumberEnabled: boolean
@@ -17,6 +18,7 @@ interface CheckoutProps {
 
 export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
   const { t, locale } = useI18n()
+  const { label: modeLabel } = useBusinessMode(() => props.businessType)
   const {
     cart,
     increaseQty,
@@ -421,24 +423,29 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
       })
       .join('\n\n')
 
-    let header = editingOrder.value
+    const header = editingOrder.value
       ? `*✏️ تعديل طلب رقم #${editingOrder.value.id}*`
-      : t('cart.whatsapp_msg_header')
-    if (!header || header === 'cart.whatsapp_msg_header') {
-      header = 'طلب جديد'
-    }
+      : modeLabel('whatsapp_msg_header')
     const formattedHeader = header.startsWith('*') ? header : `*✨ ${header}*`
 
     const phoneLine = props.phoneNumberEnabled ? `${RTL}📞 الهاتف: ${customerForm.value.phone || 'غير محدد'}\n` : ''
-    let msgText = `${RTL}${formattedHeader}\n\n${RTL}👤 الاسم: ${customerForm.value.name || 'غير محدد'}\n${phoneLine}\n${RTL}ℹ️ *تفاصيل الطلب:*\n${items}\n`
+    let msgText = `${RTL}${formattedHeader}\n\n${RTL}👤 الاسم: ${customerForm.value.name || 'غير محدد'}\n${phoneLine}\n${RTL}ℹ️ *${modeLabel('whatsapp_details_title')}*\n${items}\n`
 
     const baseTotal = totalPrice.value
     const finalTotalText = `${baseTotal} ${t('admin.currency')}`
 
-    if (customerForm.value.method === 'توصيل' && selectedDeliveryArea.value) {
-      msgText += `\n${RTL}📦 الاستلام: توصيل (${selectedDeliveryArea.value.name})\n${RTL}📍 العنوان: ${customerForm.value.addressDetail || 'غير محدد'}\n\n${RTL}💰 ${t('cart.whatsapp_subtotal')}: ${baseTotal} ${t('admin.currency')}\n${RTL}💵 ${t('cart.whatsapp_delivery_cost')}: ${selectedDeliveryArea.value.price} ${t('admin.currency')}\n${RTL}💰 ${t('cart.whatsapp_final_total')}: *${baseTotal + Number(selectedDeliveryArea.value.price)} ${t('admin.currency')}*`
+    if (customerForm.value.method === 'توصيل') {
+      const methodText = selectedDeliveryArea.value
+        ? `${modeLabel('delivery')} (${selectedDeliveryArea.value.name})`
+        : modeLabel('delivery')
+      msgText += `\n${RTL}📦 ${modeLabel('whatsapp_method_label')}: ${methodText}\n${RTL}📍 العنوان: ${customerForm.value.addressDetail || 'غير محدد'}\n\n`
+      if (selectedDeliveryArea.value) {
+        msgText += `${RTL}💰 ${t('cart.whatsapp_subtotal')}: ${baseTotal} ${t('admin.currency')}\n${RTL}💵 ${modeLabel('delivery_cost_label')}: ${selectedDeliveryArea.value.price} ${t('admin.currency')}\n${RTL}💰 ${t('cart.whatsapp_final_total')}: *${baseTotal + Number(selectedDeliveryArea.value.price)} ${t('admin.currency')}*`
+      } else {
+        msgText += `${RTL}💰 الإجمالي: *${finalTotalText}*`
+      }
     } else {
-      msgText += `\n${RTL}📦 الاستلام: ${customerForm.value.method}\n\n${RTL}💰 الإجمالي: *${finalTotalText}*`
+      msgText += `\n${RTL}📦 ${modeLabel('whatsapp_method_label')}: ${modeLabel('pickup_store')}\n\n${RTL}💰 الإجمالي: *${finalTotalText}*`
     }
 
     if (selectedPaymentMethodDetails.value) {

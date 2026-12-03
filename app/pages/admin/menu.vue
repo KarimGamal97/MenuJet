@@ -52,7 +52,7 @@
       >
         <div class="flex items-center gap-3">
           <h2 class="text-xl md:text-2xl font-bold text-gray-800">
-            {{ $t("admin.menu_title") }}
+            {{ modeLabel("menu_title") }}
             <span
               class="text-orange-600 bg-orange-50 px-3 py-1 rounded-xl text-sm md:text-base ml-2 font-black"
             >
@@ -77,7 +77,7 @@
             @click="openAddModal"
             class="flex-1 sm:flex-none sm:w-auto"
           >
-            {{ $t("admin.add_item") }}
+            {{ modeLabel("add_item") }}
           </BaseButton>
           <BaseButton
             v-if="profile?.slug"
@@ -241,6 +241,8 @@
 
 <script setup>
 definePageMeta({ layout: "admin", middleware: "auth" });
+
+const { label: modeLabel } = useBusinessMode();
 
 const {
   userRole,

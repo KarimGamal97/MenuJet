@@ -24,7 +24,7 @@
             >
               <BaseIcon name="store" class="w-5 h-5" />
             </div>
-            <span>{{ $t("menu.restaurant_info") }}</span>
+            <span>{{ modeLabel("about_business") }}</span>
           </h2>
           <button
             @click="$emit('close')"
@@ -259,6 +259,7 @@ const props = defineProps({
 });
 
 defineEmits(["close", "openBioHub"]);
+const { label: modeLabel } = useBusinessMode(() => props.restaurant?.business_type);
 
 const isOpenNow = computed(() => {
   return props.restaurant?.is_shop_open !== false;

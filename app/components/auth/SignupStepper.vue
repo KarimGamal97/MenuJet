@@ -217,6 +217,7 @@ const emit = defineEmits<{
       whatsappNumber: string;
       primaryColor: string;
       categories: string[];
+      businessType: "products" | "services";
       whatsappOrderingEnabled: boolean;
       email: string;
       password: string;
@@ -331,6 +332,7 @@ const submitAll = () => {
     whatsappNumber: form.whatsappNumber.trim(),
     primaryColor: form.primaryColor,
     categories: chosenPreset?.categories || ["وجبات رئيسية", "مشروبات", "حلويات"],
+    businessType: selectedPresetId.value === "services" ? "services" : "products",
     whatsappOrderingEnabled: form.whatsappOrderingEnabled,
     email: trimmedEmail,
     password: form.password,

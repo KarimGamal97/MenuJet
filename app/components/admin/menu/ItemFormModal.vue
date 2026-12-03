@@ -2,11 +2,11 @@
   <BaseModal
     :isOpen="isOpen"
     @close="emit('close')"
-    :title="$t(editingId ? 'admin.edit_modal_title' : 'admin.add_modal_title')"
+    :title="modeLabel(editingId ? 'edit_modal_title' : 'add_modal_title')"
     max-width="max-w-md"
   >
     <div class="space-y-4 mt-2">
-      <BaseInput v-model="item.name" :label="$t('admin.item_name')" />
+      <BaseInput v-model="item.name" :label="modeLabel('item_name_label')" />
 
       <!-- Pricing Type Selector (Custom Dropdown) -->
       <div class="space-y-2 relative">
@@ -481,6 +481,7 @@
 import { ref, computed } from 'vue'
 
 const { t } = useI18n()
+const { label: modeLabel } = useBusinessMode()
 
 const props = defineProps<{
   isOpen: boolean

@@ -29,7 +29,7 @@
         <BaseIcon name="map-pin" class="w-5 h-5 text-green-600" />
       </div>
       <div>
-        <label class="text-sm font-bold text-gray-800 block">{{ $t("admin.delivery_areas_title") }}</label>
+        <label class="text-sm font-bold text-gray-800 block">{{ modeLabel("delivery_areas_title") }}</label>
         <span class="text-[10px] bg-green-50 text-green-600 px-2 py-0.5 mt-1 rounded font-bold inline-flex items-center gap-1">
           <BaseIcon name="check" class="w-2 h-2" />
           {{ areas?.length || 0 }} {{ $t("admin.area_registered") }}
@@ -102,11 +102,14 @@ interface DeliveryArea {
   price: number | string
 }
 
-defineProps<{
+const props = defineProps<{
   canAllowBranches: boolean
   areas: DeliveryArea[]
   newArea: DeliveryArea
+  businessType?: string
 }>()
+
+const { label: modeLabel } = useBusinessMode(() => props.businessType)
 
 const emit = defineEmits<{
   'update:newArea': [value: DeliveryArea]

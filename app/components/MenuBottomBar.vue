@@ -17,7 +17,7 @@
           backgroundColor: getActiveBg('history'),
         }"
         class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 relative group"
-        :title="$t('history.title')"
+        :title="modeLabel('history_title')"
       >
         <div class="relative flex items-center justify-center">
           <BaseIcon
@@ -39,7 +39,7 @@
           :class="isTabActive('history') ? 'font-black' : 'text-gray-600 group-hover:text-gray-900'"
           :style="isTabActive('history') ? { color: primaryColor } : {}"
         >
-          {{ $t("history.title") }}
+          {{ modeLabel("history_title") }}
         </span>
       </button>
 
@@ -52,11 +52,11 @@
           backgroundColor: getActiveBg('cart'),
         }"
         class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 relative group"
-        :title="$t('cart.title')"
+        :title="modeLabel('cart_title')"
       >
         <div class="relative flex items-center justify-center">
           <BaseIcon
-            name="cart"
+            :name="isServices ? 'calendar' : 'cart'"
             class="w-5 h-5 transition-colors"
             :class="isTabActive('cart') ? '' : 'text-gray-500 group-hover:text-gray-700'"
             :style="isTabActive('cart') ? { color: primaryColor } : {}"
@@ -74,7 +74,7 @@
           :class="isTabActive('cart') ? 'font-black' : 'text-gray-600 group-hover:text-gray-900'"
           :style="isTabActive('cart') ? { color: primaryColor } : {}"
         >
-          {{ $t("cart.title") }}
+          {{ modeLabel("cart_title") }}
         </span>
       </button>
 
@@ -87,7 +87,7 @@
           backgroundColor: getActiveBg('info'),
         }"
         class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 relative group"
-        :title="$t('menu.restaurant_info')"
+        :title="modeLabel('about_business')"
       >
         <div class="relative flex items-center justify-center">
           <BaseIcon
@@ -102,7 +102,7 @@
           :class="isTabActive('info') ? 'font-black' : 'text-gray-600 group-hover:text-gray-900'"
           :style="isTabActive('info') ? { color: primaryColor } : {}"
         >
-          {{ $t("menu.restaurant_info") }}
+          {{ modeLabel("about_business") }}
         </span>
       </button>
     </div>
@@ -117,9 +117,11 @@ const props = defineProps({
   primaryColor: { type: String, default: "#ea580c" },
   activeTab: { type: String, default: "" },
   canOrder: { type: Boolean, default: true },
+  businessType: { type: String, default: "products" },
 });
 
 const emit = defineEmits(["openCart", "openHistory", "openInfo"]);
+const { isServices, label: modeLabel } = useBusinessMode(() => props.businessType);
 
 const localActiveTab = ref(props.activeTab || (props.cartCount > 0 ? "cart" : ""));
 

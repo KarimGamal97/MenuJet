@@ -57,6 +57,7 @@ export const useSettings = () => {
           delete fallbackData.announcement_enabled;
           delete fallbackData.announcement_text;
           delete fallbackData.cashier_ordering_enabled;
+          delete fallbackData.business_type;
           const retryRes = await client
             .from("profiles")
             .update(fallbackData)

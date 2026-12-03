@@ -713,6 +713,7 @@
     "browse_only_notice": "Menu view only — Order directly inside the restaurant"
   },
   "nav": {
+    "capabilities": "Features",
     "features": "How It Works",
     "faqs": "FAQs",
     "pricing": "Pricing",
@@ -1180,5 +1181,168 @@
     "menu_desc_with_cats": "Browse the updated digital menu and prices for {name} ({cats}) powered by MenuJet.",
     "menu_desc_default": "Browse the updated digital menu and prices for {name} powered by MenuJet.",
     "menu_items_section": "Menu Items"
+  },
+  "business_modes": {
+    "selector_label": "Business Type",
+    "selector_hint": "Automatically adapts buttons, checkout, and dashboard labels to fit your business",
+    "products_title": "Products & Food",
+    "products_desc": "Restaurants, cafes, bakeries, stores, supermarkets",
+    "services_title": "Services & Bookings",
+    "services_desc": "Salons, home maintenance, clinics, service agencies",
+    "products": {
+      "add_to_cart": "Add to Cart",
+      "cart_title": "Your Order",
+      "cart_empty": "Your cart is empty",
+      "clear_cart": "Clear Cart",
+      "order_whatsapp": "Order via WhatsApp",
+      "order_cashier": "Order at Cashier",
+      "checkout_title": "Order Details",
+      "checkout_subtitle_whatsapp": "Enter your details to send via WhatsApp",
+      "confirm_whatsapp": "Confirm & Send to WhatsApp",
+      "delivery_method": "Delivery Method",
+      "delivery": "Delivery",
+      "pickup_store": "Store Pickup",
+      "delivery_select_title": "Select Delivery Area",
+      "delivery_select_subtitle": "Choose your area to calculate delivery fee",
+      "delivery_cost_label": "Delivery Fee",
+      "cashier_title": "Order Received!",
+      "cashier_subtitle": "Keep your order number and head to the cashier",
+      "confirm_order": "Confirm Order",
+      "confirm_order_prompt": "Are you sure you want to submit your order now?",
+      "whatsapp_msg_header": "New Order",
+      "whatsapp_details_title": "Order Details:",
+      "whatsapp_method_label": "Delivery",
+      "history_title": "My Orders",
+      "history_empty": "No past orders yet",
+      "about_business": "About Us",
+      "browse_only_notice": "Browse only — order directly at the venue",
+      "business_name_label": "Business Name",
+      "business_name_placeholder": "e.g. Al-Zaeem Grill or Al-Nour Store",
+      "nav_catalog": "Menu",
+      "nav_items": "Items",
+      "nav_sections": "Categories",
+      "nav_orders": "Orders",
+      "menu_title": "Manage Items",
+      "add_item": "Add Item",
+      "add_modal_title": "Add New Item",
+      "edit_modal_title": "Edit Item",
+      "item_name_label": "Item Name",
+      "categories_title": "Menu Categories",
+      "categories_subtitle": "Add, edit, or reorder your catalog categories easily",
+      "go_to_items": "Manage Items",
+      "live_orders_title": "Live Orders",
+      "delivery_areas_title": "Delivery Areas & Fees",
+      "enable_whatsapp_ordering": "Enable WhatsApp Ordering",
+      "enable_cashier_ordering": "Enable Cashier Ordering",
+      "settings_tab_delivery": "Delivery & Payments",
+      "settings_tab_operations": "Operations & Orders",
+      "items_label": "Total Items",
+      "items_unit": "items",
+      "orders_label": "Total Orders",
+      "orders_unit": "orders"
+    },
+    "services": {
+      "add_to_cart": "Select Service",
+      "cart_title": "Your Booking",
+      "cart_empty": "No services selected yet",
+      "clear_cart": "Clear Selection",
+      "order_whatsapp": "Book via WhatsApp",
+      "order_cashier": "Confirm at Reception",
+      "checkout_title": "Booking Details",
+      "checkout_subtitle_whatsapp": "Enter your details to confirm your booking via WhatsApp",
+      "confirm_whatsapp": "Confirm Booking on WhatsApp",
+      "delivery_method": "Service Location",
+      "delivery": "Home Visit",
+      "pickup_store": "At Branch",
+      "delivery_select_title": "Select Area for Home Visit",
+      "delivery_select_subtitle": "Choose your area to calculate visit fee",
+      "delivery_cost_label": "Visit Fee",
+      "cashier_title": "Booking Confirmed!",
+      "cashier_subtitle": "Keep your booking number and head to reception",
+      "confirm_order": "Confirm Booking",
+      "confirm_order_prompt": "Are you sure you want to confirm your booking now?",
+      "whatsapp_msg_header": "New Service Booking",
+      "whatsapp_details_title": "Selected Services:",
+      "whatsapp_method_label": "Service Location",
+      "history_title": "My Bookings",
+      "history_empty": "No past bookings yet",
+      "about_business": "About Us",
+      "browse_only_notice": "View services & prices — contact us to book",
+      "business_name_label": "Center / Business Name",
+      "business_name_placeholder": "e.g. Beauty Spa or Al-Osta Services",
+      "nav_catalog": "Services",
+      "nav_items": "Services List",
+      "nav_sections": "Service Categories",
+      "nav_orders": "Bookings & Requests",
+      "menu_title": "Manage Services",
+      "add_item": "Add Service",
+      "add_modal_title": "Add New Service",
+      "edit_modal_title": "Edit Service",
+      "item_name_label": "Service Name",
+      "categories_title": "Service Categories",
+      "categories_subtitle": "Add, edit, or reorder your service categories easily",
+      "go_to_items": "Manage Services",
+      "live_orders_title": "Live Bookings & Requests",
+      "delivery_areas_title": "Home Visit Areas & Fees",
+      "enable_whatsapp_ordering": "Enable WhatsApp Booking",
+      "enable_cashier_ordering": "Enable In-Branch Booking",
+      "settings_tab_delivery": "Visits & Payments",
+      "settings_tab_operations": "Operations & Bookings",
+      "items_label": "Total Services",
+      "items_unit": "services",
+      "orders_label": "Total Bookings",
+      "orders_unit": "bookings"
+    }
+  },
+  "capabilities": {
+    "badge": "All Features",
+    "title_line1": "Everything your business needs,",
+    "title_line2": "from QR menu to live orders",
+    "subtitle": "Every MenuJet tool in one place, built to grow your sales and save time every day.",
+    "stat_number": "+50",
+    "stat_label": "features in one unified platform",
+    "stat_caption": "The core tools our businesses rely on daily — all managed from one dashboard.",
+    "items": {
+      "zero_commission": {
+        "title": "Zero-Commission Orders",
+        "desc": "Orders come straight to you — keep 100% of your profits with zero hidden cuts."
+      },
+      "whatsapp_orders": {
+        "title": "WhatsApp Ordering & Booking",
+        "desc": "Structured WhatsApp messages with items, extras, address, and totals in one tap."
+      },
+      "live_cashier": {
+        "title": "Live Cashier & Orders Screen",
+        "desc": "Instant sound alerts for every new order with auto-numbering and shift tracking."
+      },
+      "qr_stand": {
+        "title": "Print-Ready QR Stands",
+        "desc": "Branded QR stand with your logo that opens your menu on any phone in a second."
+      },
+      "epayments": {
+        "title": "InstaPay & Vodafone Cash",
+        "desc": "One-tap payment detail copy inside checkout for fast, frictionless transfers."
+      },
+      "delivery_areas": {
+        "title": "Delivery & Home Visit Zones",
+        "desc": "Set service areas and delivery or visit fees calculated automatically at checkout."
+      },
+      "smart_offers": {
+        "title": "Instant Offers & Discounts",
+        "desc": "Add original and sale prices to auto-generate an Offers tab with discount badges."
+      },
+      "analytics": {
+        "title": "Sales & QR Scan Analytics",
+        "desc": "Track top-selling items, peak hours, and daily QR vs direct menu visits."
+      },
+      "team_roles": {
+        "title": "Staff Accounts & Roles",
+        "desc": "Create dedicated cashier and manager accounts with role-based permissions."
+      },
+      "bio_hub": {
+        "title": "All-in-One Bio Hub Page",
+        "desc": "One branded link combining your menu, WhatsApp, map location, and social profiles."
+      }
+    }
   }
 }

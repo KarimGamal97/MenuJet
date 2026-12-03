@@ -20,7 +20,7 @@
           <div
             class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-xl relative shrink-0"
           >
-            <BaseIcon name="cart" class="w-6 h-6" />
+            <BaseIcon :name="isServices ? 'calendar' : 'cart'" class="w-6 h-6" />
             <span
               class="absolute -top-1 -right-1 bg-white text-orange-600 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-sm"
             >
@@ -43,7 +43,7 @@
         <div
           class="flex items-center gap-2 font-black text-sm pr-2 relative z-10"
         >
-          {{ $t("cart.title") }}
+          {{ modeLabel("cart_title") }}
           <BaseIcon
             name="arrow"
             class="w-5 h-5 transition-transform group-hover:-translate-x-1"
@@ -61,10 +61,14 @@
 </template>
 
 <script setup>
-const props = defineProps(["whatsappNumber"]);
+const props = defineProps({
+  whatsappNumber: { type: String, default: "" },
+  businessType: { type: String, default: "products" },
+});
 const emit = defineEmits(["openCart"]);
 const { totalPrice, cartCount } = useCart();
 const { locale } = useI18n();
+const { isServices, label: modeLabel } = useBusinessMode(() => props.businessType);
 
 const isRTL = computed(() => locale.value === "ar");
 </script>

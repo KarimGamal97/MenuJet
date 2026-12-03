@@ -38,6 +38,22 @@
           ></span>
         </a>
         <a 
+          href="#capabilities" 
+          @click.prevent="scrollToSection('capabilities')"
+          :class="[
+            'relative py-1 transition-colors cursor-pointer',
+            activeSection === 'capabilities' ? 'text-orange-600 dark:text-orange-400' : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400'
+          ]"
+        >
+          {{ $t('nav.capabilities') }}
+          <span 
+            :class="[
+              'absolute -bottom-1 right-0 h-0.5 bg-orange-600 dark:bg-orange-400 transition-all duration-200',
+              activeSection === 'capabilities' ? 'w-full' : 'w-0 hover:w-full'
+            ]"
+          ></span>
+        </a>
+        <a 
           href="#features" 
           @click.prevent="scrollToSection('features')"
           :class="[
@@ -348,6 +364,7 @@ const activeSection = ref('')
 
 const navItems = computed(() => [
   { id: 'clients', label: t('nav.clients') },
+  { id: 'capabilities', label: t('nav.capabilities') },
   { id: 'features', label: t('nav.features') },
   { id: 'pricing', label: t('nav.pricing') },
   { id: 'contact', label: t('nav.contact') },
@@ -387,6 +404,7 @@ const handleScroll = () => {
   const scrollPosition = window.scrollY + 140
 
   const clientsEl = document.getElementById('clients')
+  const capabilitiesEl = document.getElementById('capabilities')
   const featuresEl = document.getElementById('features')
   const pricingEl = document.getElementById('pricing')
   const faqsEl = document.getElementById('faqs')
@@ -400,6 +418,8 @@ const handleScroll = () => {
     activeSection.value = 'pricing'
   } else if (featuresEl && scrollPosition >= featuresEl.offsetTop) {
     activeSection.value = 'features'
+  } else if (capabilitiesEl && scrollPosition >= capabilitiesEl.offsetTop) {
+    activeSection.value = 'capabilities'
   } else if (clientsEl && scrollPosition >= clientsEl.offsetTop) {
     activeSection.value = 'clients'
   } else {

@@ -2,6 +2,7 @@
   <div class="md:col-span-2 pt-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <BaseToggle
+        v-if="!isServices"
         v-model="form.show_table_number"
         :label="$t('cart.table_number_setting_label')"
         :locked="!canAllowTables"
@@ -19,7 +20,7 @@
       />
       <BaseToggle
         v-model="form.whatsapp_ordering_enabled"
-        :label="$t('plans.enable_whatsapp_ordering')"
+        :label="modeLabel('enable_whatsapp_ordering')"
         :locked="!canAllowWhatsapp"
         :badge="$t('plans.pro_badge_short')"
         @lock-click="emit('openUpgrade', $t('plans.feat_whatsapp'), $t('plans.pro_badge_short'), $t('plans.whatsapp_modal_msg'))"
@@ -32,7 +33,7 @@
       />
       <BaseToggle
         v-model="form.cashier_ordering_enabled"
-        :label="$t('plans.enable_cashier_ordering')"
+        :label="modeLabel('enable_cashier_ordering')"
         class="!bg-gray-50/50 !border !border-gray-100"
       />
 
@@ -75,7 +76,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   form: Record<string, any>
   canAllowTables: boolean
   canAllowWhatsapp: boolean
@@ -84,4 +85,6 @@ defineProps<{
 const emit = defineEmits<{
   openUpgrade: [featureName: string, badge: string, customMsg: string]
 }>()
+
+const { isServices, label: modeLabel } = useBusinessMode(() => props.form.business_type)
 </script>

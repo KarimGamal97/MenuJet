@@ -13,6 +13,7 @@ interface SignupBody {
   whatsappNumber?: string;
   primaryColor?: string;
   categories?: string[];
+  businessType?: string;
   whatsappOrderingEnabled?: boolean;
   email?: string;
   password?: string;
@@ -31,6 +32,8 @@ export default defineEventHandler(async (event) => {
     const password = String(body.password || "");
     const primaryColor = String(body.primaryColor || "#ea580c").trim();
     const categories = Array.isArray(body.categories) ? body.categories : [];
+    const businessType =
+      body.businessType === "services" ? "services" : "products";
     const whatsappOrderingEnabled =
       typeof body.whatsappOrderingEnabled === "boolean"
         ? body.whatsappOrderingEnabled
@@ -102,6 +105,7 @@ export default defineEventHandler(async (event) => {
           whatsapp_number: whatsappNumber,
           primary_color: primaryColor,
           categories,
+          business_type: businessType,
           whatsapp_ordering_enabled: whatsappOrderingEnabled,
           phone_canonical: canonicalPhoneDigits(whatsappNumber),
         },
@@ -141,6 +145,7 @@ export default defineEventHandler(async (event) => {
       whatsapp_number: whatsappNumber,
       primary_color: primaryColor,
       categories,
+      business_type: businessType,
       whatsapp_ordering_enabled: whatsappOrderingEnabled,
     };
 
@@ -154,18 +159,34 @@ export default defineEventHandler(async (event) => {
       .or(`user_id.eq.${userId},id.eq.${userId}`)
       .maybeSingle();
 
+    const isMissingColumnError = (err: any) =>
+      Boolean(
+        err &&
+          (err.message?.includes("column") || err.code === "PGRST204"),
+      );
+
     if (existingProfile?.id) {
-      const { error: updateError } = await adminClient
+      let { error: updateError } = await adminClient
         .from("profiles")
         .update(profileUpdates)
         .eq("id", existingProfile.id);
+
+      if (isMissingColumnError(updateError)) {
+        const fallbackUpdates = { ...profileUpdates };
+        delete fallbackUpdates.business_type;
+        const retryRes = await adminClient
+          .from("profiles")
+          .update(fallbackUpdates)
+          .eq("id", existingProfile.id);
+        updateError = retryRes.error;
+      }
 
       if (updateError) {
         await adminClient.auth.admin.deleteUser(userId);
         throw updateError;
       }
     } else {
-      const { error: insertError } = await adminClient
+      let { error: insertError } = await adminClient
         .from("profiles")
         .insert({
           id: userId,
@@ -174,6 +195,21 @@ export default defineEventHandler(async (event) => {
           email: rawEmail || null,
           ...profileUpdates,
         });
+
+      if (isMissingColumnError(insertError)) {
+        const fallbackUpdates = { ...profileUpdates };
+        delete fallbackUpdates.business_type;
+        const retryRes = await adminClient
+          .from("profiles")
+          .insert({
+            id: userId,
+            user_id: userId,
+            role: "admin",
+            email: rawEmail || null,
+            ...fallbackUpdates,
+          });
+        insertError = retryRes.error;
+      }
 
       if (insertError) {
         await adminClient.auth.admin.deleteUser(userId);
