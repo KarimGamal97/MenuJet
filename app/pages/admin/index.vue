@@ -200,12 +200,14 @@ const { data: stats, pending } = useAsyncData(
       .from("orders")
       .select("*", { count: "exact", head: true })
       .eq("user_id", uId)
+      .neq("status", "cancelled")
       .gte("created_at", todayStart);
 
     const { data: oData } = await client
       .from("orders")
       .select("total_price")
       .eq("user_id", uId)
+      .neq("status", "cancelled")
       .gte("created_at", todayStart);
 
     const revenueCount =
@@ -236,6 +238,7 @@ const { data: stats, pending } = useAsyncData(
         .from("orders")
         .select("id, total_price, items, created_at, status")
         .eq("user_id", uId)
+        .neq("status", "cancelled")
         .gte("created_at", thirtyDaysIso)
         .order("created_at", { ascending: true });
 

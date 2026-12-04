@@ -16,7 +16,6 @@ export const useOrders = () => {
 
   const fetchOrders = async (userId: string, page = 1, pageSize = 15) => {
     if (!userId) return;
-    console.log("Fetching orders for user/owner:", userId);
     loading.value = true;
 
     const start = (page - 1) * pageSize;
@@ -28,6 +27,7 @@ export const useOrders = () => {
         .select("*", { count: "exact" })
         .eq("user_id", userId)
         .neq("status", "archived")
+        .neq("status", "cancelled")
         .order("created_at", { ascending: false })
         .range(start, end);
 
@@ -35,7 +35,6 @@ export const useOrders = () => {
         console.error("Supabase Error fetching orders:", error);
         throw error;
       }
-      console.log("Orders received:", data?.length || 0);
       orders.value = data || [];
       totalOrders.value = count || 0;
     } catch (err: any) {
@@ -89,6 +88,64 @@ export const useOrders = () => {
     } catch (err: any) {
       console.error("Update Order Error:", err);
       $toast.error(t("admin.order_updated_failed"));
+      return false;
+    }
+  };
+
+  const cancelOrder = async (orderId: string | number) => {
+    try {
+      let persisted = false;
+
+      // Tier 1: Hard delete (verify a row was actually deleted — RLS without DELETE returns 0 rows without an error)
+      const { data: deletedRows, error: deleteError } = await client
+        .from("orders")
+        .delete()
+        .eq("id", orderId)
+        .select("id");
+
+      if (!deleteError && Array.isArray(deletedRows) && deletedRows.length > 0) {
+        persisted = true;
+      }
+
+      // Tier 2: Mark status as 'cancelled' if DELETE affected 0 rows or failed
+      if (!persisted) {
+        const { data: cancelledRows, error: cancelError } = await client
+          .from("orders")
+          .update({ status: "cancelled" })
+          .eq("id", orderId)
+          .select("id");
+
+        if (!cancelError && Array.isArray(cancelledRows) && cancelledRows.length > 0) {
+          persisted = true;
+        }
+      }
+
+      // Tier 3: Fallback if DB CHECK constraint forbids 'cancelled' — archive & zero out price so it never counts in revenue
+      if (!persisted) {
+        const { data: archivedRows, error: archiveError } = await client
+          .from("orders")
+          .update({ status: "archived", total_price: 0 })
+          .eq("id", orderId)
+          .select("id");
+
+        if (!archiveError && Array.isArray(archivedRows) && archivedRows.length > 0) {
+          persisted = true;
+        } else if (archiveError) {
+          throw archiveError;
+        }
+      }
+
+      if (!persisted) {
+        throw new Error("Order update blocked by database policy");
+      }
+
+      orders.value = orders.value.filter((o) => o.id !== orderId);
+      if (totalOrders.value > 0) totalOrders.value -= 1;
+      $toast.success(t("admin.order_cancelled_success"));
+      return true;
+    } catch (err: any) {
+      console.error("Cancel Order Error:", err);
+      $toast.error(t("admin.order_cancelled_failed"));
       return false;
     }
   };
@@ -174,9 +231,27 @@ export const useOrders = () => {
           filter: `user_id=eq.${userId}`,
         },
         (payload: any) => {
+          if (payload.new?.status === "cancelled" || payload.new?.status === "archived") {
+            orders.value = orders.value.filter((o) => o.id !== payload.new.id);
+            return;
+          }
           const idx = orders.value.findIndex((o) => o.id === payload.new.id);
           if (idx !== -1) {
             orders.value[idx] = payload.new;
+          }
+        },
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "DELETE",
+          schema: "public",
+          table: "orders",
+          filter: `user_id=eq.${userId}`,
+        },
+        (payload: any) => {
+          if (payload.old?.id !== undefined) {
+            orders.value = orders.value.filter((o) => o.id !== payload.old.id);
           }
         },
       )
@@ -197,6 +272,7 @@ export const useOrders = () => {
     fetchOrders,
     updateOrderStatus,
     updateOrder,
+    cancelOrder,
     cleanupOrders,
     autoArchiveOldOrders,
     setupRealtimeOrders,

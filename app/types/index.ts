@@ -21,7 +21,7 @@ export interface OrderItem {
   quantity: number;
 }
 
-export type OrderStatus = "pending" | "completed" | "archived";
+export type OrderStatus = "pending" | "completed" | "archived" | "cancelled";
 
 export interface Order {
   id: number | string;

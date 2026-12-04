@@ -1,6 +1,15 @@
 import instapayLogo from '~/assets/instapay-logo.png'
 import vodafoneCashLogo from '~/assets/vodafone-cash-logo.png'
 import { isBuiltinDemoSlug } from '~/utils/demoMenus'
+import {
+  normalizeDigits,
+  validateCustomerName,
+  validateCustomerPhone,
+  validateDeliveryAddress,
+} from '~/utils/orderValidation'
+
+const ORDER_COOLDOWN_MS = 90_000
+const CUSTOMER_INFO_KEY = 'menujet_customer_info'
 
 interface CheckoutProps {
   whatsappNumber: string
@@ -126,12 +135,64 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
   )
 
   const validatePhone = (raw: string): string => {
-    const val = raw.trim()
-    if (!val) return t('cart.err_phone_required')
-    if (!/^\d+$/.test(val)) return t('cart.err_phone_numbers')
-    if (val.length < 8) return t('cart.err_phone_length')
-    return ''
+    const errKey = validateCustomerPhone(raw)
+    return errKey ? t(errKey) : ''
   }
+
+  const getOrderCooldownKey = () => {
+    const slug = props.restaurantSlug || String(route.params.slug || 'default')
+    return `menujet_last_order_${slug}`
+  }
+
+  const getCooldownRemainingSeconds = (): number => {
+    if (typeof window === 'undefined') return 0
+    try {
+      const raw = window.localStorage.getItem(getOrderCooldownKey())
+      if (!raw) return 0
+      const elapsed = Date.now() - Number(raw)
+      if (Number.isNaN(elapsed) || elapsed >= ORDER_COOLDOWN_MS) return 0
+      return Math.ceil((ORDER_COOLDOWN_MS - elapsed) / 1000)
+    } catch {
+      return 0
+    }
+  }
+
+  const recordOrderTimestamp = () => {
+    if (typeof window === 'undefined') return
+    try {
+      window.localStorage.setItem(getOrderCooldownKey(), String(Date.now()))
+    } catch {}
+  }
+
+  const saveCustomerInfo = (info: { name?: string; phone?: string; addressDetail?: string }) => {
+    if (typeof window === 'undefined') return
+    try {
+      const existing = JSON.parse(window.localStorage.getItem(CUSTOMER_INFO_KEY) || '{}')
+      const next = {
+        name: info.name?.trim() || existing.name || '',
+        phone: info.phone?.trim() || existing.phone || '',
+        addressDetail: info.addressDetail?.trim() || existing.addressDetail || '',
+      }
+      window.localStorage.setItem(CUSTOMER_INFO_KEY, JSON.stringify(next))
+    } catch {}
+  }
+
+  onMounted(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const raw = window.localStorage.getItem(CUSTOMER_INFO_KEY)
+      if (!raw) return
+      const saved = JSON.parse(raw)
+      if (saved?.name && !customerForm.value.name) customerForm.value.name = String(saved.name)
+      if (saved?.phone) {
+        if (!customerForm.value.phone) customerForm.value.phone = String(saved.phone)
+        if (!cashierPhone.value) cashierPhone.value = String(saved.phone)
+      }
+      if (saved?.addressDetail && !customerForm.value.addressDetail) {
+        customerForm.value.addressDetail = String(saved.addressDetail)
+      }
+    } catch {}
+  })
 
   const resolveRestaurantAndSession = async () => {
     let restaurantId = props.restaurantUserId
@@ -225,7 +286,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     errors.value.cashierPhone = ''
     errors.value.tableNumber = ''
     errors.value.queueNumber = ''
-    cashierPhone.value = ''
+    // Keep saved phone on auto-fill; clear only error & table/queue per order
     tableNumber.value = ''
     queueNumber.value = ''
 
@@ -264,6 +325,14 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     }
 
     if (hasError) return
+
+    if (!editingOrder.value && !isBuiltinDemoSlug(props.restaurantSlug)) {
+      const cooldown = getCooldownRemainingSeconds()
+      if (cooldown > 0) {
+        $toast?.error(t('cart.err_cooldown', { seconds: cooldown }))
+        return
+      }
+    }
 
     if (isBuiltinDemoSlug(props.restaurantSlug)) {
       const demoOrderNum = '101'
@@ -356,7 +425,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
           total_price: totalPrice.value,
           status: 'pending',
           payment_method: 'cash',
-          customer_phone: cashierPhone.value.trim(),
+          customer_phone: normalizeDigits(cashierPhone.value).trim(),
           order_number: nextOrderNum,
           table_number: props.tableNumberEnabled ? tableNumber.value.trim() || null : null,
           queue_number: props.queueNumberEnabled ? queueNumber.value.trim() || null : null,
@@ -365,6 +434,11 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
         .single()
 
       if (orderError) throw orderError
+
+      recordOrderTimestamp()
+      if (cashierPhone.value.trim()) {
+        saveCustomerInfo({ phone: normalizeDigits(cashierPhone.value).trim() })
+      }
 
       const orderNum = formatOrderNumber(order.order_number || order.id)
       orderNumber.value = orderNum
@@ -428,8 +502,12 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
       : modeLabel('whatsapp_msg_header')
     const formattedHeader = header.startsWith('*') ? header : `*✨ ${header}*`
 
-    const phoneLine = props.phoneNumberEnabled ? `${RTL}📞 الهاتف: ${customerForm.value.phone || 'غير محدد'}\n` : ''
-    let msgText = `${RTL}${formattedHeader}\n\n${RTL}👤 الاسم: ${customerForm.value.name || 'غير محدد'}\n${phoneLine}\n${RTL}ℹ️ *${modeLabel('whatsapp_details_title')}*\n${items}\n`
+    const cleanName = customerForm.value.name.trim().replace(/\s+/g, ' ')
+    const cleanPhone = normalizeDigits(customerForm.value.phone).trim()
+    const cleanAddress = customerForm.value.addressDetail.trim().replace(/\s+/g, ' ')
+
+    const phoneLine = props.phoneNumberEnabled ? `${RTL}📞 الهاتف: ${cleanPhone || 'غير محدد'}\n` : ''
+    let msgText = `${RTL}${formattedHeader}\n\n${RTL}👤 الاسم: ${cleanName || 'غير محدد'}\n${phoneLine}\n${RTL}ℹ️ *${modeLabel('whatsapp_details_title')}*\n${items}\n`
 
     const baseTotal = totalPrice.value
     const finalTotalText = `${baseTotal} ${t('admin.currency')}`
@@ -438,7 +516,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
       const methodText = selectedDeliveryArea.value
         ? `${modeLabel('delivery')} (${selectedDeliveryArea.value.name})`
         : modeLabel('delivery')
-      msgText += `\n${RTL}📦 ${modeLabel('whatsapp_method_label')}: ${methodText}\n${RTL}📍 العنوان: ${customerForm.value.addressDetail || 'غير محدد'}\n\n`
+      msgText += `\n${RTL}📦 ${modeLabel('whatsapp_method_label')}: ${methodText}\n${RTL}📍 العنوان: ${cleanAddress || 'غير محدد'}\n\n`
       if (selectedDeliveryArea.value) {
         msgText += `${RTL}💰 ${t('cart.whatsapp_subtotal')}: ${baseTotal} ${t('admin.currency')}\n${RTL}💵 ${modeLabel('delivery_cost_label')}: ${selectedDeliveryArea.value.price} ${t('admin.currency')}\n${RTL}💰 ${t('cart.whatsapp_final_total')}: *${baseTotal + Number(selectedDeliveryArea.value.price)} ${t('admin.currency')}*`
       } else {
@@ -460,14 +538,9 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     let hasError = false
 
     const nameValue = customerForm.value.name.trim()
-    if (!nameValue) {
-      errors.value.name = t('cart.err_name_required')
-      hasError = true
-    } else if (nameValue.length < 4) {
-      errors.value.name = t('cart.err_name_length')
-      hasError = true
-    } else if (!/^[a-zA-Z\u0600-\u06FF\s]+$/.test(nameValue)) {
-      errors.value.name = t('cart.err_name_letters')
+    const nameErrKey = validateCustomerName(nameValue)
+    if (nameErrKey) {
+      errors.value.name = t(nameErrKey)
       hasError = true
     }
 
@@ -484,13 +557,22 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
         errors.value.deliveryArea = t('cart.err_delivery_required')
         hasError = true
       }
-      if (!customerForm.value.addressDetail.trim()) {
-        errors.value.addressDetail = t('cart.err_address_required')
+      const addressErrKey = validateDeliveryAddress(customerForm.value.addressDetail)
+      if (addressErrKey) {
+        errors.value.addressDetail = t(addressErrKey)
         hasError = true
       }
     }
 
     if (hasError) return
+
+    if (!editingOrder.value && !isBuiltinDemoSlug(props.restaurantSlug)) {
+      const cooldown = getCooldownRemainingSeconds()
+      if (cooldown > 0) {
+        $toast?.error(t('cart.err_cooldown', { seconds: cooldown }))
+        return
+      }
+    }
 
     if (isBuiltinDemoSlug(props.restaurantSlug)) {
       const link = whatsappLink.value
@@ -546,9 +628,9 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
           items: cart.value,
           total_price: finalTotal,
         }
-        if (customerForm.value.phone) orderData.customer_phone = customerForm.value.phone.trim()
-        if (customerForm.value.name) orderData.customer_name = customerForm.value.name.trim()
-        if (customerForm.value.addressDetail) orderData.delivery_address = customerForm.value.addressDetail.trim()
+        if (customerForm.value.phone) orderData.customer_phone = normalizeDigits(customerForm.value.phone).trim()
+        if (customerForm.value.name) orderData.customer_name = customerForm.value.name.trim().replace(/\s+/g, ' ')
+        if (customerForm.value.addressDetail) orderData.delivery_address = customerForm.value.addressDetail.trim().replace(/\s+/g, ' ')
 
         let updateQuery = client.from('orders').update(orderData)
         if (editingOrder.value.dbId) {
@@ -577,9 +659,9 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
         }
         if (activeSessionId) orderData.session_id = activeSessionId
         if (nextOrderNum) orderData.order_number = nextOrderNum
-        if (customerForm.value.phone) orderData.customer_phone = customerForm.value.phone.trim()
-        if (customerForm.value.name) orderData.customer_name = customerForm.value.name.trim()
-        if (customerForm.value.addressDetail) orderData.delivery_address = customerForm.value.addressDetail.trim()
+        if (customerForm.value.phone) orderData.customer_phone = normalizeDigits(customerForm.value.phone).trim()
+        if (customerForm.value.name) orderData.customer_name = customerForm.value.name.trim().replace(/\s+/g, ' ')
+        if (customerForm.value.addressDetail) orderData.delivery_address = customerForm.value.addressDetail.trim().replace(/\s+/g, ' ')
         if (orderPaymentMethod) orderData.payment_method = orderPaymentMethod
 
         const { data: insertedOrder, error: insertError } = await client
@@ -604,6 +686,13 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
           if (fallbackOrder?.id) insertedId = fallbackOrder.id
         }
       }
+
+      recordOrderTimestamp()
+      saveCustomerInfo({
+        name: customerForm.value.name.trim().replace(/\s+/g, ' '),
+        phone: normalizeDigits(customerForm.value.phone).trim(),
+        addressDetail: customerForm.value.addressDetail.trim().replace(/\s+/g, ' '),
+      })
     } catch (err) {
       console.error('Supabase Order Insert Error:', err)
     } finally {

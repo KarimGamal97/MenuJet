@@ -51,6 +51,14 @@
         >
           <BaseIcon name="edit" class="w-4 h-4" />
         </button>
+        <button
+          v-if="order.status === 'pending'"
+          @click="showCancelModal = true"
+          class="p-1.5 bg-red-50 hover:bg-red-100 text-red-500 rounded-lg transition-colors shrink-0 cursor-pointer"
+          :title="$t('admin.cancel_order_btn')"
+        >
+          <BaseIcon name="trash" class="w-4 h-4" />
+        </button>
       </div>
     </div>
 
@@ -197,6 +205,33 @@
       @close="showEditModal = false"
       @saved="handleOrderSaved"
     />
+
+    <!-- Reject / Cancel Fake Order Confirmation Modal -->
+    <BaseModal
+      :isOpen="showCancelModal"
+      @close="showCancelModal = false"
+      :title="$t('admin.cancel_order_title')"
+      :subtitle="$t('admin.cancel_order_desc')"
+      icon="trash"
+      iconColor="bg-red-50 text-red-600"
+      :showClose="false"
+      max-width="max-w-sm"
+    >
+      <template #footer>
+        <div class="flex gap-3">
+          <BaseButton
+            variant="secondary"
+            fullWidth
+            @click="showCancelModal = false"
+          >
+            {{ $t("common.cancel") }}
+          </BaseButton>
+          <BaseButton variant="danger" fullWidth @click="confirmCancelOrder">
+            {{ $t("admin.cancel_order_confirm") }}
+          </BaseButton>
+        </div>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
@@ -212,7 +247,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["update-status"]);
+const emit = defineEmits(["update-status", "cancel-order"]);
 
 const cleanSize = cleanOrderSize;
 
@@ -333,9 +368,15 @@ const printOrder = () => {
 };
 
 const showEditModal = ref(false);
+const showCancelModal = ref(false);
 
 const openEditModal = () => {
   showEditModal.value = true;
+};
+
+const confirmCancelOrder = () => {
+  emit("cancel-order", props.order.id);
+  showCancelModal.value = false;
 };
 
 const handleOrderSaved = ({ items, total_price }) => {

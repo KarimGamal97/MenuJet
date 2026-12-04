@@ -3,8 +3,8 @@
     class="relative min-h-[calc(100vh-1rem)] pt-28 pb-16 lg:pt-32 lg:pb-20 flex items-center bg-gradient-to-br from-orange-50/40 via-white to-orange-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 w-full overflow-hidden transition-colors duration-300"
     @mousemove="onMouseMove"
   >
-    <!-- WhatsApp-style Subtle Animated Food Pattern -->
-    <div class="food-doodle-bg absolute inset-0 z-0 opacity-[.1] dark:opacity-[0.1] pointer-events-none"></div>
+    <!-- Subtle Geometric Pattern -->
+    <div class="hero-pattern-bg absolute inset-0 z-0 opacity-60 dark:opacity-35 pointer-events-none"></div>
 
     <!-- Animated Background Elements with Parallax -->
     <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">

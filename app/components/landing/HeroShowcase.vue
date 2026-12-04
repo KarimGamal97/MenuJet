@@ -6,7 +6,7 @@
     @mouseenter="isHovered = true"
     @mouseleave="onStageLeave"
   >
-    <!-- Soft Ambient Halo Behind Phone (No Rings) -->
+    <!-- Soft Ambient Halo Behind Phone -->
     <div
       class="absolute inset-8 rounded-full bg-gradient-to-tr from-orange-300/25 via-amber-200/20 to-orange-400/15 dark:from-orange-500/15 dark:via-amber-500/10 dark:to-orange-600/15 blur-3xl pointer-events-none transition-transform duration-500 ease-out"
       :style="parallaxStyle(10)"
@@ -48,11 +48,11 @@
               </span>
             </div>
 
-            <!-- Restaurant Header -->
+            <!-- Catalog Header -->
             <div class="flex items-center justify-between gap-2 mb-3">
               <div class="flex items-center gap-2 min-w-0">
-                <div class="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center p-1 shrink-0 shadow-sm">
-                  <img :src="burgerIcon" alt="" class="w-full h-full object-contain" />
+                <div class="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center shrink-0 shadow-sm text-white">
+                  <BaseIcon name="qr-code" class="w-4 h-4" />
                 </div>
                 <div class="min-w-0 text-start">
                   <p class="text-xs font-extrabold leading-tight truncate">
@@ -94,15 +94,21 @@
             </button>
           </div>
 
-          <!-- Menu Cards -->
+          <!-- Multi-Industry Catalog Cards -->
           <div class="px-3 space-y-2 mt-1 min-h-[246px] sm:min-h-[264px]">
             <div
               v-for="item in visibleItems"
               :key="item.id"
               class="group/card flex items-center gap-2.5 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-xs hover:border-orange-200 dark:hover:border-orange-500/40 transition-all"
             >
-              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-orange-50/90 dark:bg-slate-800 p-1.5 shrink-0 flex items-center justify-center group-hover/card:scale-105 transition-transform">
-                <img :src="item.icon" :alt="$t(item.nameKey)" class="w-full h-full object-contain" />
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0">
+                <img
+                  :src="item.image"
+                  :alt="$t(item.nameKey)"
+                  width="56"
+                  height="56"
+                  class="w-full h-full object-cover group-hover/card:scale-105 transition-transform"
+                />
               </div>
 
               <div class="flex-1 min-w-0 text-start">
@@ -153,44 +159,44 @@
       </div>
     </div>
 
-    <!-- Floating Food Icons (Burger, Pizza, Coffee, Fries — Calm Depth) -->
-    <!-- 1. Burger (Top Start) -->
+    <!-- Floating Multi-Industry Icon Tiles (Calm Depth) -->
+    <!-- 1. Stores (Top Start) -->
     <div
       class="hidden sm:flex absolute top-14 start-6 z-30 transition-transform duration-300 ease-out pointer-events-none"
       :style="parallaxStyle(16)"
     >
-      <div class="hero-float hero-float-1 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-orange-100/90 dark:border-slate-700 p-2 shadow-lg shadow-slate-900/10 dark:shadow-black/35 -rotate-6">
-        <img :src="burgerIcon" alt="" class="w-full h-full object-contain drop-shadow-xs" />
+      <div class="hero-float hero-float-1 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-orange-100/90 dark:border-slate-700 text-orange-600 dark:text-orange-400 flex items-center justify-center shadow-lg shadow-slate-900/10 dark:shadow-black/35 -rotate-6">
+        <BaseIcon name="store" class="w-7 h-7" />
       </div>
     </div>
 
-    <!-- 2. Coffee (Mid End) -->
+    <!-- 2. Services (Mid End) -->
     <div
       class="hidden sm:flex absolute top-44 end-2 sm:end-4 z-10 transition-transform duration-300 ease-out pointer-events-none"
       :style="parallaxStyle(-14)"
     >
-      <div class="hero-float hero-float-2 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-orange-100/90 dark:border-slate-700 p-2 shadow-lg shadow-slate-900/10 dark:shadow-black/35 rotate-6">
-        <img :src="coffeeIcon" alt="" class="w-full h-full object-contain drop-shadow-xs" />
+      <div class="hero-float hero-float-2 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-violet-100/90 dark:border-slate-700 text-violet-600 dark:text-violet-400 flex items-center justify-center shadow-lg shadow-slate-900/10 dark:shadow-black/35 rotate-6">
+        <BaseIcon name="briefcase" class="w-6 h-6" />
       </div>
     </div>
 
-    <!-- 3. Fries (Mid Start) -->
+    <!-- 3. Electronic Payments / Orders (Mid Start) -->
     <div
       class="hidden sm:flex absolute bottom-40 start-3 sm:start-5 z-10 transition-transform duration-300 ease-out pointer-events-none"
       :style="parallaxStyle(14)"
     >
-      <div class="hero-float hero-float-3 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-orange-100/90 dark:border-slate-700 p-2 shadow-lg shadow-slate-900/10 dark:shadow-black/35 rotate-6">
-        <img :src="friesIcon" alt="" class="w-full h-full object-contain drop-shadow-xs" />
+      <div class="hero-float hero-float-3 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-emerald-100/90 dark:border-slate-700 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-lg shadow-slate-900/10 dark:shadow-black/35 rotate-6">
+        <BaseIcon name="wallet" class="w-6 h-6" />
       </div>
     </div>
 
-    <!-- 4. Pizza (Bottom End) -->
+    <!-- 4. Offers & Catalog (Bottom End) -->
     <div
       class="hidden sm:flex absolute bottom-12 end-4 sm:end-7 z-30 transition-transform duration-300 ease-out pointer-events-none"
       :style="parallaxStyle(-16)"
     >
-      <div class="hero-float hero-float-4 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-orange-100/90 dark:border-slate-700 p-2 shadow-lg shadow-slate-900/10 dark:shadow-black/35 -rotate-3">
-        <img :src="pizzaIcon" alt="" class="w-full h-full object-contain drop-shadow-xs" />
+      <div class="hero-float hero-float-4 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-amber-100/90 dark:border-slate-700 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-lg shadow-slate-900/10 dark:shadow-black/35 -rotate-3">
+        <BaseIcon name="sparkles" class="w-7 h-7" />
       </div>
     </div>
 
@@ -239,10 +245,6 @@
 
 <script setup>
 import { ref, computed } from 'vue'
-import burgerIcon from '~/assets/hero/MenuJet_Icon_burger.svg'
-import coffeeIcon from '~/assets/hero/MenuJet_Icon_coffee.svg'
-import pizzaIcon from '~/assets/hero/MenuJet_Icon_pizza.svg'
-import friesIcon from '~/assets/hero/MenuJet_Icon_fries.svg'
 
 const props = defineProps({
   mouseX: {
@@ -265,43 +267,59 @@ const cartPulse = ref(false)
 
 const categories = [
   { key: 'all', labelKey: 'hero.showcase.cat_all' },
-  { key: 'burger', labelKey: 'hero.showcase.cat_burger' },
-  { key: 'pizza', labelKey: 'hero.showcase.cat_pizza' },
-  { key: 'coffee', labelKey: 'hero.showcase.cat_coffee' },
+  { key: 'store', labelKey: 'hero.showcase.cat_store' },
+  { key: 'services', labelKey: 'hero.showcase.cat_services' },
+  { key: 'food', labelKey: 'hero.showcase.cat_food' },
 ]
 
 const menuItems = [
   {
     id: 1,
-    category: 'burger',
-    icon: burgerIcon,
+    category: 'store',
+    image: '/demos/items/store-perfume.jpg',
     nameKey: 'hero.showcase.item1_name',
     descKey: 'hero.showcase.item1_desc',
-    price: 185,
+    price: 380,
   },
   {
     id: 2,
-    category: 'pizza',
-    icon: pizzaIcon,
+    category: 'services',
+    image: '/demos/items/salon-hair.jpg',
     nameKey: 'hero.showcase.item2_name',
     descKey: 'hero.showcase.item2_desc',
-    price: 210,
+    price: 250,
   },
   {
     id: 3,
-    category: 'burger',
-    icon: friesIcon,
+    category: 'food',
+    image: '/demos/items/cafe-iced-latte.jpg',
     nameKey: 'hero.showcase.item3_name',
     descKey: 'hero.showcase.item3_desc',
-    price: 65,
+    price: 85,
   },
   {
     id: 4,
-    category: 'coffee',
-    icon: coffeeIcon,
+    category: 'store',
+    image: '/demos/items/store-candle.jpg',
     nameKey: 'hero.showcase.item4_name',
     descKey: 'hero.showcase.item4_desc',
-    price: 85,
+    price: 190,
+  },
+  {
+    id: 5,
+    category: 'services',
+    image: '/demos/items/services-electric.jpg',
+    nameKey: 'hero.showcase.item5_name',
+    descKey: 'hero.showcase.item5_desc',
+    price: 250,
+  },
+  {
+    id: 6,
+    category: 'food',
+    image: '/demos/items/restaurant-kofta.jpg',
+    nameKey: 'hero.showcase.item6_name',
+    descKey: 'hero.showcase.item6_desc',
+    price: 185,
   },
 ]
 

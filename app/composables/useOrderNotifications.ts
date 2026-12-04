@@ -164,8 +164,6 @@ export const useOrderNotifications = () => {
   const startGlobalOrderListener = (ownerId: string) => {
     if (!process.client || !ownerId || realtimeChannel.value) return;
 
-    console.log("📡 Starting global order listener for restaurant:", ownerId);
-
     // Auto-unlock audio on first touch/click anywhere on mobile or desktop
     window.addEventListener("click", unlockAudio, { once: true });
     window.addEventListener("touchstart", unlockAudio, { once: true });
@@ -181,7 +179,6 @@ export const useOrderNotifications = () => {
           filter: `user_id=eq.${ownerId}`,
         },
         (payload: any) => {
-          console.log("🔔 New order received globally:", payload.new);
           notifyNewOrder(payload.new);
         }
       )

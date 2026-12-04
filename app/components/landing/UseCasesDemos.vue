@@ -68,7 +68,7 @@
                 class="w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md shrink-0"
                 :style="{ backgroundColor: demo.accentColor }"
               >
-                <BaseIcon :name="demo.icon" class="w-4.5 h-4.5" />
+                <BaseIcon :name="demo.icon" class="w-5 h-5 shrink-0" />
               </span>
               <div class="min-w-0">
                 <h3 class="text-sm sm:text-base font-extrabold text-white truncate">

@@ -29,7 +29,8 @@
               type="text"
               :placeholder="$t('cart.name_placeholder')"
               maxlength="20"
-              @input="updateField('name', ($event.target as HTMLInputElement).value.replace(/[^a-zA-Z\u0600-\u06FF\s]/g, ''))"
+              @input="updateField('name', ($event.target as HTMLInputElement).value.replace(/[^a-zA-Z\u0600-\u06FF\s]/g, '').replace(/^\s+/, '').replace(/\s{2,}/g, ' '))"
+              @blur="updateField('name', customerForm.name.trim())"
               :class="['w-full p-4 bg-gray-50 border-2 rounded-2xl outline-none transition-all font-bold text-gray-800 text-sm shadow-sm text-right', errors.name ? 'border-red-400 focus:bg-white' : 'border-transparent focus:bg-white focus:border-green-500']"
             />
             <p v-if="errors.name" class="text-xs text-red-500 font-bold mt-2 px-1">{{ errors.name }}</p>
@@ -43,8 +44,8 @@
               :value="customerForm.phone"
               type="tel"
               :placeholder="$t('cart.phone_placeholder')"
-              maxlength="12"
-              @input="updateField('phone', ($event.target as HTMLInputElement).value.replace(/[^0-9]/g, ''))"
+              maxlength="14"
+              @input="updateField('phone', normalizeDigits(($event.target as HTMLInputElement).value).replace(/[^0-9]/g, ''))"
               :class="['w-full p-4 bg-gray-50 border-2 rounded-2xl outline-none transition-all font-bold text-gray-800 text-sm shadow-sm text-right', errors.phone ? 'border-red-400 focus:bg-white' : 'border-transparent focus:bg-white focus:border-green-500']"
             />
             <p v-if="errors.phone" class="text-xs text-red-500 font-bold mt-2 px-1">{{ errors.phone }}</p>
@@ -138,7 +139,8 @@
               </label>
               <textarea
                 :value="customerForm.addressDetail"
-                @input="updateField('addressDetail', ($event.target as HTMLTextAreaElement).value)"
+                @input="updateField('addressDetail', ($event.target as HTMLTextAreaElement).value.replace(/^\s+/, ''))"
+                @blur="updateField('addressDetail', customerForm.addressDetail.trim())"
                 :placeholder="$t('cart.address_detail_placeholder')"
                 rows="3"
                 :class="['w-full p-4 bg-gray-50 border-2 rounded-2xl outline-none transition-all font-bold text-gray-800 text-sm shadow-sm resize-none text-right', errors.addressDetail ? 'border-red-400 focus:bg-white' : 'border-transparent focus:bg-white focus:border-green-500']"
@@ -261,6 +263,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { normalizeDigits } from '~/utils/orderValidation'
 
 interface DeliveryArea {
   name: string

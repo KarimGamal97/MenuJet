@@ -33,8 +33,8 @@
               :value="cashierPhone"
               type="tel"
               :placeholder="$t('cart.phone_placeholder')"
-              maxlength="12"
-              @input="emit('update:cashierPhone', ($event.target as HTMLInputElement).value.replace(/[^0-9]/g, ''))"
+              maxlength="14"
+              @input="emit('update:cashierPhone', normalizeDigits(($event.target as HTMLInputElement).value).replace(/[^0-9]/g, ''))"
               :class="['w-full p-4 bg-gray-50 border-2 rounded-2xl outline-none transition-all font-bold text-gray-800 text-sm shadow-sm text-right', errors.cashierPhone ? 'border-red-400 focus:bg-white' : 'border-transparent focus:bg-white focus:border-green-500']"
             />
             <p v-if="errors.cashierPhone" class="text-xs text-red-500 font-bold mt-2 px-1">{{ errors.cashierPhone }}</p>
@@ -100,6 +100,8 @@
 </template>
 
 <script setup lang="ts">
+import { normalizeDigits } from '~/utils/orderValidation'
+
 const props = defineProps<{
   open: boolean
   businessType?: string

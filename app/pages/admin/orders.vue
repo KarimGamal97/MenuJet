@@ -139,6 +139,7 @@
           :key="order.id"
           :order="order"
           @update-status="updateOrderStatus"
+          @cancel-order="cancelOrder"
         />
       </div>
 
@@ -236,6 +237,7 @@ const {
   loading,
   fetchOrders,
   updateOrderStatus,
+  cancelOrder,
   cleanupOrders,
   autoArchiveOldOrders,
   setupRealtimeOrders,
