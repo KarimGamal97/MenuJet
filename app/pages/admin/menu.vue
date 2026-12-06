@@ -70,7 +70,7 @@
           </button>
         </div>
 
-        <div class="flex gap-3 w-full sm:w-auto">
+        <div class="flex flex-wrap gap-3 w-full sm:w-auto">
           <BaseButton
             variant="primary"
             icon="plus"
@@ -78,6 +78,14 @@
             class="flex-1 sm:flex-none sm:w-auto"
           >
             {{ modeLabel("add_item") }}
+          </BaseButton>
+          <BaseButton
+            variant="secondary"
+            icon="sparkles"
+            @click="openAiImportModal"
+            class="flex-1 sm:flex-none sm:w-auto"
+          >
+            {{ $t("ai_import.open_btn") }}
           </BaseButton>
           <BaseButton
             v-if="profile?.slug"
@@ -236,6 +244,15 @@
       @addExtra="addExtraField"
       @openUpgradeForExtras="openUpgradeForExtras"
     />
+
+    <!-- AI Paper Menu Import Modal -->
+    <AdminMenuAiMenuImportModal
+      :isOpen="showAiImportModal"
+      :currentItemsCount="items?.length || 0"
+      :maxItems="maxItems"
+      @close="showAiImportModal = false"
+      @imported="refreshAfterAiImport"
+    />
   </div>
 </template>
 
@@ -260,6 +277,8 @@ const {
   maxItems,
   isItemLimitReached,
   isModalOpen,
+  showAiImportModal,
+  refreshAfterAiImport,
   showDeleteModal,
   editingId,
   imageUrl,
@@ -279,6 +298,7 @@ const {
   navigateToMenu,
   handleFileUpload,
   openAddModal,
+  openAiImportModal,
   addExtraField,
   openEditModal,
   handleSaveItem,

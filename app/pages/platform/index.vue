@@ -20,14 +20,23 @@
         </div>
       </div>
 
-      <button
-        type="button"
-        @click="fetchRestaurants"
-        :disabled="loading"
-        class="px-4 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-50"
-      >
-        {{ loading ? $t("platform.refreshing") : $t("platform.refresh") }}
-      </button>
+      <div class="flex items-center gap-2.5">
+        <NuxtLink
+          :to="localePath('/admin/menu-images')"
+          class="px-4 py-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-700 font-bold text-xs sm:text-sm transition-colors"
+        >
+          {{ $t("platform.menu_images") }}
+        </NuxtLink>
+
+        <button
+          type="button"
+          @click="fetchRestaurants"
+          :disabled="loading"
+          class="px-4 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-50"
+        >
+          {{ loading ? $t("platform.refreshing") : $t("platform.refresh") }}
+        </button>
+      </div>
     </div>
 
     <!-- Stats Summary -->
@@ -79,6 +88,8 @@ definePageMeta({
   middleware: "superadmin",
   layout: "admin",
 });
+
+const localePath = useLocalePath();
 
 const {
   filteredRestaurants,

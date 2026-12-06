@@ -52,6 +52,7 @@ export function useAdminMenuPage() {
 
   // Modal & form state
   const isModalOpen = ref(false)
+  const showAiImportModal = ref(false)
   const showDeleteModal = ref(false)
   const itemToDelete = ref<string | number | null>(null)
   const editingId = ref<string | number | null>(null)
@@ -238,18 +239,21 @@ export function useAdminMenuPage() {
     if (url) imageUrl.value = url
   }
 
-  const openAddModal = () => {
-    if (isItemLimitReached.value) {
-      $toast.error(t('plans.items_limit_toast', { max: maxItems.value }))
-      upgradeModalConfig.value = {
-        limitType: 'items',
-        title: t('plans.items_limit_custom_title'),
-        badgeText: t('plans.custom_plan_badge'),
-        message: t('plans.items_limit_custom_msg', { max: maxItems.value }),
-      }
-      showUpgradeModal.value = true
-      return
+  const ensureWithinItemLimit = (): boolean => {
+    if (!isItemLimitReached.value) return true
+    $toast.error(t('plans.items_limit_toast', { max: maxItems.value }))
+    upgradeModalConfig.value = {
+      limitType: 'items',
+      title: t('plans.items_limit_custom_title'),
+      badgeText: t('plans.custom_plan_badge'),
+      message: t('plans.items_limit_custom_msg', { max: maxItems.value }),
     }
+    showUpgradeModal.value = true
+    return false
+  }
+
+  const openAddModal = () => {
+    if (!ensureWithinItemLimit()) return
 
     editingId.value = null
     const defaultCat =
@@ -259,6 +263,11 @@ export function useAdminMenuPage() {
     newItem.value = createDefaultItem(defaultCat)
     imageUrl.value = ''
     isModalOpen.value = true
+  }
+
+  const openAiImportModal = () => {
+    if (!ensureWithinItemLimit()) return
+    showAiImportModal.value = true
   }
 
   const addExtraField = () => {
@@ -421,6 +430,14 @@ export function useAdminMenuPage() {
     }
   }
 
+  const refreshAfterAiImport = async () => {
+    if (!ownerId.value) return
+    await Promise.all([
+      fetchProfile(ownerId.value),
+      fetchMenuItems(ownerId.value),
+    ])
+  }
+
   return {
     userRole,
     items,
@@ -437,6 +454,8 @@ export function useAdminMenuPage() {
     maxItems,
     isItemLimitReached,
     isModalOpen,
+    showAiImportModal,
+    refreshAfterAiImport,
     showDeleteModal,
     editingId,
     imageUrl,
@@ -456,6 +475,7 @@ export function useAdminMenuPage() {
     navigateToMenu,
     handleFileUpload,
     openAddModal,
+    openAiImportModal,
     addExtraField,
     openEditModal,
     handleSaveItem,

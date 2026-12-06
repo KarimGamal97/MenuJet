@@ -384,6 +384,7 @@ const showComparisonTable = ref(false)
 
 const basicFeatures = [
   'pricing.basic.feat_unlimited',
+  'pricing.basic.feat_ai_menu_scan',
   'pricing.basic.feat_bilingual',
   'pricing.basic.feat_offers_discounts',
   'pricing.basic.feat_visit_analytics',
@@ -420,6 +421,7 @@ const comparisonSections = [
         basic: 'pricing.compare_val_items_basic',
         pro: 'pricing.compare_val_items_pro',
       },
+      { labelKey: 'pricing.compare.ai_menu_scan', basic: true, pro: true },
       { labelKey: 'pricing.compare.bilingual_no_ads', basic: true, pro: true },
       { labelKey: 'pricing.compare.offers_discounts', basic: true, pro: true },
       { labelKey: 'pricing.compare.variants_extras', basic: true, pro: true },

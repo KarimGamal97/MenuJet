@@ -65,6 +65,15 @@ export default defineNuxtConfig({
     },
   },
   compatibilityDate: "2026-03-27",
+  runtimeConfig: {
+    pixabayApiKey: process.env.NUXT_PIXABAY_API_KEY,
+    menujetServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    menujetAdminIds: process.env.NUXT_MENUJET_ADMIN_IDS,
+    menujetBucket: process.env.NUXT_MENUJET_BUCKET || "menu-images",
+    public: {
+      supabaseUrl: process.env.SUPABASE_URL,
+    },
+  },
   routeRules: {
     "/": STATIC_PAGE_CACHE,
     "/en": STATIC_PAGE_CACHE,
