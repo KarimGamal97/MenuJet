@@ -11,6 +11,7 @@ export interface MenuItem {
   category: string;
   image?: string | null;
   available?: boolean;
+  sort_order?: number | null;
   created_at?: string;
 }
 

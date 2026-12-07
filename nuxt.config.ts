@@ -72,6 +72,7 @@ export default defineNuxtConfig({
     menujetBucket: process.env.NUXT_MENUJET_BUCKET || "menu-images",
     public: {
       supabaseUrl: process.env.SUPABASE_URL,
+      metaPixelId: process.env.NUXT_PUBLIC_META_PIXEL_ID || "",
     },
   },
   routeRules: {

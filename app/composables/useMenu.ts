@@ -1,4 +1,5 @@
 import type { MenuItem } from "~/types";
+import { sortMenuItems } from "~/utils/menuSort";
 
 export const useMenu = () => {
   const client = useSupabaseClient<any>();
@@ -8,6 +9,7 @@ export const useMenu = () => {
   const pending = ref(false);
   const loading = ref(false);
   const uploading = ref(false);
+  const reordering = ref(false);
 
   const fetchMenuItems = async (userId: string) => {
     if (!userId) return;
@@ -19,7 +21,7 @@ export const useMenu = () => {
         .eq("user_id", userId);
 
       if (error) throw error;
-      items.value = data || [];
+      items.value = sortMenuItems(data || []);
     } catch (err: any) {
       console.error("Fetch Menu Error Details:", {
         message: err.message,
@@ -47,7 +49,7 @@ export const useMenu = () => {
         error &&
         (error.message?.includes("column") || (error as { code?: string }).code === "PGRST204")
       ) {
-        const { old_price: _ignored, ...fallbackItem } = item;
+        const { old_price: _ignoredOldPrice, sort_order: _ignoredSortOrder, ...fallbackItem } = item;
         const retry = await client
           .from("menu_items")
           .insert([{ ...fallbackItem, user_id: userId }])
@@ -58,7 +60,11 @@ export const useMenu = () => {
       }
 
       if (error) throw error;
-      items.value.unshift(data as MenuItem);
+      if (typeof (data as MenuItem)?.sort_order === "number") {
+        items.value = sortMenuItems([...items.value, data as MenuItem]);
+      } else {
+        items.value.unshift(data as MenuItem);
+      }
       $toast.success(t("admin.item_added_successfully"));
       return data;
     } catch (err: any) {
@@ -131,6 +137,35 @@ export const useMenu = () => {
       return false;
     } finally {
       loading.value = false;
+    }
+  };
+
+  const reorderMenuItems = async (
+    updates: Array<{ id: string | number; sort_order: number }>,
+    rollbackSnapshot?: MenuItem[],
+  ): Promise<boolean> => {
+    if (!updates.length) return true;
+    reordering.value = true;
+    try {
+      const results = await Promise.all(
+        updates.map(({ id, sort_order }) =>
+          client.from("menu_items").update({ sort_order }).eq("id", id),
+        ),
+      );
+      const failed = results.find((res) => res.error);
+      if (failed?.error) throw failed.error;
+
+      $toast.success(t("admin.reorder_saved"), { id: "reorder-save" });
+      return true;
+    } catch (err: any) {
+      console.error("Reorder Menu Items Error:", err);
+      if (rollbackSnapshot) {
+        items.value = rollbackSnapshot;
+      }
+      $toast.error(t("admin.reorder_error"), { id: "reorder-save" });
+      return false;
+    } finally {
+      reordering.value = false;
     }
   };
 
@@ -228,10 +263,12 @@ export const useMenu = () => {
     pending,
     loading,
     uploading,
+    reordering,
     fetchMenuItems,
     addItemToMenu,
     updateMenuItem,
     deleteMenuItem,
+    reorderMenuItems,
     deleteItemsByCategory,
     updateItemsCategory,
     uploadMenuImage,

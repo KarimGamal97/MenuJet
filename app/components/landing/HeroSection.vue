@@ -42,19 +42,37 @@
             {{ $t('hero.subtitle') }}
           </p>
 
-          <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center">
-            <PrimaryButton :to="localePath('/login?mode=signup')" class="w-full sm:w-auto !px-8 !py-3.5">
-              {{ $t('hero.cta_start') }}
-            </PrimaryButton>
-            <SecondaryButton
-              :href="localePath('/menu/bgo')"
+          <div class="flex flex-col sm:flex-row gap-3.5 justify-center lg:justify-start items-center">
+            <a
+              :href="whatsappCtaUrl"
               target="_blank"
               rel="noopener noreferrer"
+              @click="trackEvent('Contact', { content_name: 'hero_whatsapp' })"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-lg shadow-emerald-600/20 hover:shadow-emerald-600/30 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <BaseIcon name="whatsapp" solid class="h-5 w-5 shrink-0" />
+              <span>{{ $t('hero.cta_whatsapp') }}</span>
+            </a>
+
+            <SecondaryButton
+              :href="`${localePath('/menu/bgo')}?view=menu`"
+              target="_blank"
+              rel="noopener noreferrer"
+              @click="trackEvent('ViewContent', { content_name: 'hero_live_demo' })"
               class="w-full sm:w-auto !px-8 !py-3.5"
             >
               <BaseIcon name="eye" class="h-5 w-5 text-orange-600 dark:text-orange-400 group-hover:scale-110 transition-transform" />
-              {{ $t('hero.cta_demo') }}
+              {{ $t('hero.cta_live_menu') }}
             </SecondaryButton>
+          </div>
+
+          <div class="mt-3.5 text-center lg:text-start">
+            <NuxtLink
+              :to="localePath('/login?mode=signup')"
+              class="inline-flex items-center gap-1.5 text-sm font-extrabold text-orange-600 dark:text-orange-400 hover:underline transition-colors"
+            >
+              <span>{{ $t('hero.cta_self_serve') }}</span>
+            </NuxtLink>
           </div>
 
           <!-- Trust Badges -->
@@ -84,10 +102,16 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
+const { t } = useI18n()
 const localePath = useLocalePath()
 const { isInstallable, triggerInstall } = usePwaInstall()
+const { trackEvent } = useMetaPixel()
+
+const whatsappCtaUrl = computed(() =>
+  getSupportWhatsAppUrl(t('hero.whatsapp_prefill')),
+)
 
 const mouseX = ref(0)
 const mouseY = ref(0)

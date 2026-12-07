@@ -356,6 +356,7 @@
 <script setup>
 import { buildWhatsAppUrl } from "~/utils/helpers";
 import { buildDemoRestaurant, isBuiltinDemoSlug } from "~/utils/demoMenus";
+import { sortMenuItems } from "~/utils/menuSort";
 
 const { locale, t } = useI18n();
 const route = useRoute();
@@ -437,7 +438,7 @@ const {
       .select("*")
       .eq("user_id", profile.user_id);
 
-    return { ...profile, menu_items: items || [] };
+    return { ...profile, menu_items: sortMenuItems(items || []) };
   },
   { watch: [locale] },
 );
@@ -1011,26 +1012,30 @@ const filteredItems = computed(() => {
     return [];
   }
 
-  let items = restaurant.value.menu_items;
+  const items = restaurant.value.menu_items;
 
   if (searchQuery.value) {
     const q = normalizeArabic(searchQuery.value);
-    return items.filter((i) => 
-      normalizeArabic(i.name).includes(q) || 
-      normalizeArabic(i.description).includes(q)
+    return sortMenuItems(
+      items.filter((i) =>
+        normalizeArabic(i.name).includes(q) ||
+        normalizeArabic(i.description).includes(q)
+      ),
+      { moveUnavailableToEnd: true }
     );
   }
 
   if (activeCategory.value) {
     if (activeCategory.value === offersCategoryLabel.value) {
-      return items.filter(isItemOnOffer);
+      return sortMenuItems(items.filter(isItemOnOffer), { moveUnavailableToEnd: true });
     }
-    return items.filter(
-      (i) => i.category === activeCategory.value
+    return sortMenuItems(
+      items.filter((i) => i.category === activeCategory.value),
+      { moveUnavailableToEnd: true }
     );
   }
 
-  return items;
+  return sortMenuItems(items, { moveUnavailableToEnd: true });
 });
 
 const INITIAL_VISIBLE_COUNT = 5;

@@ -127,6 +127,7 @@ import { defineRule } from "vee-validate";
 
 const { t, locale } = useI18n();
 const route = useRoute();
+const { trackEvent } = useMetaPixel();
 const isSignUp = ref(route.query.mode === "signup");
 
 useSeoMeta({
@@ -254,6 +255,7 @@ const handleSignupSubmit = async (payload) => {
     });
 
     $toast.success(t("login.signup_success"));
+    trackEvent("CompleteRegistration", { content_name: "restaurant_signup" });
     await signInAndRedirect(
       signupRes.loginIdentifier || payload.email || payload.whatsappNumber,
       payload.password,

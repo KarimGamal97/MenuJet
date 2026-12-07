@@ -33,6 +33,7 @@ export type Database = {
           price: number
           category: string | null
           image_url: string | null
+          sort_order?: number | null
         }
         Insert: Partial<Database['public']['Tables']['menu_items']['Row']>
         Update: Partial<Database['public']['Tables']['menu_items']['Row']>

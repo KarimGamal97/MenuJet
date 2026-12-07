@@ -12,6 +12,7 @@
       rel="noopener noreferrer"
       :title="$t('floating.whatsapp_label')"
       :aria-label="$t('floating.whatsapp_label')"
+      @click="trackEvent('Contact', { content_name: 'floating_whatsapp' })"
       class="floating-whatsapp group relative w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white shadow-xl shadow-emerald-500/30 flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-200"
     >
       <span
@@ -58,6 +59,7 @@ const SCROLL_THRESHOLD_PX = 350;
 
 const { t } = useI18n();
 const localePath = useLocalePath();
+const { trackEvent } = useMetaPixel();
 const showStickyBar = ref(false);
 
 const whatsappUrl = computed(() =>

@@ -22,22 +22,6 @@
       <!-- Center (Desktop Nav Links) -->
       <div class="hidden lg:flex items-center justify-center gap-6 xl:gap-8 text-sm font-bold shrink-0">
         <a 
-          href="#demos" 
-          @click.prevent="scrollToSection('demos')"
-          :class="[
-            'relative py-1 transition-colors cursor-pointer',
-            activeSection === 'demos' ? 'text-orange-600 dark:text-orange-400' : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400'
-          ]"
-        >
-          {{ $t('nav.demos') }}
-          <span 
-            :class="[
-              'absolute -bottom-1 right-0 h-0.5 bg-orange-600 dark:bg-orange-400 transition-all duration-200',
-              activeSection === 'demos' ? 'w-full' : 'w-0 hover:w-full'
-            ]"
-          ></span>
-        </a>
-        <a 
           href="#clients" 
           @click.prevent="scrollToSection('clients')"
           :class="[
@@ -50,6 +34,22 @@
             :class="[
               'absolute -bottom-1 right-0 h-0.5 bg-orange-600 dark:bg-orange-400 transition-all duration-200',
               activeSection === 'clients' ? 'w-full' : 'w-0 hover:w-full'
+            ]"
+          ></span>
+        </a>
+        <a 
+          href="#demos" 
+          @click.prevent="scrollToSection('demos')"
+          :class="[
+            'relative py-1 transition-colors cursor-pointer',
+            activeSection === 'demos' ? 'text-orange-600 dark:text-orange-400' : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400'
+          ]"
+        >
+          {{ $t('nav.demos') }}
+          <span 
+            :class="[
+              'absolute -bottom-1 right-0 h-0.5 bg-orange-600 dark:bg-orange-400 transition-all duration-200',
+              activeSection === 'demos' ? 'w-full' : 'w-0 hover:w-full'
             ]"
           ></span>
         </a>
@@ -379,8 +379,8 @@ const isLangDropdownOpen = ref(false)
 const activeSection = ref('')
 
 const navItems = computed(() => [
-  { id: 'demos', label: t('nav.demos') },
   { id: 'clients', label: t('nav.clients') },
+  { id: 'demos', label: t('nav.demos') },
   { id: 'capabilities', label: t('nav.capabilities') },
   { id: 'features', label: t('nav.features') },
   { id: 'pricing', label: t('nav.pricing') },
@@ -438,10 +438,10 @@ const handleScroll = () => {
     activeSection.value = 'features'
   } else if (capabilitiesEl && scrollPosition >= capabilitiesEl.offsetTop) {
     activeSection.value = 'capabilities'
-  } else if (clientsEl && scrollPosition >= clientsEl.offsetTop) {
-    activeSection.value = 'clients'
   } else if (demosEl && scrollPosition >= demosEl.offsetTop) {
     activeSection.value = 'demos'
+  } else if (clientsEl && scrollPosition >= clientsEl.offsetTop) {
+    activeSection.value = 'clients'
   } else {
     activeSection.value = ''
   }

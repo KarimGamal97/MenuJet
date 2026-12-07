@@ -202,6 +202,22 @@
       </template>
 
       <template v-else-if="filteredItems.length > 0">
+        <div
+          v-if="canReorder"
+          class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-bold text-orange-700"
+        >
+          <div class="flex items-center gap-1.5">
+            <BaseIcon name="info" class="w-4 h-4 shrink-0" />
+            <span>{{ $t("admin.reorder_hint") }}</span>
+          </div>
+          <span
+            v-if="reordering"
+            class="text-orange-600"
+          >
+            {{ $t("admin.reorder_saving") }}
+          </span>
+        </div>
+
         <div class="flex flex-row flex-wrap gap-4">
           <MenuItemCard
             v-for="item in filteredItems"
@@ -209,9 +225,22 @@
             :item="item"
             :is-admin="true"
             :user-role="userRole"
+            :draggable="canReorder"
+            :class="[
+              'w-full md:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]',
+              canReorder ? 'cursor-grab active:cursor-grabbing' : '',
+              draggedItemId === item.id ? 'opacity-50 scale-[0.98]' : '',
+              dragOverItemId === item.id && draggedItemId !== item.id
+                ? 'ring-2 ring-orange-500 ring-offset-2'
+                : '',
+            ]"
+            @dragstart="onDragStart(item.id, $event)"
+            @dragover.prevent="onDragOver(item.id)"
+            @dragleave="onDragLeave(item.id)"
+            @drop.prevent="onDrop(item.id)"
+            @dragend="onDragEnd"
             @edit="openEditModal"
             @delete="canManageRestaurantRole(userRole) ? initiateDelete($event) : null"
-            class="w-full md:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)]"
           />
         </div>
       </template>
@@ -295,6 +324,15 @@ const {
   checkCategoryScroll,
   selectCategory,
   filteredItems,
+  reordering,
+  canReorder,
+  draggedItemId,
+  dragOverItemId,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
   navigateToMenu,
   handleFileUpload,
   openAddModal,

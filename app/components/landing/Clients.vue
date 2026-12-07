@@ -1,18 +1,72 @@
+<script setup lang="ts">
+interface ClientCardItem {
+  slug: string
+  name?: string
+  nameAr?: string
+  nameEn?: string
+  logo: string
+  itemsCount?: number
+}
+
+const { locale } = useI18n()
+const localePath = useLocalePath()
+const { trackEvent } = useMetaPixel()
+
+const { data } = await useFetch<{ clients: ClientCardItem[] }>('/api/public/clients')
+
+const clientsList = computed(() => data.value?.clients ?? [])
+const isMarquee = computed(() => clientsList.value.length >= 4)
+
+const marqueeSequence = computed(() => {
+  const list = clientsList.value
+  if (list.length === 0) return []
+  const repeatCount = Math.max(2, Math.ceil(10 / list.length))
+  const result: ClientCardItem[] = []
+  for (let i = 0; i < repeatCount; i++) {
+    result.push(...list)
+  }
+  return result
+})
+
+const marqueeGroups = computed(() =>
+  isMarquee.value ? [marqueeSequence.value, marqueeSequence.value] : [clientsList.value],
+)
+
+const marqueeDuration = computed(() => `${Math.max(48, marqueeSequence.value.length * 4.8)}s`)
+
+const getClientName = (client: ClientCardItem) =>
+  locale.value === 'en'
+    ? client.nameEn || client.name || client.nameAr || client.slug
+    : client.nameAr || client.name || client.nameEn || client.slug
+
+const getClientUrl = (slug: string) => `${localePath(`/menu/${encodeURIComponent(slug)}`)}?view=menu`
+
+const trackClientView = (slug: string) => {
+  trackEvent('ViewContent', {
+    content_name: slug,
+    content_category: 'client_menu',
+  })
+}
+</script>
+
 <template>
-  <section v-if="clientsList.length > 0" id="clients" class="py-16 sm:py-24 bg-slate-50/70 dark:bg-slate-900 border-y border-slate-200/60 dark:border-slate-800 relative overflow-hidden transition-colors duration-300" :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'">
-    
+  <section
+    v-if="clientsList.length > 0"
+    id="clients"
+    class="py-16 sm:py-24 bg-slate-50/70 dark:bg-slate-900 border-y border-slate-200/60 dark:border-slate-800 relative overflow-hidden transition-colors duration-300"
+    :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
+  >
     <!-- Decorative background glow -->
     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-orange-100/40 dark:bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      
       <!-- Section Header -->
-      <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+      <div class="text-center max-w-3xl mx-auto mb-2 sm:mb-4">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100/80 dark:bg-orange-500/15 dark:border dark:border-orange-500/25 text-orange-700 dark:text-orange-300 text-xs font-black mb-4 shadow-2xs">
           <span>{{ $t('clients.badge') }}</span>
         </div>
         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.45] mb-4">
-          {{ $t('clients.title_part1') }} 
+          {{ $t('clients.title_part1') }}
           <span class="relative inline-block py-1 text-orange-600 dark:text-orange-400">
             {{ $t('clients.title_part2') }}
             <svg
@@ -36,347 +90,103 @@
         </p>
       </div>
 
-      <!-- Mobile Slider (2 logos per view when >1, centered single when 1) -->
+      <!-- Compact Logo-Only Marquee -->
       <div
-        v-if="clientsList.length === 1"
-        class="sm:hidden flex items-center justify-center py-4"
+        :dir="isMarquee ? 'ltr' : undefined"
+        :class="isMarquee ? 'clients-marquee relative overflow-hidden pt-16 pb-4' : 'max-w-5xl mx-auto pt-14 pb-2'"
+        :style="isMarquee ? { '--marquee-duration': marqueeDuration } : undefined"
       >
-        <a
-          :href="getClientUrl(clientsList[0].slug)"
-          target="_blank"
-          rel="noopener noreferrer"
-          :title="getClientName(clientsList[0])"
-          class="flex items-center justify-center cursor-pointer"
-        >
-          <img
-            :src="clientsList[0].logo"
-            :alt="getClientName(clientsList[0])"
-            width="80"
-            height="80"
-            class="w-20 h-20 object-contain rounded-2xl dark:bg-white/95 dark:p-1.5 dark:shadow-lg dark:shadow-black/30"
-            loading="lazy"
-          />
-        </a>
-      </div>
-
-      <div
-        v-else
-        class="sm:hidden relative w-full py-4 px-8"
-        dir="ltr"
-        @touchstart="onTouchStart"
-        @touchend="onTouchEnd"
-      >
-        <button
-          type="button"
-          @click="prevSlide"
-          aria-label="Previous"
-          class="absolute left-0 top-1/2 -translate-y-7 z-20 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs text-slate-600 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <BaseIcon name="chevron-left" class="w-4 h-4 stroke-[2.5]" />
-        </button>
-
-        <div class="overflow-hidden w-full">
+        <template v-if="isMarquee">
           <div
-            :class="['flex', isTransitioning ? 'transition-transform duration-500 ease-out' : 'transition-none']"
-            :style="{ transform: `translateX(-${slideOffset * 50}%)` }"
-            @transitionend="onTrackTransitionEnd"
-          >
-            <div
-              v-for="(client, idx) in mobileTrackClients"
-              :key="'m-' + client.slug + '-' + idx"
-              class="w-1/2 shrink-0 flex items-center justify-center px-2"
-            >
-              <a
-                :href="getClientUrl(client.slug)"
-                target="_blank"
-                rel="noopener noreferrer"
-                :title="getClientName(client)"
-                class="flex items-center justify-center cursor-pointer"
-              >
-                <img
-                  :src="client.logo"
-                  :alt="getClientName(client)"
-                  width="80"
-                  height="80"
-                  class="w-20 h-20 object-contain rounded-2xl dark:bg-white/95 dark:p-1.5 dark:shadow-lg dark:shadow-black/30"
-                  loading="lazy"
-                />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          @click="nextSlide"
-          aria-label="Next"
-          class="absolute right-0 top-1/2 -translate-y-7 z-20 w-8 h-8 rounded-full bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs text-slate-600 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 flex items-center justify-center transition-colors cursor-pointer"
-        >
-          <BaseIcon name="chevron-right" class="w-4 h-4 stroke-[2.5]" />
-        </button>
-
-        <!-- Slider Dots -->
-        <div class="flex items-center justify-center gap-0 mt-4">
-          <button
-            v-for="(client, idx) in clientsList"
-            :key="'dot-' + client.slug"
-            type="button"
-            @click="goToSlide(idx)"
-            :aria-label="getClientName(client)"
-            class="p-2 flex items-center justify-center cursor-pointer"
-          >
-            <span
-              :class="[
-                'block h-2 rounded-full transition-all duration-300',
-                activeDotIndex === idx
-                  ? 'w-6 bg-orange-500'
-                  : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-600'
-              ]"
-            ></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Desktop Case 1: Up to 4 logos -> Centered in one clean row -->
-      <div v-if="clientsList.length <= 4" class="hidden sm:flex items-center justify-center gap-14 lg:gap-20 py-4">
-        <a
-          v-for="client in clientsList"
-          :key="client.slug"
-          :href="getClientUrl(client.slug)"
-          target="_blank"
-          rel="noopener noreferrer"
-          :title="getClientName(client)"
-          class="flex items-center justify-center cursor-pointer"
-        >
-          <img
-            :src="client.logo"
-            :alt="getClientName(client)"
-            width="96"
-            height="96"
-            class="w-24 h-24 object-contain rounded-2xl dark:bg-white/95 dark:p-2 dark:shadow-lg dark:shadow-black/30"
-            loading="lazy"
+            class="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 z-10 bg-gradient-to-r from-slate-50 dark:from-slate-900 to-transparent"
+            aria-hidden="true"
           />
-        </a>
-      </div>
+          <div
+            class="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 z-10 bg-gradient-to-l from-slate-50 dark:from-slate-900 to-transparent"
+            aria-hidden="true"
+          />
+        </template>
 
-      <!-- Desktop Case 2: More than 4 logos -> Infinite moving Carousel / Marquee -->
-      <div v-else class="hidden sm:block relative w-full overflow-hidden py-4">
-        <div class="ticker-wrapper" dir="ltr">
-          <div class="ticker-track">
-            
-            <div class="ticker-group flex items-center gap-12 sm:gap-16 shrink-0 pr-12 sm:pr-16">
-              <a
-                v-for="(client, idx) in repeatedClients"
-                :key="'c1-' + idx"
-                :href="getClientUrl(client.slug)"
-                target="_blank"
-                rel="noopener noreferrer"
-                :title="getClientName(client)"
-                class="flex items-center justify-center cursor-pointer"
+        <div :class="isMarquee ? 'clients-track' : 'flex flex-wrap items-center justify-center gap-4 sm:gap-6 px-4'">
+          <div
+            v-for="(group, groupIdx) in marqueeGroups"
+            :key="groupIdx"
+            :class="isMarquee ? 'clients-group flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6 shrink-0' : 'contents'"
+            :aria-hidden="isMarquee && groupIdx === 1 ? 'true' : undefined"
+          >
+            <NuxtLink
+              v-for="(client, itemIdx) in group"
+              :key="`${groupIdx}-${client.slug}-${itemIdx}`"
+              :to="getClientUrl(client.slug)"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="getClientName(client)"
+              :tabindex="isMarquee && groupIdx === 1 ? -1 : undefined"
+              class="group relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-orange-300 dark:hover:border-orange-500/50 hover:z-20 focus-visible:z-20 transition-all duration-300 flex items-center justify-center p-2.5 sm:p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40"
+              @click="trackClientView(client.slug)"
+            >
+              <div
+                role="tooltip"
+                :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
+                class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 z-30 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-200"
               >
-                <img
-                  :src="client.logo"
-                  :alt="getClientName(client)"
-                  width="96"
-                  height="96"
-                  class="w-24 h-24 object-contain rounded-2xl dark:bg-white/95 dark:p-2 dark:shadow-lg dark:shadow-black/30"
-                  loading="lazy"
-                />
-              </a>
-            </div>
-
-            <div class="ticker-group flex items-center gap-12 sm:gap-16 shrink-0 pr-12 sm:pr-16" aria-hidden="true">
-              <a
-                v-for="(client, idx) in repeatedClients"
-                :key="'c2-' + idx"
-                :href="getClientUrl(client.slug)"
-                target="_blank"
-                rel="noopener noreferrer"
-                :title="getClientName(client)"
-                tabindex="-1"
-                class="flex items-center justify-center cursor-pointer"
-              >
-                <img
-                  :src="client.logo"
-                  :alt="getClientName(client)"
-                  width="96"
-                  height="96"
-                  class="w-24 h-24 object-contain rounded-2xl dark:bg-white/95 dark:p-2 dark:shadow-lg dark:shadow-black/30"
-                  loading="lazy"
-                />
-              </a>
-            </div>
-
+                <div
+                  class="relative bg-slate-900 dark:bg-slate-800 text-white border border-slate-700/60 shadow-lg rounded-xl px-3 py-1.5 whitespace-nowrap text-center"
+                >
+                  <span class="block text-xs font-bold leading-tight text-white">
+                    {{ getClientName(client) }}
+                  </span>
+                  <span
+                    v-if="client.itemsCount && client.itemsCount > 0"
+                    class="block text-[11px] font-medium text-orange-300 mt-0.5 leading-tight"
+                  >
+                    {{ $t('clients.items_count', { count: client.itemsCount }) }}
+                  </span>
+                  <span
+                    class="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-slate-900 dark:border-t-slate-800"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+              <img
+                :src="client.logo"
+                :alt="getClientName(client)"
+                loading="lazy"
+                class="w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-105"
+              />
+            </NuxtLink>
           </div>
         </div>
-
       </div>
-
     </div>
   </section>
 </template>
 
-<script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-
-const { locale } = useI18n()
-const localePath = useLocalePath()
-
-const { data: clientsData } = await useFetch('/api/public/clients')
-
-const clientsList = computed(() => clientsData.value?.clients || [])
-
-const getClientName = (client) => {
-  if (!client) return ''
-  return locale.value === 'en'
-    ? client.nameEn || client.name || client.nameAr || client.slug
-    : client.nameAr || client.name || client.nameEn || client.slug
-}
-
-const getClientUrl = (slug) => localePath(`/menu/${encodeURIComponent(slug)}`)
-
-const slideOffset = ref(0)
-const isTransitioning = ref(true)
-let slideTimer = null
-let touchStartX = 0
-
-const mobileTrackClients = computed(() =>
-  clientsList.value.length > 0 ? [...clientsList.value, ...clientsList.value] : []
-)
-
-const activeDotIndex = computed(() => {
-  const len = clientsList.value.length
-  if (len === 0) return 0
-  return ((slideOffset.value % len) + len) % len
-})
-
-const nextSlide = () => {
-  if (clientsList.value.length <= 1) return
-  if (!isTransitioning.value) isTransitioning.value = true
-  slideOffset.value += 1
-  startAutoSlide()
-}
-
-const prevSlide = () => {
-  const len = clientsList.value.length
-  if (len <= 1) return
-  if (slideOffset.value <= 0) {
-    isTransitioning.value = false
-    slideOffset.value = len
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        isTransitioning.value = true
-        slideOffset.value = len - 1
-      })
-    })
-  } else {
-    isTransitioning.value = true
-    slideOffset.value -= 1
-  }
-  startAutoSlide()
-}
-
-const onTrackTransitionEnd = () => {
-  const len = clientsList.value.length
-  if (len > 0 && slideOffset.value >= len) {
-    isTransitioning.value = false
-    slideOffset.value = slideOffset.value % len
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        isTransitioning.value = true
-      })
-    })
-  }
-}
-
-const startAutoSlide = () => {
-  stopAutoSlide()
-  if (clientsList.value.length <= 1) return
-  slideTimer = setInterval(() => {
-    if (!isTransitioning.value) isTransitioning.value = true
-    slideOffset.value += 1
-  }, 3000)
-}
-
-const stopAutoSlide = () => {
-  if (slideTimer) {
-    clearInterval(slideTimer)
-    slideTimer = null
-  }
-}
-
-const goToSlide = (idx) => {
-  isTransitioning.value = true
-  slideOffset.value = idx
-  startAutoSlide()
-}
-
-const onTouchStart = (e) => {
-  touchStartX = e.changedTouches[0].screenX
-  stopAutoSlide()
-}
-
-const onTouchEnd = (e) => {
-  const diff = touchStartX - e.changedTouches[0].screenX
-  if (Math.abs(diff) > 40) {
-    if (diff > 0) {
-      nextSlide()
-    } else {
-      prevSlide()
-    }
-    return
-  }
-  startAutoSlide()
-}
-
-watch(
-  () => clientsList.value.length,
-  (len) => {
-    if (len === 0 || slideOffset.value >= len) {
-      slideOffset.value = 0
-    }
-    if (process.client) {
-      startAutoSlide()
-    }
-  }
-)
-
-onMounted(() => {
-  startAutoSlide()
-})
-
-onUnmounted(() => {
-  stopAutoSlide()
-})
-
-// Used only if clients count > 4 on desktop
-const repeatedClients = computed(() => {
-  if (clientsList.value.length <= 4) return []
-  return [...clientsList.value, ...clientsList.value]
-})
-</script>
-
 <style scoped>
-.ticker-wrapper {
-  display: flex;
-  width: 100%;
-  overflow: hidden;
-  user-select: none;
-}
-
-.ticker-track {
+.clients-track {
   display: flex;
   width: max-content;
-  animation: scrollTicker 30s linear infinite;
+  animation: clients-marquee var(--marquee-duration, 54s) linear infinite;
   will-change: transform;
 }
 
-@keyframes scrollTicker {
+.clients-marquee:hover .clients-track,
+.clients-marquee:focus-within .clients-track {
+  animation-play-state: paused;
+}
+
+@keyframes clients-marquee {
   0% {
     transform: translateX(0);
   }
   100% {
     transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clients-track {
+    animation: none;
   }
 }
 </style>

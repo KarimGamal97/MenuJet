@@ -6,8 +6,8 @@
     <LandingTheNavbar />
     <main>
       <LandingHeroSection />
-      <LandingUseCasesDemos />
       <LandingClients />
+      <LandingUseCasesDemos />
       <LandingStatsSection />
       <LandingCapabilities />
       <LandingFeatures />

@@ -1,3 +1,5 @@
+import { sortMenuItems } from '~/utils/menuSort'
+
 export function useAdminMenuPage() {
   const { userId, ownerId, userRole } = useAuthUser()
   const { t } = useI18n()
@@ -8,10 +10,12 @@ export function useAdminMenuPage() {
     pending: itemsPending,
     loading: actionLoading,
     uploading: imageUploading,
+    reordering,
     fetchMenuItems,
     addItemToMenu,
     updateMenuItem,
     deleteMenuItem,
+    reorderMenuItems,
     uploadMenuImage,
   } = useMenu()
 
@@ -199,7 +203,7 @@ export function useAdminMenuPage() {
 
   const filteredItems = computed(() => {
     if (!items.value) return []
-    return items.value.filter((item: any) => {
+    const filtered = items.value.filter((item: any) => {
       const matchesSearch = item.name?.toLowerCase().includes(searchQuery.value.toLowerCase())
       const matchesCategory =
         !selectedCategory.value ||
@@ -207,7 +211,83 @@ export function useAdminMenuPage() {
         item.category === selectedCategory.value
       return matchesSearch && matchesCategory
     })
+    return sortMenuItems(filtered, { moveUnavailableToEnd: false })
   })
+
+  const canReorder = computed(
+    () =>
+      canManageRestaurantRole(userRole.value) &&
+      !searchQuery.value.trim() &&
+      Boolean(selectedCategory.value) &&
+      selectedCategory.value !== 'الكل' &&
+      filteredItems.value.length > 1
+  )
+
+  const draggedItemId = ref<string | number | null>(null)
+  const dragOverItemId = ref<string | number | null>(null)
+
+  const applyCategoryOrder = async (orderedItems: any[]) => {
+    if (!orderedItems.length) return
+    const snapshot = items.value.map((item) => ({ ...item }))
+
+    const orderMap = new Map<string | number, number>()
+    const updates = orderedItems.map((item, idx) => {
+      orderMap.set(item.id, idx)
+      return { id: item.id, sort_order: idx }
+    })
+
+    items.value = sortMenuItems(
+      items.value.map((item) =>
+        orderMap.has(item.id)
+          ? { ...item, sort_order: orderMap.get(item.id)! }
+          : item
+      ),
+      { moveUnavailableToEnd: false }
+    )
+
+    await reorderMenuItems(updates, snapshot)
+  }
+
+  const onDragStart = (id: string | number, event: DragEvent) => {
+    if (!canReorder.value) return
+    draggedItemId.value = id
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move'
+      event.dataTransfer.setData('text/plain', String(id))
+    }
+  }
+
+  const onDragOver = (id: string | number) => {
+    if (!canReorder.value || draggedItemId.value === null || draggedItemId.value === id) return
+    dragOverItemId.value = id
+  }
+
+  const onDragLeave = (id: string | number) => {
+    if (dragOverItemId.value === id) {
+      dragOverItemId.value = null
+    }
+  }
+
+  const onDrop = async (targetId: string | number) => {
+    const sourceId = draggedItemId.value
+    draggedItemId.value = null
+    dragOverItemId.value = null
+    if (!canReorder.value || sourceId === null || sourceId === targetId) return
+
+    const list = [...filteredItems.value]
+    const sourceIndex = list.findIndex((item) => item.id === sourceId)
+    const targetIndex = list.findIndex((item) => item.id === targetId)
+    if (sourceIndex === -1 || targetIndex === -1) return
+
+    const [moved] = list.splice(sourceIndex, 1)
+    list.splice(targetIndex, 0, moved)
+    await applyCategoryOrder(list)
+  }
+
+  const onDragEnd = () => {
+    draggedItemId.value = null
+    dragOverItemId.value = null
+  }
 
   const navigateToMenu = () => {
     if (profile.value?.slug) {
@@ -394,7 +474,14 @@ export function useAdminMenuPage() {
       return $toast.error(t('admin.old_price_invalid_hint'))
     }
 
-    const itemData = {
+    const catItems = (items.value || []).filter((i: any) => i.category === category)
+    const maxOrder = catItems.reduce(
+      (max: number, item: any, idx: number) =>
+        Math.max(max, typeof item.sort_order === 'number' ? item.sort_order : idx),
+      -1
+    )
+
+    const itemData: Record<string, any> = {
       name,
       category,
       badge: newItem.value.badge || null,
@@ -405,6 +492,7 @@ export function useAdminMenuPage() {
       price: displayPrice,
       old_price: parsedOldPrice,
       extras: newItem.value.extras?.filter((e) => e.name && e.price !== '') || [],
+      ...(editingId.value ? {} : { sort_order: maxOrder + 1 }),
     }
 
     const result = editingId.value
@@ -472,6 +560,15 @@ export function useAdminMenuPage() {
     checkCategoryScroll,
     selectCategory,
     filteredItems,
+    reordering,
+    canReorder,
+    draggedItemId,
+    dragOverItemId,
+    onDragStart,
+    onDragOver,
+    onDragLeave,
+    onDrop,
+    onDragEnd,
     navigateToMenu,
     handleFileUpload,
     openAddModal,
