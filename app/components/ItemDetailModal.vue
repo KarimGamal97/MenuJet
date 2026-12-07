@@ -43,6 +43,25 @@
             >
               <BaseIcon name="photo" class="w-16 h-16 text-gray-200" />
             </div>
+            <!-- Favorite Button -->
+            <button
+              v-if="showFavorite && item?.id"
+              type="button"
+              :title="isFavorite ? $t('menu.remove_from_favorites') : $t('menu.add_to_favorites')"
+              :aria-label="isFavorite ? $t('menu.remove_from_favorites') : $t('menu.add_to_favorites')"
+              :aria-pressed="isFavorite"
+              @click.stop="emit('toggle-favorite', item.id)"
+              :class="[
+                'absolute top-4 right-4 w-9 h-9 bg-white/85 backdrop-blur-sm rounded-xl flex items-center justify-center transition-all shadow-sm active:scale-90 cursor-pointer z-20',
+                isFavorite ? 'text-rose-500 hover:bg-rose-50' : 'text-gray-400 hover:text-rose-500',
+              ]"
+            >
+              <BaseIcon
+                :name="isFavorite ? 'heart-solid' : 'heart'"
+                :solid="isFavorite"
+                class="w-5 h-5"
+              />
+            </button>
             <!-- Close Button -->
             <button
               @click="$emit('close')"
@@ -312,9 +331,11 @@ const props = defineProps({
   allowOrdering: { type: Boolean, default: true },
   primaryColor: { type: String, default: "#ea580c" },
   businessType: { type: String, default: "products" },
+  showFavorite: { type: Boolean, default: false },
+  isFavorite: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(["close", "added"]);
+const emit = defineEmits(["close", "added", "toggle-favorite"]);
 const { label: modeLabel } = useBusinessMode(() => props.businessType);
 const canPlaceOrder = computed(() => props.allowOrdering && !props.isClosed);
 const { addToCart } = useCart();

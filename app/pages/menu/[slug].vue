@@ -237,7 +237,10 @@
             <MenuItemCard
               :item="item"
               :allowOrdering="canOrder"
+              :showFavorite="true"
+              :isFavorite="isFavorite(item.id)"
               @select="openItemModal"
+              @toggle-favorite="handleToggleFavorite"
             />
           </div>
 
@@ -268,18 +271,31 @@
         </div>
       </main>
 
-      <!-- Bottom Fixed Navigation Bar (Cart, Restaurant Info, Previous Orders) -->
+      <!-- Bottom Fixed Navigation Bar (Cart, Favorites, Restaurant Info, Previous Orders) -->
       <MenuBottomBar
         :cartCount="cartCount"
         :totalPrice="totalPrice"
         :orderCount="restaurantOrders?.length || 0"
+        :favoritesCount="favoriteItemsCount"
         :primaryColor="primaryColor"
         :activeTab="activeBottomTab"
         :canOrder="canOrder"
         :businessType="restaurant.business_type || 'products'"
         @openCart="showCart = true"
         @openHistory="showHistory = true"
+        @openFavorites="showFavorites = true"
         @openInfo="showInfoModal = true"
+      />
+
+      <!-- Favorites Modal -->
+      <FavoritesModal
+        :isOpen="showFavorites"
+        :items="favoriteItems"
+        :allowOrdering="canOrder"
+        :primaryColor="primaryColor"
+        @close="showFavorites = false"
+        @select="handleSelectFromFavorites"
+        @toggle-favorite="handleToggleFavorite"
       />
 
       <!-- Item Detail Modal -->
@@ -290,7 +306,10 @@
         :allowOrdering="isOrderingEnabled"
         :primaryColor="primaryColor"
         :businessType="restaurant.business_type || 'products'"
+        :showFavorite="true"
+        :isFavorite="selectedItem?.id ? isFavorite(selectedItem.id) : false"
         @close="showItemModal = false"
+        @toggle-favorite="handleToggleFavorite"
       />
 
       <!-- Cart Modal -->
@@ -372,16 +391,23 @@ const { history: restaurantOrders, loadHistory } = useOrderHistory(restaurantIde
 
 const showCart = ref(false);
 const showHistory = ref(false);
+const showFavorites = ref(false);
 const showInfoModal = ref(false);
 const showItemModal = ref(false);
 const selectedItem = ref({});
 
 const activeBottomTab = computed(() => {
   if (showHistory.value) return "history";
+  if (showFavorites.value) return "favorites";
   if (showCart.value) return "cart";
   if (showInfoModal.value) return "info";
   return "";
 });
+
+const handleSelectFromFavorites = (item) => {
+  showFavorites.value = false;
+  openItemModal(item);
+};
 
 const handleEditFromHistory = (order) => {
   if (order?.items?.length) {
@@ -443,11 +469,43 @@ const {
   { watch: [locale] },
 );
 
+const {
+  favoritesLoaded,
+  loadFavorites,
+  isFavorite,
+  toggleFavorite,
+  pruneMissingFavorites,
+} = useFavorites(
+  computed(() => String(restaurant.value?.slug || route.params.slug || "")),
+);
+
+const handleToggleFavorite = (id) => {
+  const added = toggleFavorite(id);
+  if ($toast?.success && $toast?.info) {
+    if (added) {
+      $toast.success(t("menu.added_to_favorites"), { id: "favorite-toggle", duration: 2000 });
+    } else {
+      $toast.info(t("menu.removed_from_favorites"), { id: "favorite-toggle", duration: 2000 });
+    }
+  } else if ($toast) {
+    $toast(added ? t("menu.added_to_favorites") : t("menu.removed_from_favorites"), {
+      id: "favorite-toggle",
+      duration: 2000,
+    });
+  }
+};
+
 const primaryColor = computed(
   () => restaurant.value?.primary_color || "#ea580c",
 );
 
 useHead(() => ({
+  meta: [
+    {
+      name: "theme-color",
+      content: primaryColor.value,
+    },
+  ],
   style: [
     {
       id: "menu-brand-theme-styles",
@@ -462,6 +520,10 @@ const currentTimeStr = ref("");
 onMounted(() => {
   if (process.client) {
     loadHistory();
+    loadFavorites();
+    if (restaurant.value?.menu_items?.length) {
+      pruneMissingFavorites(restaurant.value.menu_items.map((i) => i.id));
+    }
     const slug = String(route.params.slug || "");
     const hadSavedCart = initCartForRestaurant(slug);
     if (hadSavedCart) {
@@ -885,15 +947,25 @@ const hasOffers = computed(() =>
   (restaurant.value?.menu_items || []).some(isItemOnOffer)
 );
 
+const favoriteItems = computed(() =>
+  sortMenuItems(
+    (restaurant.value?.menu_items || []).filter((i) => isFavorite(i.id)),
+    { moveUnavailableToEnd: true }
+  )
+);
+
+const favoriteItemsCount = computed(() => favoriteItems.value.length);
+
 const categories = computed(() => {
   const base = restaurant.value?.categories || [];
+  const result = [...base];
   if (
     hasOffers.value &&
-    !base.some((c) => c === "العروض" || String(c).toLowerCase() === "offers")
+    !result.some((c) => c === "العروض" || String(c).toLowerCase() === "offers")
   ) {
-    return [offersCategoryLabel.value, ...base];
+    result.unshift(offersCategoryLabel.value);
   }
-  return base;
+  return result;
 });
 
 watch(offersCategoryLabel, (next, prev) => {
@@ -901,6 +973,17 @@ watch(offersCategoryLabel, (next, prev) => {
     activeCategory.value = next;
   }
 });
+
+if (import.meta.client) {
+  watch(
+    () => restaurant.value?.menu_items,
+    (menuItems) => {
+      if (favoritesLoaded.value && menuItems?.length) {
+        pruneMissingFavorites(menuItems.map((i) => i.id));
+      }
+    },
+  );
+}
 
 const categoriesContainer = ref(null);
 const canScrollLeft = ref(true);

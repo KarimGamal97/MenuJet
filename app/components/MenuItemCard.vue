@@ -103,19 +103,39 @@
         />
       </div>
 
-      <!-- Public Mode: Add to Cart (Only if NOT in admin dashboard AND ordering is allowed AND item is available) -->
-      <div v-else-if="!isAdmin && allowOrdering && item.available !== false">
+      <!-- Public Mode: Favorite & Add to Cart / Unavailable -->
+      <div v-else-if="!isAdmin" class="flex items-center gap-1.5 shrink-0">
+        <button
+          v-if="showFavorite && (item.available !== false || isFavorite)"
+          type="button"
+          :title="isFavorite ? $t('menu.remove_from_favorites') : $t('menu.add_to_favorites')"
+          :aria-label="isFavorite ? $t('menu.remove_from_favorites') : $t('menu.add_to_favorites')"
+          :aria-pressed="isFavorite"
+          @click.stop="emit('toggle-favorite', item.id)"
+          :class="[
+            'w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer shrink-0',
+            isFavorite
+              ? 'text-rose-500 scale-110'
+              : 'text-gray-400 hover:text-rose-500',
+          ]"
+        >
+          <BaseIcon
+            :name="isFavorite ? 'heart-solid' : 'heart'"
+            :solid="isFavorite"
+            class="w-5 h-5"
+          />
+        </button>
+
         <BaseButton
+          v-if="allowOrdering && item.available !== false"
           @click.stop="emit('select', item)"
           variant="ghost"
           icon="plus"
           class="!w-9 !h-9 !p-0 !rounded-xl text-orange-600 hover:bg-orange-50 active:scale-95"
         />
-      </div>
 
-      <!-- Public Mode: Unavailable Badge -->
-      <div v-else-if="!isAdmin && item.available === false">
         <span
+          v-else-if="item.available === false"
           class="inline-flex items-center text-[10px] sm:text-[11px] font-black text-red-600 bg-red-50 border border-red-200/80 px-2.5 py-1 rounded-xl whitespace-nowrap shadow-2xs select-none"
         >
           {{ $t("menu.item_unavailable") }}
@@ -167,9 +187,17 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  showFavorite: {
+    type: Boolean,
+    default: false,
+  },
+  isFavorite: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(["edit", "delete", "select"]);
+const emit = defineEmits(["edit", "delete", "select", "toggle-favorite"]);
 
 watch(
   () => props.item.image,

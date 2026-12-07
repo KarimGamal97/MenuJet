@@ -43,7 +43,42 @@
         </span>
       </button>
 
-      <!-- 2. Cart / Order Button (centered) -->
+      <!-- 2. Favorites Button -->
+      <button
+        type="button"
+        @click="selectTab('favorites')"
+        :style="{
+          color: isTabActive('favorites') ? primaryColor : undefined,
+          backgroundColor: getActiveBg('favorites'),
+        }"
+        class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 relative group"
+        :title="$t('menu.favorites_category')"
+      >
+        <div class="relative flex items-center justify-center">
+          <BaseIcon
+            :name="isTabActive('favorites') ? 'heart-solid' : 'heart'"
+            :solid="isTabActive('favorites')"
+            class="w-5 h-5 transition-colors"
+            :class="isTabActive('favorites') ? '' : 'text-gray-500 group-hover:text-rose-500'"
+            :style="isTabActive('favorites') ? { color: primaryColor } : {}"
+          />
+          <span
+            v-if="favoritesCount > 0"
+            class="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-black rounded-full border-2 border-white flex items-center justify-center shadow-xs leading-none"
+          >
+            {{ favoritesCount }}
+          </span>
+        </div>
+        <span
+          class="text-[11px] font-bold mt-1 leading-tight transition-colors"
+          :class="isTabActive('favorites') ? 'font-black' : 'text-gray-600 group-hover:text-gray-900'"
+          :style="isTabActive('favorites') ? { color: primaryColor } : {}"
+        >
+          {{ $t("menu.favorites_category") }}
+        </span>
+      </button>
+
+      <!-- 3. Cart / Order Button -->
       <button
         type="button"
         @click="selectTab('cart')"
@@ -78,7 +113,7 @@
         </span>
       </button>
 
-      <!-- 3. About Restaurant Button -->
+      <!-- 4. About Restaurant Button -->
       <button
         type="button"
         @click="selectTab('info')"
@@ -114,13 +149,14 @@ const props = defineProps({
   cartCount: { type: Number, default: 0 },
   totalPrice: { type: Number, default: 0 },
   orderCount: { type: Number, default: 0 },
+  favoritesCount: { type: Number, default: 0 },
   primaryColor: { type: String, default: "#ea580c" },
   activeTab: { type: String, default: "" },
   canOrder: { type: Boolean, default: true },
   businessType: { type: String, default: "products" },
 });
 
-const emit = defineEmits(["openCart", "openHistory", "openInfo"]);
+const emit = defineEmits(["openCart", "openHistory", "openFavorites", "openInfo"]);
 const { isServices, label: modeLabel } = useBusinessMode(() => props.businessType);
 
 const localActiveTab = ref(props.activeTab || (props.cartCount > 0 ? "cart" : ""));
@@ -137,6 +173,7 @@ watch(
 const selectTab = (tab) => {
   localActiveTab.value = tab;
   if (tab === "history") emit("openHistory");
+  if (tab === "favorites") emit("openFavorites");
   if (tab === "cart") emit("openCart");
   if (tab === "info") emit("openInfo");
 };
@@ -161,6 +198,15 @@ let lastScrollY = 0;
 
 watch(
   () => props.cartCount,
+  (newVal, oldVal) => {
+    if (newVal > oldVal) {
+      isVisible.value = true;
+    }
+  }
+);
+
+watch(
+  () => props.favoritesCount,
   (newVal, oldVal) => {
     if (newVal > oldVal) {
       isVisible.value = true;
