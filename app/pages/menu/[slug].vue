@@ -405,7 +405,6 @@ const activeBottomTab = computed(() => {
 });
 
 const handleSelectFromFavorites = (item) => {
-  showFavorites.value = false;
   openItemModal(item);
 };
 

@@ -6,7 +6,7 @@
       :style="{ '--p-color': primaryColor }"
     >
       <div
-        class="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        class="absolute inset-0 bg-black/40 backdrop-blur-sm touch-none"
         @click="handleCloseCart"
       />
 
@@ -23,10 +23,10 @@
             <button
               v-if="cart.length > 0 && !editingOrder"
               type="button"
-              @click="clearCart()"
+              @click="showClearConfirm = true"
               class="inline-flex items-center gap-1 px-2.5 h-9 rounded-2xl bg-red-50 text-red-600 hover:bg-red-100 transition-colors text-xs font-black cursor-pointer"
             >
-              <BaseIcon name="trash" class="w-4 h-4 shrink-0" />
+              <BaseIcon name="cart-x" class="w-4 h-4 shrink-0" />
               <span>{{ modeLabel("clear_cart") }}</span>
             </button>
             <button
@@ -53,7 +53,7 @@
           </button>
         </div>
 
-        <div class="flex-1 overflow-y-auto px-6 py-3 space-y-3">
+        <div class="flex-1 overflow-y-auto overscroll-contain px-6 py-3 space-y-3">
           <div v-if="cart.length === 0" class="text-center py-14">
             <div class="flex justify-center mb-6">
               <BaseIcon name="empty" class="w-20 h-20 text-gray-100" />
@@ -119,6 +119,33 @@
     :orderNumber="orderNumber"
     @close="closeCashierModal"
   />
+
+  <!-- Clear Cart Confirmation Modal -->
+  <BaseModal
+    :isOpen="showClearConfirm"
+    @close="showClearConfirm = false"
+    :title="$t('cart.clear_confirm_title')"
+    :subtitle="$t('cart.clear_confirm_msg')"
+    icon="cart-x"
+    iconColor="bg-red-50 text-red-600"
+    :showClose="false"
+    max-width="max-w-sm"
+  >
+    <template #footer>
+      <div class="flex gap-3">
+        <BaseButton
+          variant="secondary"
+          fullWidth
+          @click="showClearConfirm = false"
+        >
+          {{ $t("common.cancel") }}
+        </BaseButton>
+        <BaseButton variant="danger" fullWidth @click="confirmClearCart">
+          {{ $t("cart.clear_confirm_btn") }}
+        </BaseButton>
+      </div>
+    </template>
+  </BaseModal>
 
   <!-- Cashier Checkout Modal -->
   <CartCashierCheckoutModal
@@ -206,4 +233,29 @@ const {
   handleWhatsappOrderFinal,
   closeCashierModal,
 } = useCartCheckout(props, () => emit("close"));
+
+const showClearConfirm = ref(false);
+
+useBodyScrollLock(() =>
+  Boolean(
+    props.isOpen ||
+      showCashierCheckout.value ||
+      showWhatsappCheckout.value ||
+      showCashierModal.value
+  )
+);
+
+const confirmClearCart = () => {
+  clearCart();
+  showClearConfirm.value = false;
+};
+
+watch(
+  () => props.isOpen,
+  (open) => {
+    if (!open) {
+      showClearConfirm.value = false;
+    }
+  }
+);
 </script>

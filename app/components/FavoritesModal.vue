@@ -2,11 +2,12 @@
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-4"
+      class="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-4 brand-theme-scope"
+      :style="{ '--p-color': primaryColor }"
       dir="rtl"
     >
       <div
-        class="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        class="absolute inset-0 bg-black/40 backdrop-blur-sm touch-none"
         @click="$emit('close')"
       />
 
@@ -39,7 +40,7 @@
           </button>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 custom-scrollbar bg-gray-50/70">
+        <div class="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3 custom-scrollbar bg-gray-50/70">
           <div v-if="items.length === 0" class="text-center py-12 px-4">
             <div class="flex justify-center mb-5">
               <div
@@ -74,7 +75,7 @@
 </template>
 
 <script setup>
-defineProps({
+const props = defineProps({
   isOpen: Boolean,
   items: { type: Array, default: () => [] },
   allowOrdering: { type: Boolean, default: true },
@@ -82,4 +83,5 @@ defineProps({
 });
 
 defineEmits(["close", "select", "toggle-favorite"]);
+useBodyScrollLock(() => props.isOpen);
 </script>

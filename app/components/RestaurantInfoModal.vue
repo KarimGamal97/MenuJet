@@ -7,7 +7,7 @@
     >
       <!-- Backdrop -->
       <div
-        class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity touch-none"
         @click="$emit('close')"
       />
 
@@ -36,7 +36,7 @@
         </div>
 
         <!-- Scrollable Body -->
-        <div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
+        <div class="flex-1 overflow-y-auto overscroll-contain p-6 space-y-6 custom-scrollbar">
           <!-- Identity Section -->
           <div class="flex flex-col items-center text-center">
             <div
@@ -259,6 +259,7 @@ const props = defineProps({
 });
 
 defineEmits(["close", "openBioHub"]);
+useBodyScrollLock(() => props.isOpen);
 const { label: modeLabel } = useBusinessMode(() => props.restaurant?.business_type);
 
 const isOpenNow = computed(() => {

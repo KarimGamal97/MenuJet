@@ -2,12 +2,12 @@
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300"
+      class="fixed inset-0 z-[240] flex items-center justify-center p-6 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300"
     >
-      <div class="absolute inset-0 z-[201]" @click="emit('close')" />
+      <div class="absolute inset-0 z-[241] touch-none" @click="emit('close')" />
 
       <div
-        class="bg-white w-full rounded-3xl shadow-2xl relative z-[202] overflow-hidden animate-in zoom-in-95 duration-200"
+        class="bg-white w-full rounded-3xl shadow-2xl relative z-[242] overflow-hidden animate-in zoom-in-95 duration-200"
         :class="maxWidth"
       >
         <!-- Header -->
@@ -46,7 +46,7 @@
         </div>
 
         <!-- Body Content -->
-        <div class="px-8 pb-7 max-h-[70vh] overflow-y-auto no-scrollbar">
+        <div class="px-8 pb-7 max-h-[70vh] overflow-y-auto overscroll-contain no-scrollbar">
           <slot />
         </div>
 
@@ -63,7 +63,7 @@
 </template>
 
 <script setup>
-defineProps({
+const props = defineProps({
   isOpen: { type: Boolean, default: false },
   title: { type: String, default: "" },
   subtitle: { type: String, default: null },
@@ -74,6 +74,7 @@ defineProps({
 });
 
 const emit = defineEmits(["close"]);
+useBodyScrollLock(() => props.isOpen);
 </script>
 
 <style scoped>

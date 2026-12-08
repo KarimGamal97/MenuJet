@@ -21,13 +21,13 @@
         {{ $t('capabilities.subtitle') }}
       </p>
 
-      <div class="mt-7 space-y-1.5">
+      <div ref="statRef" class="mt-7 space-y-1.5">
         <div class="flex flex-wrap items-baseline justify-center gap-2">
           <span
             dir="ltr"
-            class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500"
+            class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-500 tabular-nums"
           >
-            {{ $t('capabilities.stat_number') }}
+            {{ statNumberDisplay }}
           </span>
           <span class="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
             {{ $t('capabilities.stat_label') }}
@@ -43,8 +43,27 @@
       <div class="pointer-events-none hidden sm:block absolute inset-y-0 left-0 w-20 z-10 bg-gradient-to-r from-white dark:from-slate-950 to-transparent" />
       <div class="pointer-events-none hidden sm:block absolute inset-y-0 right-0 w-20 z-10 bg-gradient-to-l from-white dark:from-slate-950 to-transparent" />
 
-      <div class="capabilities-marquee-wrap overflow-hidden py-2" dir="ltr">
-        <div class="capabilities-marquee-track flex w-max">
+      <div
+        ref="marqueeRef"
+        dir="ltr"
+        :class="[
+          'capabilities-marquee-wrap overflow-x-auto no-scrollbar select-none py-2',
+          isDragging ? 'cursor-grabbing' : 'cursor-grab',
+        ]"
+        @mousedown="onMouseDown"
+        @mouseenter="onMouseEnter"
+        @mouseleave="onMouseLeave"
+        @focusin="onFocusIn"
+        @focusout="onFocusOut"
+        @touchstart.passive="onTouchStart"
+        @touchend="onTouchEnd"
+        @touchcancel="onTouchCancel"
+        @scroll.passive="onScroll"
+        @wheel.passive="onWheel"
+        @click.capture="onClickCapture"
+        @dragstart.prevent
+      >
+        <div class="flex w-max">
           <div
             v-for="copy in 2"
             :key="copy"
@@ -81,7 +100,98 @@
 </template>
 
 <script setup lang="ts">
-const { locale } = useI18n()
+const { locale, t } = useI18n()
+
+const COUNTER_DURATION_MS = 1100
+const targetStatNumber = computed(() => {
+  const match = String(t('capabilities.stat_number')).match(/\d+/)
+  return match ? Number(match[0]) : 50
+})
+
+const statRef = ref<HTMLElement | null>(null)
+const displayCount = ref(targetStatNumber.value)
+const statNumberDisplay = computed(() => `+${Math.round(displayCount.value)}`)
+
+let counterObserver: IntersectionObserver | null = null
+let counterFrameId: number | null = null
+
+const animateCounter = () => {
+  if (counterFrameId !== null) {
+    cancelAnimationFrame(counterFrameId)
+    counterFrameId = null
+  }
+  const target = targetStatNumber.value
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (prefersReducedMotion) {
+    displayCount.value = target
+    return
+  }
+
+  displayCount.value = 0
+  const start = performance.now()
+
+  const step = (now: number) => {
+    const progress = Math.min(1, (now - start) / COUNTER_DURATION_MS)
+    const eased = 1 - Math.pow(1 - progress, 3)
+    displayCount.value = target * eased
+    if (progress < 1) {
+      counterFrameId = requestAnimationFrame(step)
+    } else {
+      displayCount.value = target
+      counterFrameId = null
+    }
+  }
+
+  counterFrameId = requestAnimationFrame(step)
+}
+
+onMounted(() => {
+  if (typeof IntersectionObserver === 'undefined') {
+    animateCounter()
+    return
+  }
+
+  counterObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        animateCounter()
+        counterObserver?.disconnect()
+        counterObserver = null
+      }
+    },
+    { threshold: 0.25 },
+  )
+
+  if (statRef.value) {
+    counterObserver.observe(statRef.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  counterObserver?.disconnect()
+  if (counterFrameId !== null) {
+    cancelAnimationFrame(counterFrameId)
+  }
+})
+
+const marqueeRef = ref<HTMLElement | null>(null)
+const {
+  isDragging,
+  onMouseDown,
+  onMouseEnter,
+  onMouseLeave,
+  onFocusIn,
+  onFocusOut,
+  onTouchStart,
+  onTouchEnd,
+  onTouchCancel,
+  onScroll,
+  onWheel,
+  onClickCapture,
+} = useInteractiveMarquee(marqueeRef, { speedPxPerSec: 34 })
 
 const toneClasses = {
   orange: 'bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-200/60 dark:border-orange-500/20',
@@ -106,30 +216,13 @@ const items: Array<{ key: string; icon: string; tone: Tone }> = [
 </script>
 
 <style scoped>
-.capabilities-marquee-track {
-  animation: capabilities-marquee 75s linear infinite;
+.capabilities-marquee-wrap {
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.capabilities-marquee-wrap:hover .capabilities-marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes capabilities-marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .capabilities-marquee-wrap {
-    overflow-x: auto;
-  }
-
-  .capabilities-marquee-track {
-    animation: none;
-  }
+.capabilities-marquee-wrap::-webkit-scrollbar {
+  display: none;
 }
 </style>

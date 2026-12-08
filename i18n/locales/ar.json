@@ -626,6 +626,9 @@
     "empty": "سلة الطلبات فارغة",
     "continue_order": "استكمال الطلب",
     "clear_cart": "تفريغ السلة",
+    "clear_confirm_title": "تفريغ السلة؟",
+    "clear_confirm_msg": "هل أنت متأكد من حذف جميع الأصناف من سلة الطلب؟",
+    "clear_confirm_btn": "تأكيد التفريغ",
     "order_whatsapp": "اطلب عبر واتساب",
     "order_cashier": "اطلب عند الكاشير",
     "whatsapp_msg_header": "طلب جديد",
@@ -741,7 +744,7 @@
     "restaurant_not_found": "المطعم غير موجود",
     "restaurant_not_found_desc": "عذراً، لم نتمكن من العثور على منيو بهذا الاسم. يرجى التأكد من مسح كود QR الصحيح للمطعم.",
     "notes": "ملاحظات",
-    "notes_placeholder": "بدون سكر، زيادة صوص...",
+    "notes_placeholder": "أضف أي ملاحظات أو طلبات خاصة...",
     "closed_ordering_unavailable": "المطعم مغلق حالياً — الطلب غير متاح الآن",
     "browse_only_notice": "عرض المنيو فقط — اطلب مباشرة داخل المكان"
   },

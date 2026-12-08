@@ -5,7 +5,7 @@
       class="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-4"
     >
       <div
-        class="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        class="absolute inset-0 bg-black/40 backdrop-blur-sm touch-none"
         @click="$emit('close')"
       />
 
@@ -31,7 +31,7 @@
           </button>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
+        <div class="flex-1 overflow-y-auto overscroll-contain p-6 space-y-6 custom-scrollbar">
           <div v-if="history.length === 0" class="text-center py-12">
             <div class="flex justify-center mb-6">
               <BaseIcon name="journal" class="w-20 h-20 text-gray-100" />
@@ -128,6 +128,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["close", "edit-order"]);
+useBodyScrollLock(() => props.isOpen);
 
 const restaurantIdentifier = computed(
   () => props.restaurant?.user_id || props.restaurant?.id || props.restaurant?.slug || ""

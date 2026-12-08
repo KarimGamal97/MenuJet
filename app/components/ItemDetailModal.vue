@@ -3,13 +3,13 @@
     <Transition name="modal">
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-[200] flex items-end sm:items-center justify-center brand-theme-scope"
+        class="fixed inset-0 z-[220] flex items-end sm:items-center justify-center brand-theme-scope"
         :style="{ '--p-color': primaryColor }"
         dir="rtl"
       >
         <!-- Backdrop -->
         <div
-          class="absolute inset-0 bg-black/40 backdrop-blur-sm"
+          class="absolute inset-0 bg-black/40 backdrop-blur-sm touch-none"
           @click="$emit('close')"
         />
 
@@ -72,7 +72,7 @@
           </div>
 
           <!-- Content -->
-          <div class="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1 pb-10">
+          <div class="p-6 space-y-4 overflow-y-auto overscroll-contain custom-scrollbar flex-1 pb-10">
             <!-- Name + Description -->
             <div class="pb-1">
               <h2 class="text-xl font-black text-gray-800">{{ item.name }}</h2>
@@ -336,6 +336,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["close", "added", "toggle-favorite"]);
+useBodyScrollLock(() => props.isOpen);
 const { label: modeLabel } = useBusinessMode(() => props.businessType);
 const canPlaceOrder = computed(() => props.allowOrdering && !props.isClosed);
 const { addToCart } = useCart();

@@ -32,7 +32,21 @@ const marqueeGroups = computed(() =>
   isMarquee.value ? [marqueeSequence.value, marqueeSequence.value] : [clientsList.value],
 )
 
-const marqueeDuration = computed(() => `${Math.max(48, marqueeSequence.value.length * 4.8)}s`)
+const marqueeRef = ref<HTMLElement | null>(null)
+const {
+  isDragging,
+  onMouseDown,
+  onMouseEnter,
+  onMouseLeave,
+  onFocusIn,
+  onFocusOut,
+  onTouchStart,
+  onTouchEnd,
+  onTouchCancel,
+  onScroll,
+  onWheel,
+  onClickCapture,
+} = useInteractiveMarquee(marqueeRef, { speedPxPerSec: 28, enabled: isMarquee })
 
 const getClientName = (client: ClientCardItem) =>
   locale.value === 'en'
@@ -90,12 +104,8 @@ const trackClientView = (slug: string) => {
         </p>
       </div>
 
-      <!-- Compact Logo-Only Marquee -->
-      <div
-        :dir="isMarquee ? 'ltr' : undefined"
-        :class="isMarquee ? 'clients-marquee relative overflow-hidden pt-16 pb-4' : 'max-w-5xl mx-auto pt-14 pb-2'"
-        :style="isMarquee ? { '--marquee-duration': marqueeDuration } : undefined"
-      >
+      <!-- Compact Logo-Only Interactive Marquee -->
+      <div class="relative">
         <template v-if="isMarquee">
           <div
             class="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 z-10 bg-gradient-to-r from-slate-50 dark:from-slate-900 to-transparent"
@@ -107,54 +117,79 @@ const trackClientView = (slug: string) => {
           />
         </template>
 
-        <div :class="isMarquee ? 'clients-track' : 'flex flex-wrap items-center justify-center gap-4 sm:gap-6 px-4'">
-          <div
-            v-for="(group, groupIdx) in marqueeGroups"
-            :key="groupIdx"
-            :class="isMarquee ? 'clients-group flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6 shrink-0' : 'contents'"
-            :aria-hidden="isMarquee && groupIdx === 1 ? 'true' : undefined"
-          >
-            <NuxtLink
-              v-for="(client, itemIdx) in group"
-              :key="`${groupIdx}-${client.slug}-${itemIdx}`"
-              :to="getClientUrl(client.slug)"
-              target="_blank"
-              rel="noopener noreferrer"
-              :aria-label="getClientName(client)"
-              :tabindex="isMarquee && groupIdx === 1 ? -1 : undefined"
-              class="group relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-orange-300 dark:hover:border-orange-500/50 hover:z-20 focus-visible:z-20 transition-all duration-300 flex items-center justify-center p-2.5 sm:p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40"
-              @click="trackClientView(client.slug)"
+        <div
+          ref="marqueeRef"
+          :dir="isMarquee ? 'ltr' : undefined"
+          :class="[
+            isMarquee
+              ? 'clients-marquee overflow-x-auto no-scrollbar select-none pt-16 pb-4'
+              : 'max-w-5xl mx-auto pt-14 pb-2',
+            isMarquee ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : '',
+          ]"
+          @mousedown="onMouseDown"
+          @mouseenter="onMouseEnter"
+          @mouseleave="onMouseLeave"
+          @focusin="onFocusIn"
+          @focusout="onFocusOut"
+          @touchstart.passive="onTouchStart"
+          @touchend="onTouchEnd"
+          @touchcancel="onTouchCancel"
+          @scroll.passive="onScroll"
+          @wheel.passive="onWheel"
+          @click.capture="onClickCapture"
+          @dragstart.prevent
+        >
+          <div :class="isMarquee ? 'flex w-max' : 'flex flex-wrap items-center justify-center gap-4 sm:gap-6 px-4'">
+            <div
+              v-for="(group, groupIdx) in marqueeGroups"
+              :key="groupIdx"
+              :class="isMarquee ? 'clients-group flex items-center gap-4 sm:gap-6 pr-4 sm:pr-6 shrink-0' : 'contents'"
+              :aria-hidden="isMarquee && groupIdx === 1 ? 'true' : undefined"
             >
-              <div
-                role="tooltip"
-                :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
-                class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 z-30 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-200"
+              <NuxtLink
+                v-for="(client, itemIdx) in group"
+                :key="`${groupIdx}-${client.slug}-${itemIdx}`"
+                :to="getClientUrl(client.slug)"
+                target="_blank"
+                rel="noopener noreferrer"
+                draggable="false"
+                :aria-label="getClientName(client)"
+                :tabindex="isMarquee && groupIdx === 1 ? -1 : undefined"
+                class="group relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-orange-300 dark:hover:border-orange-500/50 hover:z-20 focus-visible:z-20 transition-all duration-300 flex items-center justify-center p-2.5 sm:p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40"
+                @click="trackClientView(client.slug)"
               >
                 <div
-                  class="relative bg-slate-900 dark:bg-slate-800 text-white border border-slate-700/60 shadow-lg rounded-xl px-3 py-1.5 whitespace-nowrap text-center"
+                  role="tooltip"
+                  :dir="$i18n.locale === 'ar' ? 'rtl' : 'ltr'"
+                  class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 z-30 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-200"
                 >
-                  <span class="block text-xs font-bold leading-tight text-white">
-                    {{ getClientName(client) }}
-                  </span>
-                  <span
-                    v-if="client.itemsCount && client.itemsCount > 0"
-                    class="block text-[11px] font-medium text-orange-300 mt-0.5 leading-tight"
+                  <div
+                    class="relative bg-slate-900 dark:bg-slate-800 text-white border border-slate-700/60 shadow-lg rounded-xl px-3 py-1.5 whitespace-nowrap text-center"
                   >
-                    {{ $t('clients.items_count', { count: client.itemsCount }) }}
-                  </span>
-                  <span
-                    class="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-slate-900 dark:border-t-slate-800"
-                    aria-hidden="true"
-                  />
+                    <span class="block text-xs font-bold leading-tight text-white">
+                      {{ getClientName(client) }}
+                    </span>
+                    <span
+                      v-if="client.itemsCount && client.itemsCount > 0"
+                      class="block text-[11px] font-medium text-orange-300 mt-0.5 leading-tight"
+                    >
+                      {{ $t('clients.items_count', { count: client.itemsCount }) }}
+                    </span>
+                    <span
+                      class="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-slate-900 dark:border-t-slate-800"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
-              </div>
-              <img
-                :src="client.logo"
-                :alt="getClientName(client)"
-                loading="lazy"
-                class="w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-105"
-              />
-            </NuxtLink>
+                <img
+                  :src="client.logo"
+                  :alt="getClientName(client)"
+                  draggable="false"
+                  loading="lazy"
+                  class="w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover:scale-105"
+                />
+              </NuxtLink>
+            </div>
           </div>
         </div>
       </div>
@@ -163,30 +198,13 @@ const trackClientView = (slug: string) => {
 </template>
 
 <style scoped>
-.clients-track {
-  display: flex;
-  width: max-content;
-  animation: clients-marquee var(--marquee-duration, 54s) linear infinite;
-  will-change: transform;
+.clients-marquee {
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-.clients-marquee:hover .clients-track,
-.clients-marquee:focus-within .clients-track {
-  animation-play-state: paused;
-}
-
-@keyframes clients-marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .clients-track {
-    animation: none;
-  }
+.clients-marquee::-webkit-scrollbar {
+  display: none;
 }
 </style>
