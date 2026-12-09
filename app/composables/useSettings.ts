@@ -80,7 +80,7 @@ export const useSettings = () => {
     }
   };
 
-  const compressLogoFile = async (file: File, maxDimension = 400): Promise<File> => {
+  const compressLogoFile = async (file: File, maxDimension = 512): Promise<File> => {
     if (
       typeof window === "undefined" ||
       !file.type.startsWith("image/") ||
@@ -89,17 +89,23 @@ export const useSettings = () => {
       return file;
     }
 
+    const isAlreadySafe = file.type === "image/jpeg" || file.type === "image/png";
+
     try {
       const bitmap = await createImageBitmap(file);
       const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
       const targetWidth = Math.max(1, Math.round(bitmap.width * scale));
       const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
 
-      // Skip re-encoding if already small enough
-      if (scale === 1 && file.size <= 80 * 1024) {
+      // Skip re-encoding if already WhatsApp-safe and small enough
+      if (scale === 1 && file.size <= 80 * 1024 && isAlreadySafe) {
         bitmap.close();
         return file;
       }
+
+      const usePng = file.type === "image/png" || file.type === "image/webp";
+      const outMime = usePng ? "image/png" : "image/jpeg";
+      const outExt = usePng ? "png" : "jpg";
 
       const canvas = document.createElement("canvas");
       canvas.width = targetWidth;
@@ -110,19 +116,24 @@ export const useSettings = () => {
         return file;
       }
 
+      if (!usePng) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+      }
+
       ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
       bitmap.close();
 
       const blob = await new Promise<Blob | null>((resolve) => {
-        canvas.toBlob((result) => resolve(result), "image/webp", 0.85);
+        canvas.toBlob((result) => resolve(result), outMime, usePng ? undefined : 0.86);
       });
 
-      if (!blob || blob.size >= file.size) {
+      if (!blob || (isAlreadySafe && scale === 1 && blob.size >= file.size)) {
         return file;
       }
 
       const baseName = file.name.replace(/\.[^.]+$/, "") || "logo";
-      return new File([blob], `${baseName}.webp`, { type: "image/webp" });
+      return new File([blob], `${baseName}.${outExt}`, { type: outMime });
     } catch {
       return file;
     }
@@ -133,7 +144,7 @@ export const useSettings = () => {
     uploading.value = true;
 
     const preparedFile = await compressLogoFile(file);
-    const fileExt = preparedFile.name.split(".").pop() || "webp";
+    const fileExt = preparedFile.name.split(".").pop() || "jpg";
     const fileName = `${userId}-${Math.random()}.${fileExt}`;
     const filePath = `logos/${fileName}`;
 

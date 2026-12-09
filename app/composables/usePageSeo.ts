@@ -68,24 +68,27 @@ export const usePageSeo = (options: PageSeoOptions) => {
     options.robots !== undefined ? toValue(options.robots) : undefined
   );
 
-  useSeoMeta({
-    title,
-    description,
-    ogTitle: title,
-    ogDescription: description,
-    ogType: "website",
-    ogUrl: pageUrl,
-    ogImage,
-    ogImageSecureUrl: ogImage,
-    ogImageWidth,
-    ogImageHeight,
-    ogImageType,
-    ogImageAlt: title,
-    twitterCard: "summary_large_image",
-    twitterTitle: title,
-    twitterDescription: description,
-    twitterImage: ogImage,
-    twitterImageAlt: title,
-    ...(options.robots !== undefined ? { robots } : {}),
-  });
+  useSeoMeta(
+    {
+      title,
+      description,
+      ogTitle: title,
+      ogDescription: description,
+      ogType: "website",
+      ogUrl: pageUrl,
+      ogImage,
+      ogImageSecureUrl: ogImage,
+      ogImageWidth,
+      ogImageHeight,
+      ogImageType,
+      ogImageAlt: title,
+      twitterCard: "summary_large_image",
+      twitterTitle: title,
+      twitterDescription: description,
+      twitterImage: ogImage,
+      twitterImageAlt: title,
+      ...(options.robots !== undefined ? { robots } : {}),
+    },
+    { tagPriority: "high" }
+  );
 };

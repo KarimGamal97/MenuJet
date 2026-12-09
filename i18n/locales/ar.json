@@ -1238,7 +1238,10 @@
     "menu_title": "منيو {name} | تصفح واطلب أونلاين - MenuJet",
     "menu_desc_with_cats": "تصفح منيو {name} الإلكتروني بالأسعار ({cats}) واطلب أونلاين بسهولة عبر MenuJet.",
     "menu_desc_default": "تصفح منيو {name} الإلكتروني والأسعار المحدثة لحظياً عبر MenuJet.",
-    "menu_items_section": "الأصناف"
+    "menu_items_section": "الأصناف",
+    "hub_title": "{name} | الدفع السريع والتواصل - MenuJet",
+    "hub_desc_pay": "ادفع بسهولة عبر إنستا باي وفودافون كاش وتواصل مع {name} مباشرة.",
+    "hub_desc": "تواصل مع {name} وتابع جميع صفحاتنا وموقعنا مباشرة عبر MenuJet."
   },
   "business_modes": {
     "selector_label": "نوع النشاط",

@@ -1238,7 +1238,10 @@
     "menu_title": "{name} Menu | Order Online - MenuJet",
     "menu_desc_with_cats": "Browse the updated digital menu and prices for {name} ({cats}) powered by MenuJet.",
     "menu_desc_default": "Browse the updated digital menu and prices for {name} powered by MenuJet.",
-    "menu_items_section": "Menu Items"
+    "menu_items_section": "Menu Items",
+    "hub_title": "{name} | Quick Pay & Contact - MenuJet",
+    "hub_desc_pay": "Pay quickly via InstaPay & Vodafone Cash and connect directly with {name}.",
+    "hub_desc": "Connect directly with {name} and find all social links and location via MenuJet."
   },
   "business_modes": {
     "selector_label": "Business Type",

@@ -429,10 +429,6 @@ const reqEvent = import.meta.server ? useRequestEvent() : null;
 const requestUserAgent = String(reqEvent?.node?.req?.headers?.["user-agent"] || "");
 const isSocialPreviewBot = import.meta.server && SOCIAL_PREVIEW_BOT_RE.test(requestUserAgent);
 
-if (isSocialPreviewBot && reqEvent?.node?.res) {
-  reqEvent.node.res.setHeader("Cache-Control", "no-store");
-}
-
 const {
   data: restaurant,
   error,
@@ -442,7 +438,8 @@ const {
   async () => {
     const currentSlug = String(route.params.slug || "");
     if (isBuiltinDemoSlug(currentSlug)) {
-      return buildDemoRestaurant(currentSlug, locale.value);
+      const demo = buildDemoRestaurant(currentSlug, locale.value);
+      return { ...demo, has_menu_items: (demo.menu_items?.length || 0) > 0 };
     }
 
     const { data: profile, error: pError } = await client
@@ -454,7 +451,17 @@ const {
     if (pError) throw pError;
 
     if (isSocialPreviewBot) {
-      return { ...profile, menu_items: [] };
+      const { data: firstItem } = await client
+        .from("menu_items")
+        .select("id")
+        .eq("user_id", profile.user_id)
+        .limit(1);
+
+      return {
+        ...profile,
+        menu_items: [],
+        has_menu_items: Array.isArray(firstItem) && firstItem.length > 0,
+      };
     }
 
     const { data: items } = await client
@@ -462,7 +469,8 @@ const {
       .select("*")
       .eq("user_id", profile.user_id);
 
-    return { ...profile, menu_items: sortMenuItems(items || []) };
+    const sortedItems = sortMenuItems(items || []);
+    return { ...profile, menu_items: sortedItems, has_menu_items: sortedItems.length > 0 };
   },
   { watch: [locale] },
 );
@@ -593,11 +601,23 @@ onMounted(() => {
   }
 });
 
+const hasAnyMenuItems = computed(() => {
+  if (typeof restaurant.value?.has_menu_items === "boolean") {
+    return restaurant.value.has_menu_items;
+  }
+  return Array.isArray(restaurant.value?.menu_items) && restaurant.value.menu_items.length > 0;
+});
+
+const isStandOnlySeo = computed(() => !hasAnyMenuItems.value && isBioHubAllowed.value);
+
 const menuSeoTitle = computed(() => {
   if (!restaurant.value || isSubscriptionExpired.value) {
     return t("seo.menu_unavailable_title");
   }
   const name = restaurant.value.business_name || String(route.params.slug || "");
+  if (isStandOnlySeo.value) {
+    return t("seo.hub_title", { name });
+  }
   return t("seo.menu_title", { name });
 });
 
@@ -606,6 +626,12 @@ const menuSeoDescription = computed(() => {
     return t("menu.unavailable_desc");
   }
   const name = restaurant.value.business_name || "";
+  if (isStandOnlySeo.value) {
+    const hasQuickPay = Boolean(
+      restaurant.value?.instapay_account || restaurant.value?.vodafone_cash_number
+    );
+    return hasQuickPay ? t("seo.hub_desc_pay", { name }) : t("seo.hub_desc", { name });
+  }
   const separator = locale.value === "ar" ? "، " : ", ";
   const cats = (restaurant.value.categories || []).slice(0, 5).join(separator);
   return cats
