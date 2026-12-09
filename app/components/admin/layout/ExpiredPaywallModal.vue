@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   open: boolean
   profileName: string
 }>()
@@ -54,4 +54,6 @@ defineProps<{
 const emit = defineEmits<{
   logout: []
 }>()
+
+useBodyScrollLock(() => props.open)
 </script>

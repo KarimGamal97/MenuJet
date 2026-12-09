@@ -236,13 +236,25 @@ const {
 
 const showClearConfirm = ref(false);
 
-useBodyScrollLock(() =>
-  Boolean(
-    props.isOpen ||
-      showCashierCheckout.value ||
-      showWhatsappCheckout.value ||
-      showCashierModal.value
-  )
+useBodyScrollLock(
+  () =>
+    Boolean(
+      props.isOpen ||
+        showCashierCheckout.value ||
+        showWhatsappCheckout.value ||
+        showCashierModal.value
+    ),
+  () => {
+    if (showCashierCheckout.value) {
+      showCashierCheckout.value = false;
+    } else if (showWhatsappCheckout.value) {
+      showWhatsappCheckout.value = false;
+    } else if (showCashierModal.value) {
+      closeCashierModal();
+    } else if (props.isOpen) {
+      handleCloseCart();
+    }
+  }
 );
 
 const confirmClearCart = () => {

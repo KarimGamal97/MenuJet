@@ -11,6 +11,39 @@ let savedBodyRight = "";
 let savedBodyWidth = "";
 let savedBodyPaddingRight = "";
 
+const escapeStack: Array<() => void> = [];
+let keydownBound = false;
+
+function handleGlobalKeydown(e: KeyboardEvent) {
+  if (e.key !== "Escape" || escapeStack.length === 0) return;
+  const topHandler = escapeStack[escapeStack.length - 1];
+  if (topHandler) {
+    e.preventDefault();
+    topHandler();
+  }
+}
+
+function registerEscapeHandler(handler: () => void) {
+  if (typeof window === "undefined") return;
+  escapeStack.push(handler);
+  if (!keydownBound) {
+    window.addEventListener("keydown", handleGlobalKeydown);
+    keydownBound = true;
+  }
+}
+
+function unregisterEscapeHandler(handler: () => void) {
+  if (typeof window === "undefined") return;
+  const idx = escapeStack.lastIndexOf(handler);
+  if (idx !== -1) {
+    escapeStack.splice(idx, 1);
+  }
+  if (escapeStack.length === 0 && keydownBound) {
+    window.removeEventListener("keydown", handleGlobalKeydown);
+    keydownBound = false;
+  }
+}
+
 function lockBodyScroll() {
   if (typeof window === "undefined" || typeof document === "undefined") return;
   if (lockCount === 0) {
@@ -70,14 +103,20 @@ function unlockBodyScroll() {
   }
 }
 
-export function useBodyScrollLock(isOpen: MaybeRefOrGetter<boolean>) {
+export function useBodyScrollLock(
+  isOpen: MaybeRefOrGetter<boolean>,
+  onEscape?: () => void,
+) {
   let isLockedByInstance = false;
+  const escapeEntry = onEscape ? () => onEscape() : null;
 
   const syncLock = (open: boolean) => {
     if (open && !isLockedByInstance) {
       lockBodyScroll();
+      if (escapeEntry) registerEscapeHandler(escapeEntry);
       isLockedByInstance = true;
     } else if (!open && isLockedByInstance) {
+      if (escapeEntry) unregisterEscapeHandler(escapeEntry);
       unlockBodyScroll();
       isLockedByInstance = false;
     }

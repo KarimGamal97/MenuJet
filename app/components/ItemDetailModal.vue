@@ -336,7 +336,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["close", "added", "toggle-favorite"]);
-useBodyScrollLock(() => props.isOpen);
+useBodyScrollLock(() => props.isOpen, () => emit("close"));
 const { label: modeLabel } = useBusinessMode(() => props.businessType);
 const canPlaceOrder = computed(() => props.allowOrdering && !props.isClosed);
 const { addToCart } = useCart();

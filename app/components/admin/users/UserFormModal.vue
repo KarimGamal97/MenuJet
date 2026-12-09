@@ -136,6 +136,8 @@ const emit = defineEmits<{
   (e: "submit"): void;
 }>();
 
+useBodyScrollLock(() => props.show, () => emit("close"));
+
 const showPassword = ref(false);
 
 watch(

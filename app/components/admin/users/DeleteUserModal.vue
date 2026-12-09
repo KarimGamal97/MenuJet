@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   show: boolean;
   deleting: boolean;
   displayName: string;
@@ -57,4 +57,6 @@ const emit = defineEmits<{
   (e: "close"): void;
   (e: "confirm"): void;
 }>();
+
+useBodyScrollLock(() => props.show, () => emit("close"));
 </script>

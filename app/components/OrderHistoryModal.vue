@@ -128,7 +128,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["close", "edit-order"]);
-useBodyScrollLock(() => props.isOpen);
+useBodyScrollLock(() => props.isOpen, () => emit("close"));
 
 const restaurantIdentifier = computed(
   () => props.restaurant?.user_id || props.restaurant?.id || props.restaurant?.slug || ""

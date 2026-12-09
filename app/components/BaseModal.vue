@@ -74,7 +74,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(["close"]);
-useBodyScrollLock(() => props.isOpen);
+useBodyScrollLock(() => props.isOpen, () => emit("close"));
 </script>
 
 <style scoped>

@@ -258,8 +258,8 @@ const props = defineProps({
   isBioHubAllowed: { type: Boolean, default: false },
 });
 
-defineEmits(["close", "openBioHub"]);
-useBodyScrollLock(() => props.isOpen);
+const emit = defineEmits(["close", "openBioHub"]);
+useBodyScrollLock(() => props.isOpen, () => emit("close"));
 const { label: modeLabel } = useBusinessMode(() => props.restaurant?.business_type);
 
 const isOpenNow = computed(() => {

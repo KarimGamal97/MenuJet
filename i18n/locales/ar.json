@@ -746,7 +746,16 @@
     "notes": "ملاحظات",
     "notes_placeholder": "أضف أي ملاحظات أو طلبات خاصة...",
     "closed_ordering_unavailable": "المطعم مغلق حالياً — الطلب غير متاح الآن",
-    "browse_only_notice": "عرض المنيو فقط — اطلب مباشرة داخل المكان"
+    "browse_only_notice": "عرض المنيو فقط — اطلب مباشرة داخل المكان",
+    "browse_only_btn": "تصفح القائمة فقط",
+    "search_for": "ابحث عن",
+    "search_placeholder_fallback": "صنف أو منتج",
+    "editing_order_toast": "تعديل الطلب #{id}",
+    "closed_manual_msg": "عذراً، المكان مغلق حالياً. يرجى العودة لاحقاً.",
+    "closed_hours_msg": "عذراً، المكان مغلق حالياً. يرجى المحاولة خلال مواعيد العمل:",
+    "time_am": "ص",
+    "time_pm": "م",
+    "view_cart_btn": "عرض السلة"
   },
   "nav": {
     "demos": "نماذج",

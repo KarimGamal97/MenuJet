@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   open: boolean
 }>()
 
@@ -49,4 +49,6 @@ const emit = defineEmits<{
   close: []
   confirm: []
 }>()
+
+useBodyScrollLock(() => props.open, () => emit('close'))
 </script>

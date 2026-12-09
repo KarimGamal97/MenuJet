@@ -746,7 +746,16 @@
     "unavailable_desc": "Sorry, the digital menu service is temporarily paused for updates. Please contact the restaurant management directly.",
     "contact_restaurant": "Contact Restaurant",
     "closed_ordering_unavailable": "Restaurant is currently closed — Ordering is unavailable",
-    "browse_only_notice": "Menu view only — Order directly inside the restaurant"
+    "browse_only_notice": "Menu view only — Order directly inside the restaurant",
+    "browse_only_btn": "Browse Only",
+    "search_for": "Search for",
+    "search_placeholder_fallback": "an item",
+    "editing_order_toast": "Editing order #{id}",
+    "closed_manual_msg": "Sorry, we are currently closed. Please check back later.",
+    "closed_hours_msg": "Sorry, we are currently closed. Please try during working hours:",
+    "time_am": "AM",
+    "time_pm": "PM",
+    "view_cart_btn": "View Cart"
   },
   "nav": {
     "demos": "Demos",

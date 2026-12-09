@@ -4,7 +4,7 @@
       v-if="isOpen"
       class="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-4 brand-theme-scope"
       :style="{ '--p-color': primaryColor }"
-      dir="rtl"
+      :dir="locale === 'ar' ? 'rtl' : 'ltr'"
     >
       <div
         class="absolute inset-0 bg-black/40 backdrop-blur-sm touch-none"
@@ -69,19 +69,45 @@
             @toggle-favorite="$emit('toggle-favorite', $event)"
           />
         </div>
+
+        <div
+          v-if="allowOrdering && cartCount > 0"
+          class="p-4 bg-white border-t border-gray-100 shrink-0"
+        >
+          <button
+            type="button"
+            @click="emit('open-cart')"
+            class="w-full py-3.5 px-4 bg-orange-600 hover:bg-orange-700 text-white font-black rounded-2xl text-sm flex items-center justify-between shadow-lg shadow-orange-200 active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <span class="flex items-center gap-2">
+              <BaseIcon name="cart" class="w-4 h-4 shrink-0" />
+              <span>{{ $t("menu.view_cart_btn") }}</span>
+              <span class="px-2 py-0.5 rounded-full bg-white/20 text-xs font-black leading-none">
+                {{ cartCount }}
+              </span>
+            </span>
+            <span class="font-black text-sm">
+              {{ totalPrice }} {{ $t("currency") }}
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   </Teleport>
 </template>
 
 <script setup>
+const { locale } = useI18n();
+
 const props = defineProps({
   isOpen: Boolean,
   items: { type: Array, default: () => [] },
   allowOrdering: { type: Boolean, default: true },
   primaryColor: { type: String, default: "#ea580c" },
+  cartCount: { type: Number, default: 0 },
+  totalPrice: { type: Number, default: 0 },
 });
 
-defineEmits(["close", "select", "toggle-favorite"]);
-useBodyScrollLock(() => props.isOpen);
+const emit = defineEmits(["close", "select", "toggle-favorite", "open-cart"]);
+useBodyScrollLock(() => props.isOpen, () => emit("close"));
 </script>

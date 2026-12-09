@@ -7,7 +7,7 @@
     >
       <!-- Backdrop -->
       <div
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity touch-none"
         @click="$emit('close')"
       ></div>
 
@@ -137,7 +137,8 @@ const props = defineProps({
   },
 });
 
-defineEmits(["close"]);
+const emit = defineEmits(["close"]);
+useBodyScrollLock(() => props.isOpen, () => emit("close"));
 
 const openWhatsAppUpgrade = () => {
   const whatsappNumber = "201132234124";
