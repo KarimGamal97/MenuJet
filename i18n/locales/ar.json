@@ -1229,17 +1229,17 @@
     "order_simulated": "تم محاكاة الطلب التجريبي بنجاح!"
   },
   "seo": {
-    "home_title": "MenuJet | منيو وكتالوج QR ذكي لمشروعك بدون عمولة",
+    "home_title": "MenuJet - منيو وكتالوج QR ذكي لمشروعك بدون عمولة",
     "home_desc": "أنشئ منيو أو كتالوج أسعار QR لمشروعك (مطعم، كافيه، متجر، صالون، أو مشروع أونلاين) في 5 دقائق، واستقبل الطلبات عبر واتساب بدون عمولة. تجربة مجانية 14 يوم.",
     "basic_plan_name": "الباقة الأساسية",
     "pro_plan_name": "الباقة الاحترافية",
-    "confirm_title": "تأكيد تسجيل الدخول | MenuJet",
-    "menu_unavailable_title": "المنيو غير متاح حالياً | MenuJet",
-    "menu_title": "منيو {name} | تصفح واطلب أونلاين - MenuJet",
+    "confirm_title": "تأكيد تسجيل الدخول - MenuJet",
+    "menu_unavailable_title": "المنيو غير متاح حالياً - MenuJet",
+    "menu_title": "منيو {name} - تصفح واطلب أونلاين",
     "menu_desc_with_cats": "تصفح منيو {name} الإلكتروني بالأسعار ({cats}) واطلب أونلاين بسهولة عبر MenuJet.",
     "menu_desc_default": "تصفح منيو {name} الإلكتروني والأسعار المحدثة لحظياً عبر MenuJet.",
     "menu_items_section": "الأصناف",
-    "hub_title": "{name} | الدفع السريع والتواصل - MenuJet",
+    "hub_title": "{name} - الدفع السريع والتواصل",
     "hub_desc_pay": "ادفع بسهولة عبر إنستا باي وفودافون كاش وتواصل مع {name} مباشرة.",
     "hub_desc": "تواصل مع {name} وتابع جميع صفحاتنا وموقعنا مباشرة عبر MenuJet."
   },

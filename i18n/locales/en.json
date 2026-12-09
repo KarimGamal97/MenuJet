@@ -1229,17 +1229,17 @@
     "order_simulated": "Demo order simulated successfully!"
   },
   "seo": {
-    "home_title": "MenuJet | Smart QR Menu & Catalog for Your Business — 0% Commission",
+    "home_title": "MenuJet - Smart QR Menu & Catalog for Your Business (0% Commission)",
     "home_desc": "Create a smart QR menu or product catalog for your business (restaurant, cafe, online store, salon, or services) in 5 minutes with 0% commission. 14-day free trial.",
     "basic_plan_name": "Basic Plan",
     "pro_plan_name": "Pro Plan",
-    "confirm_title": "Confirming Sign In | MenuJet",
-    "menu_unavailable_title": "Menu Currently Unavailable | MenuJet",
-    "menu_title": "{name} Menu | Order Online - MenuJet",
+    "confirm_title": "Confirming Sign In - MenuJet",
+    "menu_unavailable_title": "Menu Currently Unavailable - MenuJet",
+    "menu_title": "{name} Menu - Order Online",
     "menu_desc_with_cats": "Browse the updated digital menu and prices for {name} ({cats}) powered by MenuJet.",
     "menu_desc_default": "Browse the updated digital menu and prices for {name} powered by MenuJet.",
     "menu_items_section": "Menu Items",
-    "hub_title": "{name} | Quick Pay & Contact - MenuJet",
+    "hub_title": "{name} - Quick Pay & Contact",
     "hub_desc_pay": "Pay quickly via InstaPay & Vodafone Cash and connect directly with {name}.",
     "hub_desc": "Connect directly with {name} and find all social links and location via MenuJet."
   },

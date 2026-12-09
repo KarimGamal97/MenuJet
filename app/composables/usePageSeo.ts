@@ -89,6 +89,6 @@ export const usePageSeo = (options: PageSeoOptions) => {
       twitterImageAlt: title,
       ...(options.robots !== undefined ? { robots } : {}),
     },
-    { tagPriority: "high" }
+    { tagPriority: 15 }
   );
 };

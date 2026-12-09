@@ -422,13 +422,6 @@ const handleEditFromHistory = (order) => {
   }
 };
 
-const SOCIAL_PREVIEW_BOT_RE =
-  /whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|slackbot|linkedinbot|discordbot/i;
-
-const reqEvent = import.meta.server ? useRequestEvent() : null;
-const requestUserAgent = String(reqEvent?.node?.req?.headers?.["user-agent"] || "");
-const isSocialPreviewBot = import.meta.server && SOCIAL_PREVIEW_BOT_RE.test(requestUserAgent);
-
 const {
   data: restaurant,
   error,
@@ -438,8 +431,7 @@ const {
   async () => {
     const currentSlug = String(route.params.slug || "");
     if (isBuiltinDemoSlug(currentSlug)) {
-      const demo = buildDemoRestaurant(currentSlug, locale.value);
-      return { ...demo, has_menu_items: (demo.menu_items?.length || 0) > 0 };
+      return buildDemoRestaurant(currentSlug, locale.value);
     }
 
     const { data: profile, error: pError } = await client
@@ -450,27 +442,12 @@ const {
 
     if (pError) throw pError;
 
-    if (isSocialPreviewBot) {
-      const { data: firstItem } = await client
-        .from("menu_items")
-        .select("id")
-        .eq("user_id", profile.user_id)
-        .limit(1);
-
-      return {
-        ...profile,
-        menu_items: [],
-        has_menu_items: Array.isArray(firstItem) && firstItem.length > 0,
-      };
-    }
-
     const { data: items } = await client
       .from("menu_items")
       .select("*")
       .eq("user_id", profile.user_id);
 
-    const sortedItems = sortMenuItems(items || []);
-    return { ...profile, menu_items: sortedItems, has_menu_items: sortedItems.length > 0 };
+    return { ...profile, menu_items: sortMenuItems(items || []) };
   },
   { watch: [locale] },
 );
@@ -601,12 +578,9 @@ onMounted(() => {
   }
 });
 
-const hasAnyMenuItems = computed(() => {
-  if (typeof restaurant.value?.has_menu_items === "boolean") {
-    return restaurant.value.has_menu_items;
-  }
-  return Array.isArray(restaurant.value?.menu_items) && restaurant.value.menu_items.length > 0;
-});
+const hasAnyMenuItems = computed(
+  () => Array.isArray(restaurant.value?.menu_items) && restaurant.value.menu_items.length > 0
+);
 
 const isStandOnlySeo = computed(() => !hasAnyMenuItems.value && isBioHubAllowed.value);
 
