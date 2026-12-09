@@ -140,7 +140,7 @@
           :value="instapayAccount"
           @input="emit('update:instapayAccount', ($event.target as HTMLInputElement).value)"
           type="text"
-          maxlength="40"
+          maxlength="200"
           :placeholder="$t('admin.instapay_account_placeholder')"
           dir="ltr"
           class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-800 outline-none focus:ring-2 focus:ring-purple-400 focus:bg-white transition-all text-right"

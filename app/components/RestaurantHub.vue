@@ -64,12 +64,12 @@
 
         <!-- Slogan / Tagline -->
         <p class="text-xs sm:text-sm text-gray-400 font-medium max-w-xs leading-relaxed">
-          {{ $t('bio_hub.welcome_subtext') }}
+          {{ hasMenuItems ? $t('bio_hub.welcome_subtext') : $t('bio_hub.stand_subtext') }}
         </p>
       </div>
 
-      <!-- Hero Action: View Menu (The Highlight) -->
-      <div class="w-full mb-6">
+      <!-- Hero Action: View Menu (Only when menu has items) -->
+      <div v-if="hasMenuItems" class="w-full mb-6">
         <button
           type="button"
           @click="$emit('openMenu')"
@@ -98,6 +98,117 @@
             />
           </div>
         </button>
+      </div>
+
+      <!-- Quick Payment Section (Stand-Only Mode when menu has 0 items) -->
+      <div v-if="showQuickPayment" class="w-full space-y-2.5 mb-6">
+        <div class="text-[11px] font-bold text-gray-400 uppercase tracking-widest text-center">
+          {{ $t('bio_hub.quick_payment') }}
+        </div>
+
+        <!-- InstaPay Card -->
+        <div
+          v-if="instapayAccount"
+          role="button"
+          tabindex="0"
+          @click="handleInstapayCardClick"
+          @keydown.enter.prevent="handleInstapayCardClick"
+          @keydown.space.prevent="handleInstapayCardClick"
+          class="w-full p-3.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.12] border border-purple-400/25 hover:border-purple-400/40 backdrop-blur-md flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all"
+        >
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-xs">
+              <img :src="instapayLogo" alt="InstaPay" class="w-full h-full object-contain" />
+            </div>
+            <div class="flex flex-col min-w-0 text-right" :class="locale === 'en' ? '!text-left' : ''">
+              <span class="text-xs font-black text-purple-300">
+                {{ $t('bio_hub.instapay_label') }}
+              </span>
+              <span class="text-xs sm:text-sm font-bold text-white truncate dir-ltr self-start">
+                {{ instapayDisplayValue }}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a
+              v-if="instapayDirectUrl"
+              :href="instapayDirectUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              @click.stop
+              class="inline-flex items-center justify-center gap-1.5 min-w-[84px] h-9 px-3 rounded-xl bg-purple-500 hover:bg-purple-600 border border-transparent text-white text-xs font-black transition-all active:scale-95"
+            >
+              <BaseIcon name="send" class="w-3.5 h-3.5 shrink-0" />
+              <span>{{ $t('bio_hub.pay_now_btn') }}</span>
+            </a>
+            <button
+              v-else
+              type="button"
+              @click.stop="copyPaymentValue('instapay', instapayDisplayValue)"
+              :class="[
+                'inline-flex items-center justify-center gap-1.5 min-w-[84px] h-9 px-3 rounded-xl text-xs font-black transition-all active:scale-95 cursor-pointer border',
+                copiedKey === 'instapay'
+                  ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
+                  : 'bg-white/10 hover:bg-white/20 border-white/15 text-white',
+              ]"
+            >
+              <BaseIcon :name="copiedKey === 'instapay' ? 'check' : 'copy'" class="w-3.5 h-3.5 shrink-0" />
+              <span>{{ copiedKey === 'instapay' ? $t('bio_hub.copied_btn') : $t('bio_hub.copy_btn') }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vodafone Cash Card -->
+        <div
+          v-if="vodafoneCashNumber"
+          role="button"
+          tabindex="0"
+          @click="copyPaymentValue('vodafone', vodafoneCashNumber)"
+          @keydown.enter.prevent="copyPaymentValue('vodafone', vodafoneCashNumber)"
+          @keydown.space.prevent="copyPaymentValue('vodafone', vodafoneCashNumber)"
+          class="w-full p-3.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.12] border border-red-400/25 hover:border-red-400/40 backdrop-blur-md flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all"
+        >
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-xs">
+              <img :src="vodafoneCashLogo" alt="Vodafone Cash" class="w-full h-full object-contain" />
+            </div>
+            <div class="flex flex-col min-w-0 text-right" :class="locale === 'en' ? '!text-left' : ''">
+              <span class="text-xs font-black text-red-300">
+                {{ $t('bio_hub.vodafone_cash_label') }}
+              </span>
+              <span class="text-xs sm:text-sm font-bold text-white truncate dir-ltr self-start">
+                {{ vodafoneCashNumber }}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            @click.stop="copyPaymentValue('vodafone', vodafoneCashNumber)"
+            :class="[
+              'inline-flex items-center justify-center gap-1.5 min-w-[84px] h-9 px-3 rounded-xl text-xs font-black transition-all active:scale-95 cursor-pointer border shrink-0',
+              copiedKey === 'vodafone'
+                ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
+                : 'bg-white/10 hover:bg-white/20 border-white/15 text-white',
+            ]"
+          >
+            <BaseIcon :name="copiedKey === 'vodafone' ? 'check' : 'copy'" class="w-3.5 h-3.5 shrink-0" />
+            <span>{{ copiedKey === 'vodafone' ? $t('bio_hub.copied_btn') : $t('bio_hub.copy_btn') }}</span>
+          </button>
+        </div>
+
+        <!-- Send Receipt on WhatsApp -->
+        <!-- <a
+          v-if="receiptWhatsappUrl"
+          :href="receiptWhatsappUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full p-3.5 rounded-2xl bg-green-500/15 hover:bg-green-500/25 border border-green-400/30 text-green-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+        >
+          <BaseIcon name="whatsapp" solid class="w-4 h-4 shrink-0" />
+          <span>{{ $t('bio_hub.send_receipt_whatsapp') }}</span>
+        </a> -->
       </div>
 
       <!-- Quick Action Cards (Location, Phone, WhatsApp) -->
@@ -331,11 +442,16 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { buildWhatsAppUrl } from '~/utils/helpers';
+import instapayLogo from '~/assets/instapay-logo.png';
+import vodafoneCashLogo from '~/assets/vodafone-cash-logo.png';
 
 const contactsOpen = ref(false);
+const copiedKey = ref('');
+let copyResetTimer = null;
+const { $toast } = useNuxtApp();
 
 const props = defineProps({
   restaurant: {
@@ -362,6 +478,72 @@ const toggleLocale = () => {
 };
 
 const brandColor = computed(() => props.restaurant?.primary_color || '#ea580c');
+
+const hasMenuItems = computed(
+  () => Array.isArray(props.restaurant?.menu_items) && props.restaurant.menu_items.length > 0,
+);
+
+const instapayAccount = computed(() => String(props.restaurant?.instapay_account || '').trim());
+const vodafoneCashNumber = computed(() => String(props.restaurant?.vodafone_cash_number || '').trim());
+
+const instapayDirectUrl = computed(() => {
+  const val = instapayAccount.value;
+  if (!val) return '';
+  if (/^https?:\/\//i.test(val)) return val;
+  if (/^(www\.)?ipn\.eg\//i.test(val)) return `https://${val}`;
+  return '';
+});
+
+const instapayDisplayValue = computed(() => {
+  const val = instapayAccount.value;
+  if (!val) return '';
+  const match = val.match(/ipn\.eg\/[a-z]+\/([^/?#]+)\/instapay/i);
+  if (match?.[1]) return `${match[1]}@instapay`;
+  return val;
+});
+
+const handleInstapayCardClick = () => {
+  if (instapayDirectUrl.value && typeof window !== 'undefined') {
+    window.open(instapayDirectUrl.value, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  copyPaymentValue('instapay', instapayDisplayValue.value);
+};
+
+const showQuickPayment = computed(
+  () => !hasMenuItems.value && Boolean(instapayAccount.value || vodafoneCashNumber.value),
+);
+
+const copyPaymentValue = async (key, value) => {
+  if (typeof window === 'undefined' || !value) return;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      const textarea = document.createElement('textarea');
+      textarea.value = value;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    copiedKey.value = key;
+    $toast?.success?.(t('bio_hub.copied_btn'));
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(() => {
+      if (copiedKey.value === key) copiedKey.value = '';
+    }, 2200);
+  } catch {
+    // Ignore clipboard permission errors
+  }
+};
+
+onBeforeUnmount(() => {
+  if (copyResetTimer) clearTimeout(copyResetTimer);
+});
 
 const displayName = computed(() => {
   if (props.locale === 'en' && props.restaurant?.business_name_en) {
@@ -396,6 +578,11 @@ const formatSocialUrl = (platform, value) => {
 const whatsappUrl = computed(() => {
   const number = props.restaurant?.whatsapp_number || props.restaurant?.social_phone;
   return buildWhatsAppUrl(number) || null;
+});
+
+const receiptWhatsappUrl = computed(() => {
+  const number = props.restaurant?.whatsapp_number || props.restaurant?.social_phone;
+  return buildWhatsAppUrl(number, t('bio_hub.receipt_whatsapp_msg')) || null;
 });
 
 const additionalPhonesNormalized = computed(() => {

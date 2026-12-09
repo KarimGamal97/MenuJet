@@ -976,6 +976,15 @@
     "whatsapp_desc": "للطلبات والاستفسارات السريعة",
     "follow_us": "تابعنا على منصات التواصل",
     "back_to_hub": "صفحة الترحيب والروابط",
+    "stand_subtext": "ادفع بسهولة وتواصل معنا مباشرة",
+    "quick_payment": "طرق الدفع السريع",
+    "instapay_label": "إنستا باي",
+    "vodafone_cash_label": "فودافون كاش",
+    "copy_btn": "نسخ",
+    "copied_btn": "تم النسخ",
+    "pay_now_btn": "إرسال",
+    "send_receipt_whatsapp": "إرسال إيصال التحويل على واتساب",
+    "receipt_whatsapp_msg": "السلام عليكم، تم تحويل المبلغ ومرفق إيصال التحويل.",
     "powered_by": "تطوير و إدارة"
   },
   "privacy_page": {

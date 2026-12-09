@@ -145,8 +145,15 @@ export function usePublicMenuStatus({
     return allowsBio && p.bio_hub_enabled === true;
   });
 
+  const hasMenuItems = computed(
+    () =>
+      Array.isArray(restaurant.value?.menu_items) &&
+      restaurant.value.menu_items.length > 0,
+  );
+
   const shouldDisplayBioHub = computed(() => {
     if (!isBioHubAllowed.value) return false;
+    if (!hasMenuItems.value) return true;
     if (route.query.view === "menu" || route.query.direct === "1") return false;
     return showBioHub.value;
   });
