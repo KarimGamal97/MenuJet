@@ -487,21 +487,6 @@ const primaryColor = computed(
   () => restaurant.value?.primary_color || "#ea580c",
 );
 
-useHead(() => ({
-  meta: [
-    {
-      name: "theme-color",
-      content: primaryColor.value,
-    },
-  ],
-  style: [
-    {
-      id: "menu-brand-theme-styles",
-      innerHTML: `:root, body { --p-color: ${primaryColor.value}; }`,
-    },
-  ],
-}));
-
 const {
   isShopOpenOverride,
   showBioHub,
@@ -527,6 +512,26 @@ const {
     showInfoModal.value = false;
   },
 });
+
+const statusBarColor = computed(() => {
+  if (isSubscriptionExpired.value) return "#ffffff";
+  return shouldDisplayBioHub.value ? "#020617" : primaryColor.value;
+});
+
+useHead(() => ({
+  meta: [
+    {
+      name: "theme-color",
+      content: statusBarColor.value,
+    },
+  ],
+  style: [
+    {
+      id: "menu-brand-theme-styles",
+      innerHTML: `:root, body { --p-color: ${primaryColor.value}; }`,
+    },
+  ],
+}));
 
 const {
   activeCategory,

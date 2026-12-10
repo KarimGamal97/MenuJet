@@ -985,6 +985,8 @@
     "pay_now_btn": "Send",
     "send_receipt_whatsapp": "Send transfer receipt on WhatsApp",
     "receipt_whatsapp_msg": "Hello, I completed the transfer and attached the payment receipt.",
+    "share_page": "Share page",
+    "link_copied": "Link copied",
     "powered_by": "Powered by"
   },
   "privacy_page": {

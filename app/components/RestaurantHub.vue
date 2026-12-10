@@ -18,12 +18,27 @@
       class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none"
     />
 
-    <!-- Header Actions (Language Toggle) -->
-    <header class="relative z-10 w-full max-w-lg mx-auto px-6 pt-6 flex items-center justify-end">
+    <!-- Header Actions (Share & Language Toggle) -->
+    <header class="relative z-10 w-full max-w-md mx-auto px-5 pt-6 flex items-center justify-between">
+      <button
+        type="button"
+        @click="sharePage"
+        :aria-label="$t('bio_hub.share_page')"
+        :title="$t('bio_hub.share_page')"
+        :class="[
+          'inline-flex items-center justify-center w-9 h-9 rounded-full active:scale-95 backdrop-blur-md border transition-all shadow-sm cursor-pointer',
+          copiedKey === 'share'
+            ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
+            : 'bg-white/10 hover:bg-white/20 border-white/10 text-white',
+        ]"
+      >
+        <BaseIcon :name="copiedKey === 'share' ? 'check' : 'share'" class="w-4 h-4" />
+      </button>
+
       <button
         type="button"
         @click="toggleLocale"
-        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/10 hover:bg-white/20 active:scale-95 backdrop-blur-md border border-white/10 text-white transition-all shadow-sm"
+        class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-bold bg-white/10 hover:bg-white/20 active:scale-95 backdrop-blur-md border border-white/10 text-white transition-all shadow-sm cursor-pointer"
       >
         <BaseIcon name="globe" class="w-3.5 h-3.5 text-gray-300" />
         <span>{{ locale === 'ar' ? 'English' : 'العربية' }}</span>
@@ -514,7 +529,7 @@ const showQuickPayment = computed(
   () => !hasMenuItems.value && Boolean(instapayAccount.value || vodafoneCashNumber.value),
 );
 
-const copyPaymentValue = async (key, value) => {
+const copyPaymentValue = async (key, value, toastMessage) => {
   if (typeof window === 'undefined' || !value) return;
   try {
     if (navigator.clipboard?.writeText) {
@@ -531,7 +546,7 @@ const copyPaymentValue = async (key, value) => {
       document.body.removeChild(textarea);
     }
     copiedKey.value = key;
-    $toast?.success?.(t('bio_hub.copied_btn'));
+    $toast?.success?.(toastMessage || t('bio_hub.copied_btn'));
     if (copyResetTimer) clearTimeout(copyResetTimer);
     copyResetTimer = setTimeout(() => {
       if (copiedKey.value === key) copiedKey.value = '';
@@ -539,6 +554,23 @@ const copyPaymentValue = async (key, value) => {
   } catch {
     // Ignore clipboard permission errors
   }
+};
+
+const sharePage = async () => {
+  if (typeof window === 'undefined') return;
+  const url = window.location.href;
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({
+        title: displayName.value || 'MenuJet',
+        url,
+      });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  await copyPaymentValue('share', url, t('bio_hub.link_copied'));
 };
 
 onBeforeUnmount(() => {

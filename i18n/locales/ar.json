@@ -985,6 +985,8 @@
     "pay_now_btn": "إرسال",
     "send_receipt_whatsapp": "إرسال إيصال التحويل على واتساب",
     "receipt_whatsapp_msg": "السلام عليكم، تم تحويل المبلغ ومرفق إيصال التحويل.",
+    "share_page": "مشاركة الصفحة",
+    "link_copied": "تم نسخ الرابط",
     "powered_by": "تطوير و إدارة"
   },
   "privacy_page": {
