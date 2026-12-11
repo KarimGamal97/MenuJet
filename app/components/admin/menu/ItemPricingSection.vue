@@ -139,35 +139,56 @@
       </div>
     </div>
 
-    <!-- By Count (e.g. 10P / 15P / 25P) -->
-    <div v-else-if="item.pricingType === 'count'" class="space-y-2">
+    <!-- By Option / Variant / Count (Dynamic) -->
+    <div v-else-if="item.pricingType === 'count'" class="space-y-3">
       <div class="flex text-[10px] font-black text-gray-400 uppercase tracking-wider gap-2 px-1">
-        <span class="flex-1">العدد / القطع</span>
-        <span class="w-20 text-center">السعر</span>
+        <span class="flex-1">{{ $t('admin.option_label_header') }}</span>
+        <span class="w-24 text-center">{{ $t('common.price') }}</span>
+        <span v-if="item.countOptions.length > 1" class="w-9"></span>
       </div>
+
       <div
         v-for="(opt, i) in item.countOptions"
         :key="i"
         class="flex gap-2 items-center"
       >
-        <div class="flex-1 flex items-center gap-2 bg-gray-50 rounded-2xl px-3 border-2 border-transparent focus-within:border-orange-400 transition-colors">
+        <div class="flex-1 min-w-0 bg-gray-50 rounded-2xl px-4 border-2 border-transparent focus-within:border-orange-500 focus-within:bg-white transition-all">
           <input
             v-model="opt.label"
             type="text"
-            :placeholder="`مثال: ${['10', '15', '25'][i]}`"
-            class="flex-1 py-3 bg-transparent outline-none font-bold text-sm text-gray-800"
-            maxlength="5"
+            maxlength="30"
+            :placeholder="$t('admin.option_label_placeholder')"
+            class="w-full py-3 bg-transparent outline-none font-bold text-sm text-gray-800"
           />
-          <span class="text-xs text-gray-400 font-bold shrink-0">قطعة</span>
         </div>
-        <input
-          v-model="opt.price"
-          type="number"
-          :placeholder="$t('common.price')"
-          class="w-20 py-3 px-3 bg-gray-50 rounded-2xl border-2 border-transparent focus:border-orange-400 outline-none font-bold text-sm text-gray-800 transition-colors"
-          oninput="if (this.value.length > 5) this.value = this.value.slice(0, 5);"
-        />
+
+        <div class="w-24 shrink-0 bg-gray-50 rounded-2xl px-3 border-2 border-transparent focus-within:border-orange-500 focus-within:bg-white transition-all">
+          <input
+            v-model="opt.price"
+            type="number"
+            :placeholder="$t('common.price')"
+            class="w-full py-3 bg-transparent outline-none font-bold text-sm text-gray-800 text-center"
+            oninput="if (this.value.length > 5) this.value = this.value.slice(0, 5);"
+          />
+        </div>
+
+        <button
+          type="button"
+          v-if="item.countOptions.length > 1"
+          @click="item.countOptions.splice(i, 1)"
+          class="w-9 h-9 rounded-xl bg-red-50 text-red-500 hover:bg-red-500 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+        >
+          <BaseIcon name="trash" class="w-4 h-4" />
+        </button>
       </div>
+
+      <button
+        type="button"
+        @click="item.countOptions.push({ label: '', price: '' })"
+        class="w-full py-3 rounded-2xl border-2 border-dashed border-orange-200 text-orange-600 font-bold text-xs hover:bg-orange-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <span>{{ $t('admin.add_another_option') }}</span>
+      </button>
     </div>
 
     <!-- By Weight (Dynamic) -->

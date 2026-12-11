@@ -176,17 +176,17 @@
   <div class="md:col-span-2">
     <label class="block text-sm font-bold mb-3 text-gray-700 px-1">{{ $t("admin.menu_slug") }}</label>
     <div
-      class="flex items-center bg-gray-100/90 rounded-2xl px-3 sm:px-4 border border-gray-200/80 shadow-xs gap-2 transition-all focus-within:ring-2 focus-within:ring-orange-500/20"
+      class="flex items-center overflow-hidden bg-gray-100/90 rounded-2xl px-3 sm:px-4 border border-gray-200/80 shadow-xs gap-2 transition-all focus-within:ring-2 focus-within:ring-orange-500/20"
       dir="ltr"
     >
-      <span class="text-gray-400 select-none flex items-center" :title="$t('admin.slug_locked_title')">
+      <span class="text-gray-400 select-none flex items-center shrink-0" :title="$t('admin.slug_locked_title')">
         <BaseIcon name="lock" class="w-4 h-4" />
       </span>
       <input
         :value="menuUrl"
         readonly
         placeholder="https://getmenujet.com/menu/..."
-        class="flex-1 py-3.5 bg-transparent border-none outline-none font-bold text-gray-700 text-xs sm:text-sm select-all cursor-text"
+        class="flex-1 min-w-0 w-full py-3.5 bg-transparent border-none outline-none font-bold text-gray-700 text-xs sm:text-sm select-all cursor-text"
         @click="($event.target as HTMLInputElement).select()"
       />
       <button
@@ -200,8 +200,8 @@
     </div>
 
     <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-amber-50/80 border border-amber-200/60 rounded-2xl p-3.5 text-amber-900">
-      <div class="flex items-center gap-2">
-        <BaseIcon name="lock" class="w-4 h-4 text-amber-700 shrink-0" />
+      <div class="flex items-start gap-2">
+        <BaseIcon name="lock" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
         <span class="font-medium text-[11px] sm:text-xs leading-relaxed">
           {{ $t("admin.slug_locked_note") }}
         </span>
@@ -209,7 +209,7 @@
       <a
         :href="getSupportWhatsAppUrl($t('admin.slug_change_whatsapp_msg', { name: form.business_name || form.slug }))"
         target="_blank"
-        class="inline-flex items-center gap-1.5 text-orange-600 hover:text-orange-700 font-black text-[11px] sm:text-xs shrink-0 hover:underline bg-white/90 px-3.5 py-2 rounded-xl border border-orange-100 shadow-2xs self-start sm:self-auto cursor-pointer transition-colors"
+        class="inline-flex items-center justify-center w-full sm:w-auto gap-1.5 text-orange-600 hover:text-orange-700 font-black text-[11px] sm:text-xs shrink-0 hover:underline bg-white/90 px-3.5 py-2 rounded-xl border border-orange-100 shadow-2xs cursor-pointer transition-colors"
       >
         <BaseIcon name="whatsapp" class="w-3.5 h-3.5 fill-current" />
         <span>{{ $t("admin.contact_support_change") }}</span>

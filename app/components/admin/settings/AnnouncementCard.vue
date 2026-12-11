@@ -5,11 +5,11 @@
         <div class="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center shrink-0">
           <BaseIcon name="sparkles" class="w-5 h-5 text-orange-600" />
         </div>
-        <div>
-          <div class="flex items-center gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
             <label class="text-sm font-bold text-gray-800 block">{{ $t('admin.announcement_title') }}</label>
-            <span class="inline-flex items-center gap-1 text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-black">
-              <BaseIcon name="crown" class="w-3 h-3" />
+            <span class="inline-flex items-center gap-1 text-[10px] bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full font-black whitespace-nowrap shrink-0">
+              <BaseIcon name="crown" class="w-3 h-3 shrink-0" />
               {{ $t("plans.pro_name") }}
             </span>
           </div>

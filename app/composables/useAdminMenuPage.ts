@@ -76,7 +76,6 @@ export function useAdminMenuPage() {
     countOptions: [
       { label: '', price: '' },
       { label: '', price: '' },
-      { label: '', price: '' },
     ],
     fixedPrice: '',
     oldPrice: '',
@@ -386,16 +385,20 @@ export function useAdminMenuPage() {
       )
     }
 
-    const countOptions = [
-      { label: '', price: '' },
-      { label: '', price: '' },
-      { label: '', price: '' },
-    ]
-    if (type === 'count' && item.prices) {
-      Object.entries(item.prices).forEach(([label, price], i) => {
-        if (i < 3) countOptions[i] = { label, price: String(price) }
-      })
-    }
+    const countEntries =
+      type === 'count' && item.prices
+        ? Object.entries(item.prices).map(([label, price]) => ({
+            label,
+            price: String(price),
+          }))
+        : []
+    const countOptions =
+      countEntries.length > 0
+        ? countEntries
+        : [
+            { label: '', price: '' },
+            { label: '', price: '' },
+          ]
 
     newItem.value = {
       name: item.name,
