@@ -18,6 +18,7 @@ export function usePublicMenuStatus({
 
   const isShopOpenOverride = ref(false);
   const currentTimeStr = ref("");
+  const currentTimestamp = ref(Date.now());
   const showBioHub = ref(true);
   let timeUpdateTimer: ReturnType<typeof setInterval> | null = null;
   let stopVisitWatch: (() => void) | null = null;
@@ -85,12 +86,26 @@ export function usePublicMenuStatus({
   const showAnnouncement = computed(() => {
     if (!restaurant.value) return false;
     const p = restaurant.value;
-    return Boolean(
-      activePlanId.value === "pro" &&
-        p.announcement_enabled &&
-        p.announcement_text &&
-        p.announcement_text.trim().length > 0,
-    );
+    if (
+      activePlanId.value !== "pro" ||
+      !p.announcement_enabled ||
+      !p.announcement_text ||
+      p.announcement_text.trim().length === 0
+    ) {
+      return false;
+    }
+
+    const now = currentTimestamp.value;
+    if (p.announcement_starts_at) {
+      const startMs = Date.parse(p.announcement_starts_at);
+      if (!Number.isNaN(startMs) && now < startMs) return false;
+    }
+    if (p.announcement_ends_at) {
+      const endMs = Date.parse(p.announcement_ends_at);
+      if (!Number.isNaN(endMs) && now > endMs) return false;
+    }
+
+    return true;
   });
 
   const hasInitialMenuSession = () => {
@@ -197,6 +212,7 @@ export function usePublicMenuStatus({
 
     const updateTime = () => {
       const now = new Date();
+      currentTimestamp.value = now.getTime();
       currentTimeStr.value =
         now.getHours().toString().padStart(2, "0") +
         ":" +

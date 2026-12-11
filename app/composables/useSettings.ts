@@ -7,6 +7,7 @@ export const useSettings = () => {
   const profile = ref<Profile | null>(null);
   const loading = ref(false);
   const uploading = ref(false);
+  const coverUploading = ref(false);
 
   const fetchProfile = async (userId: string) => {
     if (!userId) return;
@@ -39,30 +40,52 @@ export const useSettings = () => {
         .eq("user_id", userId);
 
       if (error) {
-        // Fallback if payment or bio hub columns don't exist in profiles schema yet
+        // Fallback if optional or new bio hub columns don't exist in profiles schema yet
         if (error.message?.includes("column") || (error as any).code === "PGRST204") {
-          console.warn("Profiles schema missing optional columns, saving core fields:", error.message);
-          const fallbackData = { ...updateData };
-          delete fallbackData.vodafone_cash_number;
-          delete fallbackData.instapay_account;
-          delete fallbackData.payment_methods_allowed;
-          delete fallbackData.bio_hub_enabled;
-          delete fallbackData.social_instagram;
-          delete fallbackData.social_facebook;
-          delete fallbackData.social_tiktok;
-          delete fallbackData.social_location;
-          delete fallbackData.social_phone;
-          delete fallbackData.allow_order_editing;
-          delete fallbackData.order_edit_window_minutes;
-          delete fallbackData.announcement_enabled;
-          delete fallbackData.announcement_text;
-          delete fallbackData.cashier_ordering_enabled;
-          delete fallbackData.business_type;
-          const retryRes = await client
+          console.warn("Profiles schema missing optional columns, retrying:", error.message);
+          const {
+            bio_hub_show_payment: _ignoredShowPay,
+            bio_hub_cover: _ignoredCover,
+            announcement_starts_at: _ignoredAnnStart,
+            announcement_ends_at: _ignoredAnnEnd,
+            ...withoutNewBioHub
+          } = updateData;
+
+          const firstRetry = await client
             .from("profiles")
-            .update(fallbackData)
+            .update(withoutNewBioHub)
             .eq("user_id", userId);
-          if (retryRes.error) throw retryRes.error;
+
+          if (firstRetry.error) {
+            if (
+              firstRetry.error.message?.includes("column") ||
+              (firstRetry.error as any).code === "PGRST204"
+            ) {
+              const fallbackData = { ...withoutNewBioHub };
+              delete fallbackData.vodafone_cash_number;
+              delete fallbackData.instapay_account;
+              delete fallbackData.payment_methods_allowed;
+              delete fallbackData.bio_hub_enabled;
+              delete fallbackData.social_instagram;
+              delete fallbackData.social_facebook;
+              delete fallbackData.social_tiktok;
+              delete fallbackData.social_location;
+              delete fallbackData.social_phone;
+              delete fallbackData.allow_order_editing;
+              delete fallbackData.order_edit_window_minutes;
+              delete fallbackData.announcement_enabled;
+              delete fallbackData.announcement_text;
+              delete fallbackData.cashier_ordering_enabled;
+              delete fallbackData.business_type;
+              const retryRes = await client
+                .from("profiles")
+                .update(fallbackData)
+                .eq("user_id", userId);
+              if (retryRes.error) throw retryRes.error;
+            } else {
+              throw firstRetry.error;
+            }
+          }
         } else {
           throw error;
         }
@@ -177,12 +200,98 @@ export const useSettings = () => {
     }
   };
 
+  const compressCoverFile = async (file: File, maxDimension = 1400): Promise<File> => {
+    if (
+      typeof window === "undefined" ||
+      !file.type.startsWith("image/") ||
+      file.type === "image/svg+xml"
+    ) {
+      return file;
+    }
+
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+      const targetWidth = Math.max(1, Math.round(bitmap.width * scale));
+      const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        bitmap.close();
+        return file;
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, targetWidth, targetHeight);
+      ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+      bitmap.close();
+
+      const blob = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob((result) => resolve(result), "image/jpeg", 0.82);
+      });
+
+      if (!blob) return file;
+      const baseName = file.name.replace(/\.[^.]+$/, "") || "cover";
+      return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+    } catch {
+      return file;
+    }
+  };
+
+  const uploadCoverImage = async (file: File, userId: string) => {
+    if (!file || !userId) return null;
+    coverUploading.value = true;
+
+    const preparedFile = await compressCoverFile(file);
+    const filePath = `covers/${userId}-cover.jpg`;
+    const cacheBust = Date.now();
+
+    try {
+      const { error: uploadError } = await client.storage
+        .from("menu-images")
+        .upload(filePath, preparedFile, {
+          contentType: "image/jpeg",
+          upsert: true,
+          cacheControl: "31536000",
+        });
+
+      if (!uploadError) {
+        const { data } = client.storage.from("menu-images").getPublicUrl(filePath);
+        return `${data.publicUrl}?v=${cacheBust}`;
+      }
+
+      const { error: fallbackError } = await client.storage
+        .from("logos")
+        .upload(filePath, preparedFile, {
+          contentType: "image/jpeg",
+          upsert: true,
+          cacheControl: "31536000",
+        });
+
+      if (fallbackError) throw fallbackError;
+
+      const { data } = client.storage.from("logos").getPublicUrl(filePath);
+      return `${data.publicUrl}?v=${cacheBust}`;
+    } catch (err: any) {
+      console.error("Cover Upload Error:", err);
+      $toast.error(t("admin.upload_failed"));
+      return null;
+    } finally {
+      coverUploading.value = false;
+    }
+  };
+
   return {
     profile,
     loading,
     uploading,
+    coverUploading,
     fetchProfile,
     updateProfile,
     uploadLogo,
+    uploadCoverImage,
   };
 };

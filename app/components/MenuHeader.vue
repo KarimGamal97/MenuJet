@@ -1,10 +1,23 @@
 <template>
   <header
-    class="relative z-50 bg-orange-600 backdrop-blur-xl transition-all duration-300 h-20"
+    class="relative z-50 bg-orange-600 backdrop-blur-xl transition-all duration-300 h-20 overflow-hidden"
     :style="restaurant?.primary_color ? { backgroundColor: restaurant.primary_color } : {}"
   >
     <div
-      class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center h-full"
+      v-if="restaurant?.bio_hub_cover"
+      class="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      <img
+        :src="restaurant.bio_hub_cover"
+        alt=""
+        aria-hidden="true"
+        class="w-full h-full object-cover object-center opacity-35"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-black/75" />
+    </div>
+
+    <div
+      class="relative z-10 max-w-7xl mx-auto px-6 py-4 flex justify-between items-center h-full"
     >
       <!-- Brand Logo & Status -->
       <div class="flex items-center gap-3 shrink-0">

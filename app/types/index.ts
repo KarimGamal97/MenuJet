@@ -110,6 +110,8 @@ export interface Profile {
   subscription_status?: "active" | "expired" | "trial" | string;
   subscription_end_date?: string;
   bio_hub_enabled?: boolean;
+  bio_hub_show_payment?: boolean;
+  bio_hub_cover?: string | null;
   social_instagram?: string;
   social_facebook?: string;
   social_tiktok?: string;
@@ -119,6 +121,8 @@ export interface Profile {
   order_edit_window_minutes?: number;
   announcement_enabled?: boolean;
   announcement_text?: string;
+  announcement_starts_at?: string | null;
+  announcement_ends_at?: string | null;
   cashier_ordering_enabled?: boolean;
 }
 

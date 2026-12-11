@@ -90,6 +90,9 @@
         <AdminSettingsBioHubCard
           :form="form"
           :canAllowBioHub="can('allow_bio_hub')"
+          :coverUploading="coverUploading"
+          @uploadCover="uploadBioHubCover"
+          @removeCover="removeBioHubCover"
           @openUpgrade="openUpgradeForFeature"
         />
       </div>
@@ -133,6 +136,7 @@ const {
   profile,
   actionLoading,
   logoUploading,
+  coverUploading,
   isFree,
   isBasic,
   isPro,
@@ -144,6 +148,8 @@ const {
   copyMenuUrl,
   downloadQr,
   uploadLogo,
+  uploadBioHubCover,
+  removeBioHubCover,
   saveSettings,
   showUpgradeModal,
   upgradeModalConfig,

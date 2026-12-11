@@ -7,9 +7,11 @@ export function useSettingsForm() {
     profile,
     loading: profileLoading,
     uploading: logoUploading,
+    coverUploading,
     fetchProfile,
     updateProfile,
     uploadLogo: uploadLogoAction,
+    uploadCoverImage: uploadCoverImageAction,
   } = useSettings()
 
   const { deleteItemsByCategory, updateItemsCategory } = useMenu()
@@ -124,6 +126,8 @@ export function useSettingsForm() {
     vodafone_cash_number: '',
     instapay_account: '',
     bio_hub_enabled: false,
+    bio_hub_show_payment: false,
+    bio_hub_cover: '',
     social_instagram: '',
     social_facebook: '',
     social_tiktok: '',
@@ -133,8 +137,24 @@ export function useSettingsForm() {
     order_edit_window_minutes: 5,
     announcement_enabled: false,
     announcement_text: '',
+    announcement_starts_at: '',
+    announcement_ends_at: '',
     cashier_ordering_enabled: true,
   })
+
+  const toLocalDateTimeInput = (iso?: string | null): string => {
+    if (!iso) return ''
+    const d = new Date(iso)
+    if (Number.isNaN(d.getTime())) return ''
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+  }
+
+  const toIsoFromLocalInput = (val?: string | null): string | null => {
+    if (!val || !val.trim()) return null
+    const d = new Date(val)
+    return Number.isNaN(d.getTime()) ? null : d.toISOString()
+  }
 
   // Initialize data
   watch(
@@ -173,6 +193,8 @@ export function useSettingsForm() {
             vodafone_cash_number: data.vodafone_cash_number || '',
             instapay_account: data.instapay_account || '',
             bio_hub_enabled: data.bio_hub_enabled === true,
+            bio_hub_show_payment: data.bio_hub_show_payment === true,
+            bio_hub_cover: data.bio_hub_cover || '',
             social_instagram: data.social_instagram || '',
             social_facebook: data.social_facebook || '',
             social_tiktok: data.social_tiktok || '',
@@ -182,6 +204,8 @@ export function useSettingsForm() {
             order_edit_window_minutes: data.order_edit_window_minutes || 5,
             announcement_enabled: data.announcement_enabled === true,
             announcement_text: data.announcement_text || '',
+            announcement_starts_at: toLocalDateTimeInput(data.announcement_starts_at),
+            announcement_ends_at: toLocalDateTimeInput(data.announcement_ends_at),
             cashier_ordering_enabled: data.cashier_ordering_enabled !== false,
           }
         }
@@ -376,9 +400,41 @@ export function useSettingsForm() {
     if (url) form.value.logo = url
   }
 
+  const uploadBioHubCover = async (event: Event) => {
+    const target = event.target as HTMLInputElement
+    const file = target.files?.[0]
+    if (!file || !ownerId.value) return
+
+    const maxSize = 6 * 1024 * 1024
+    if (file.size > maxSize) {
+      $toast.error(t('admin.bio_hub_cover_size_error'))
+      target.value = ''
+      return
+    }
+
+    const url = await uploadCoverImageAction(file, ownerId.value)
+    if (url) form.value.bio_hub_cover = url
+    target.value = ''
+  }
+
+  const removeBioHubCover = () => {
+    form.value.bio_hub_cover = ''
+  }
+
   // Save settings
   const saveSettings = async () => {
     if (!ownerId.value) return
+
+    const announcementStartsAt = toIsoFromLocalInput(form.value.announcement_starts_at)
+    const announcementEndsAt = toIsoFromLocalInput(form.value.announcement_ends_at)
+    if (
+      announcementStartsAt &&
+      announcementEndsAt &&
+      Date.parse(announcementEndsAt) <= Date.parse(announcementStartsAt)
+    ) {
+      $toast.error(t('admin.announcement_invalid_range'))
+      return
+    }
 
     const settingsData = {
       business_type: form.value.business_type === 'services' ? 'services' : 'products',
@@ -418,6 +474,8 @@ export function useSettingsForm() {
       vodafone_cash_number: form.value.vodafone_cash_number ? form.value.vodafone_cash_number.trim() : '',
       instapay_account: form.value.instapay_account ? form.value.instapay_account.trim() : '',
       bio_hub_enabled: form.value.bio_hub_enabled === true,
+      bio_hub_show_payment: form.value.bio_hub_show_payment === true,
+      bio_hub_cover: form.value.bio_hub_cover ? form.value.bio_hub_cover.trim() : '',
       social_instagram: form.value.social_instagram ? form.value.social_instagram.trim() : '',
       social_facebook: form.value.social_facebook ? form.value.social_facebook.trim() : '',
       social_tiktok: form.value.social_tiktok ? form.value.social_tiktok.trim() : '',
@@ -427,6 +485,8 @@ export function useSettingsForm() {
       order_edit_window_minutes: Number(form.value.order_edit_window_minutes) || 5,
       announcement_enabled: form.value.announcement_enabled === true,
       announcement_text: form.value.announcement_text ? form.value.announcement_text.trim() : '',
+      announcement_starts_at: announcementStartsAt,
+      announcement_ends_at: announcementEndsAt,
       cashier_ordering_enabled: form.value.cashier_ordering_enabled !== false,
     }
 
@@ -442,6 +502,7 @@ export function useSettingsForm() {
     profileLoading,
     actionLoading: profileLoading,
     logoUploading,
+    coverUploading,
     isFree,
     isBasic,
     isPro,
@@ -453,6 +514,8 @@ export function useSettingsForm() {
     copyMenuUrl,
     downloadQr,
     uploadLogo,
+    uploadBioHubCover,
+    removeBioHubCover,
     saveSettings,
     // Upgrade modal
     showUpgradeModal,

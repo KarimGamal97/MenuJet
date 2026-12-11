@@ -3,6 +3,20 @@
     class="min-h-screen w-full flex flex-col justify-between relative overflow-hidden bg-slate-950 text-white selection:bg-orange-500 selection:text-white"
     :dir="locale === 'ar' ? 'rtl' : 'ltr'"
   >
+    <!-- Optional Cover Background Image -->
+    <div
+      v-if="restaurant?.bio_hub_cover"
+      class="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
+      <img
+        :src="restaurant.bio_hub_cover"
+        alt=""
+        aria-hidden="true"
+        class="w-full h-full object-cover object-center opacity-35 scale-105"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/80 to-slate-950/95" />
+    </div>
+
     <!-- Dynamic Ambient Background Glows -->
     <div
       class="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[550px] h-[550px] rounded-full blur-[130px] opacity-25 transition-all duration-700"
@@ -79,11 +93,17 @@
 
         <!-- Slogan / Tagline -->
         <p class="text-xs sm:text-sm text-gray-400 font-medium max-w-xs leading-relaxed">
-          {{ hasMenuItems ? $t('bio_hub.welcome_subtext') : $t('bio_hub.stand_subtext') }}
+          {{
+            hasMenuItems
+              ? isServicesMode
+                ? $t('bio_hub.welcome_services_subtext')
+                : $t('bio_hub.welcome_subtext')
+              : $t('bio_hub.stand_subtext')
+          }}
         </p>
       </div>
 
-      <!-- Hero Action: View Menu (Only when menu has items) -->
+      <!-- Hero Action: View Menu / Services (Only when items exist) -->
       <div v-if="hasMenuItems" class="w-full mb-6">
         <button
           type="button"
@@ -98,11 +118,15 @@
 
           <div class="flex items-center gap-3.5 relative z-10">
             <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20">
-              <BaseIcon name="food" class="w-6 h-6 text-white" />
+              <BaseIcon :name="isServicesMode ? 'sparkles' : 'food'" class="w-6 h-6 text-white" />
             </div>
             <div class="flex flex-col text-right" :class="locale === 'en' ? '!text-left' : ''">
-              <span class="leading-tight">{{ $t('bio_hub.browse_menu') }}</span>
-              <span class="text-[11px] font-normal text-white/80 mt-0.5">{{ $t('bio_hub.browse_menu_desc') }}</span>
+              <span class="leading-tight">
+                {{ isServicesMode ? $t('bio_hub.browse_services') : $t('bio_hub.browse_menu') }}
+              </span>
+              <span class="text-[11px] font-normal text-white/80 mt-0.5">
+                {{ isServicesMode ? $t('bio_hub.browse_services_desc') : $t('bio_hub.browse_menu_desc') }}
+              </span>
             </div>
           </div>
 
@@ -494,6 +518,8 @@ const toggleLocale = () => {
 
 const brandColor = computed(() => props.restaurant?.primary_color || '#ea580c');
 
+const isServicesMode = computed(() => props.restaurant?.business_type === 'services');
+
 const hasMenuItems = computed(
   () => Array.isArray(props.restaurant?.menu_items) && props.restaurant.menu_items.length > 0,
 );
@@ -525,9 +551,12 @@ const handleInstapayCardClick = () => {
   copyPaymentValue('instapay', instapayDisplayValue.value);
 };
 
-const showQuickPayment = computed(
-  () => !hasMenuItems.value && Boolean(instapayAccount.value || vodafoneCashNumber.value),
-);
+const showQuickPayment = computed(() => {
+  const hasPaymentInfo = Boolean(instapayAccount.value || vodafoneCashNumber.value);
+  if (!hasPaymentInfo) return false;
+  if (!hasMenuItems.value) return true;
+  return props.restaurant?.bio_hub_show_payment === true;
+});
 
 const copyPaymentValue = async (key, value, toastMessage) => {
   if (typeof window === 'undefined' || !value) return;

@@ -162,13 +162,13 @@
               </div>
             </div>
 
-            <!-- Count / Weight Selector -->
+            <!-- Count / Weight / Variant Selector -->
             <div
               v-else-if="pricingType === 'count'"
               class="bg-gray-50 rounded-2xl p-3"
             >
               <p class="text-sm font-bold text-gray-500 mb-2">
-                {{ isWeightType ? 'الوزن' : $t("admin.quantity") }}
+                {{ variantSectionLabel }}
               </p>
               <div class="flex gap-2 flex-wrap">
                 <button
@@ -337,6 +337,7 @@ const props = defineProps({
 
 const emit = defineEmits(["close", "added", "toggle-favorite"]);
 useBodyScrollLock(() => props.isOpen, () => emit("close"));
+const { t } = useI18n();
 const { label: modeLabel } = useBusinessMode(() => props.businessType);
 const canPlaceOrder = computed(() => props.allowOrdering && !props.isClosed);
 const { addToCart } = useCart();
@@ -398,10 +399,18 @@ const countEntries = computed(() => {
     .sort((a, b) => a.price - b.price);
 });
 
-const isWeightType = computed(() => {
-  if (!props.item.prices) return false;
-  const keys = Object.keys(props.item.prices);
-  return keys.some((k) => /كيلو|جرام|كجم|kg|gram|وزن|ربع|نصف|ثمن|نص/i.test(k));
+const variantSectionLabel = computed(() => {
+  const keys = countEntries.value.map((e) => e.label);
+  if (keys.some((k) => /كيلو|جرام|كجم|kg|gram|وزن|ربع|نصف|ثمن|نص/i.test(k))) {
+    return t("menu.option_weight");
+  }
+  if (keys.some((k) => /ملاكي|سيدان|sedan|suv|دفع رباعي|هاتشباك|هاشباك|بيك\s?اب|فان|ميكروباص|موتوسيكل|توكتوك/i.test(k))) {
+    return t("menu.option_car_type");
+  }
+  if (keys.some((k) => /\d|قطعة|قطع|حبة|حبات|علبة|صندوق|pcs|piece|pack/i.test(k))) {
+    return t("admin.quantity");
+  }
+  return t("menu.option_select");
 });
 
 // Reset state every time modal opens
