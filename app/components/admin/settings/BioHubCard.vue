@@ -52,65 +52,6 @@
             </p>
           </div>
 
-          <!-- Optional Cover Background Image -->
-          <div class="md:col-span-2 bg-gray-50/80 rounded-2xl border border-gray-200/80 p-4 space-y-3">
-            <div>
-              <label class="text-xs font-black text-gray-800 flex items-center gap-1.5">
-                <BaseIcon name="photo" class="w-4 h-4 text-orange-600" />
-                <span>{{ $t('admin.bio_hub_cover_label') }}</span>
-              </label>
-              <p class="text-[11px] font-medium text-gray-500 mt-0.5 leading-relaxed">
-                {{ $t('admin.bio_hub_cover_hint') }}
-              </p>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div class="h-24 sm:w-44 rounded-2xl overflow-hidden border border-gray-200 bg-slate-900 relative shrink-0 flex items-center justify-center">
-                <img
-                  v-if="form.bio_hub_cover"
-                  :src="form.bio_hub_cover"
-                  alt=""
-                  class="w-full h-full object-cover opacity-80"
-                />
-                <BaseIcon v-else name="photo" class="w-7 h-7 text-slate-600" />
-              </div>
-
-              <div class="flex items-center gap-2 flex-wrap">
-                <label
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-orange-50 text-gray-800 hover:text-orange-700 border border-gray-200 hover:border-orange-200 text-xs font-black transition-all cursor-pointer shadow-xs active:scale-95"
-                  :class="{ 'opacity-60 pointer-events-none': coverUploading }"
-                >
-                  <BaseIcon name="upload" class="w-4 h-4 text-orange-600" />
-                  <span>
-                    {{
-                      coverUploading
-                        ? '...'
-                        : form.bio_hub_cover
-                          ? $t('admin.bio_hub_cover_change')
-                          : $t('admin.bio_hub_cover_upload')
-                    }}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    class="hidden"
-                    @change="emit('uploadCover', $event)"
-                  />
-                </label>
-
-                <button
-                  v-if="form.bio_hub_cover"
-                  type="button"
-                  @click="emit('removeCover')"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200/70 text-xs font-black transition-all cursor-pointer active:scale-95"
-                >
-                  <BaseIcon name="trash" class="w-3.5 h-3.5" />
-                  <span>{{ $t('admin.bio_hub_cover_remove') }}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
           <div
             v-for="field in socialFields"
             :key="field.key"
@@ -209,13 +150,10 @@ const MAX_ADDITIONAL_PHONES = 5
 const props = defineProps<{
   form: Record<string, any>
   canAllowBioHub: boolean
-  coverUploading?: boolean
 }>()
 
 const emit = defineEmits<{
   openUpgrade: [featureName: string, badge: string, customMsg: string]
-  uploadCover: [event: Event]
-  removeCover: []
 }>()
 
 const additionalPhones = computed<AdditionalPhone[]>(() => {

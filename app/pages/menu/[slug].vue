@@ -1,6 +1,6 @@
 <template>
   <div
-    class="min-h-screen bg-gray-50 flex flex-col max-w-full overflow-x-clip"
+    class="relative min-h-screen bg-gray-50 flex flex-col max-w-full overflow-x-clip"
     :style="{ '--p-color': primaryColor }"
     :dir="locale === 'ar' ? 'rtl' : 'ltr'"
   >
@@ -42,6 +42,21 @@
       />
 
       <template v-else>
+        <!-- Single Unified Hero Cover Backdrop (Header + Top Nav) -->
+        <div
+          v-if="restaurant?.bio_hub_cover"
+          class="pointer-events-none absolute top-0 inset-x-0 z-0 overflow-hidden"
+          :style="{ height: `${heroCoverHeight}px`, backgroundColor: primaryColor }"
+        >
+          <img
+            :src="restaurant.bio_hub_cover"
+            alt=""
+            aria-hidden="true"
+            class="w-full h-full object-cover object-center opacity-55"
+          />
+          <div class="absolute inset-0 bg-gradient-to-b from-black/50 via-black/55 to-black/75" />
+        </div>
+
         <DemoModeBar
           v-if="restaurant.is_builtin_demo"
           v-model="demoModeOverride"
@@ -80,10 +95,16 @@
       </div>
       
       <nav
-        class="sticky top-0 z-40 backdrop-blur-md border-b border-white/10 flex flex-col shadow-md transition-all duration-300"
-        :style="{ backgroundColor: primaryColor }"
+        ref="stickyNavRef"
+        :class="[
+          'sticky top-0 z-40 flex flex-col transition-colors duration-300',
+          restaurant?.bio_hub_cover && !isNavStuck
+            ? 'border-b border-white/15'
+            : 'backdrop-blur-md border-b border-white/10 shadow-md',
+        ]"
+        :style="{ backgroundColor: restaurant?.bio_hub_cover && !isNavStuck ? 'transparent' : primaryColor }"
       >
-        <div class="max-w-3xl mx-auto w-full px-4 flex flex-col gap-3 py-3">
+        <div class="relative z-10 max-w-3xl mx-auto w-full px-4 flex flex-col gap-3 py-3">
           <!-- Search Input -->
           <div class="relative w-full bg-white rounded-2xl shadow-sm overflow-hidden border border-white/20">
             <input
@@ -209,7 +230,7 @@
         </div>
       </nav>
 
-      <main class="flex-grow max-w-3xl mx-auto w-full p-4 lg:p-6">
+      <main class="relative z-10 flex-grow max-w-3xl mx-auto w-full p-4 lg:p-6">
         <!-- 1. Skeleton Loading (While fetching or calculating initial category) -->
         <div v-if="pending || isInitialLoading" key="items-skeleton" class="flex flex-col gap-3">
           <div v-for="i in 6" :key="i" class="bg-white p-4 rounded-[2rem] border border-gray-50 flex items-center gap-4 animate-pulse">
@@ -552,8 +573,46 @@ const {
   loadMoreTrigger,
 } = usePublicMenuBrowser({ restaurant });
 
+const stickyNavRef = ref(null);
+const isNavStuck = ref(false);
+const heroCoverHeight = ref(212);
+let navResizeObserver = null;
+
+const syncHeroCoverHeight = () => {
+  const navHeight =
+    stickyNavRef.value?.offsetHeight || (showAnnouncement.value ? 168 : 132);
+  heroCoverHeight.value = 80 + navHeight;
+};
+
+const handleHeroScroll = () => {
+  if (typeof window === "undefined") return;
+  isNavStuck.value = window.scrollY > 64;
+};
+
+const observeStickyNav = (el) => {
+  navResizeObserver?.disconnect();
+  navResizeObserver = null;
+  if (el && typeof ResizeObserver !== "undefined") {
+    navResizeObserver = new ResizeObserver(syncHeroCoverHeight);
+    navResizeObserver.observe(el);
+  }
+  nextTick(syncHeroCoverHeight);
+};
+
+watch(showAnnouncement, () => {
+  nextTick(syncHeroCoverHeight);
+});
+
+watch(stickyNavRef, (el) => {
+  if (import.meta.client) observeStickyNav(el);
+});
+
 onMounted(() => {
   if (import.meta.client) {
+    observeStickyNav(stickyNavRef.value);
+    handleHeroScroll();
+    window.addEventListener("scroll", handleHeroScroll, { passive: true });
+
     loadHistory();
     loadFavorites();
     if (restaurant.value?.menu_items?.length) {
@@ -580,6 +639,14 @@ onMounted(() => {
         });
       }
     }
+  }
+});
+
+onUnmounted(() => {
+  if (import.meta.client) {
+    window.removeEventListener("scroll", handleHeroScroll);
+    navResizeObserver?.disconnect();
+    navResizeObserver = null;
   }
 });
 

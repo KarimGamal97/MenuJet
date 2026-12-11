@@ -110,6 +110,68 @@
     </div>
   </div>
 
+  <!-- Optional Cover Background Image -->
+  <div class="md:col-span-2 mb-2 p-5 bg-gray-50/60 rounded-3xl border border-gray-100">
+    <label class="text-sm font-bold mb-3 text-gray-800 px-1 flex items-center gap-1.5">
+      <BaseIcon name="photo" class="w-4 h-4 text-orange-600" />
+      <span>{{ $t("admin.bio_hub_cover_label") }}</span>
+    </label>
+    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+      <div class="relative h-24 w-full sm:w-44 bg-slate-900 rounded-2xl flex items-center justify-center overflow-hidden border-2 border-dashed border-gray-200 shadow-xs shrink-0">
+        <template v-if="coverUploading">
+          <div class="absolute inset-0 bg-slate-900/70 flex items-center justify-center z-10">
+            <div class="w-6 h-6 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+          </div>
+        </template>
+        <img
+          v-if="form.bio_hub_cover"
+          :src="form.bio_hub_cover"
+          alt=""
+          class="w-full h-full object-cover"
+          :class="{ 'opacity-50': coverUploading }"
+        />
+        <BaseIcon v-else name="photo" class="w-8 h-8 text-slate-600" />
+      </div>
+
+      <div class="flex-1 space-y-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="cursor-pointer">
+            <BaseButton
+              variant="outline"
+              size="sm"
+              :loading="coverUploading"
+              @click="coverInputRef?.click()"
+              type="button"
+            >
+              {{ form.bio_hub_cover ? $t("admin.bio_hub_cover_change") : $t("admin.bio_hub_cover_upload") }}
+            </BaseButton>
+            <input
+              ref="coverInputRef"
+              type="file"
+              class="hidden"
+              @change="emit('uploadCover', $event)"
+              accept="image/jpeg,image/png,image/webp"
+              :disabled="coverUploading"
+            />
+          </label>
+
+          <button
+            v-if="form.bio_hub_cover"
+            type="button"
+            @click="emit('removeCover')"
+            class="text-xs text-red-500 hover:text-red-700 font-bold px-3 py-1.5 rounded-xl hover:bg-red-50 transition-colors cursor-pointer"
+          >
+            {{ $t("admin.bio_hub_cover_remove") }}
+          </button>
+        </div>
+
+        <p class="text-xs text-gray-400 font-medium leading-relaxed">
+          {{ $t("admin.bio_hub_cover_hint") }}
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- Menu Slug & QR Code -->
   <div class="md:col-span-2">
     <label class="block text-sm font-bold mb-3 text-gray-700 px-1">{{ $t("admin.menu_slug") }}</label>
@@ -216,17 +278,21 @@ import { ref } from 'vue'
 const props = defineProps<{
   form: Record<string, any>
   logoUploading: boolean
+  coverUploading?: boolean
   menuUrl: string
   qrUrl: string
 }>()
 
 const emit = defineEmits<{
   uploadLogo: [event: Event]
+  uploadCover: [event: Event]
+  removeCover: []
   copyUrl: []
   downloadQr: []
 }>()
 
 const logoInputRef = ref<HTMLInputElement | null>(null)
+const coverInputRef = ref<HTMLInputElement | null>(null)
 const { label: modeLabel } = useBusinessMode(() => props.form.business_type)
 
 const businessTypeOptions = [

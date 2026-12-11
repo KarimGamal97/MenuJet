@@ -5,6 +5,9 @@ export function useDashboardCharts(
   orders: Ref<any[]> | (() => any[]),
   visits?: Ref<any[]> | (() => any[]),
 ) {
+  const { t } = useI18n()
+  const { label: modeLabel } = useBusinessMode()
+
   const periods = [
     { days: 7, label: 'آخر 7 أيام' },
     { days: 14, label: 'آخر 14 يوم' },
@@ -274,7 +277,7 @@ export function useDashboardCharts(
             labels,
             datasets: [
               {
-                label: 'عدد الطلبات',
+                label: modeLabel('orders_count_tab'),
                 data: dataValues,
                 backgroundColor: daysData.value.map((d) =>
                   d.ordersCount === maxVal && maxVal > 0 ? '#EA580C' : '#FED7AA'
@@ -295,10 +298,10 @@ export function useDashboardCharts(
                 ...baseTooltip,
                 callbacks: {
                   title: formatTooltipTitle,
-                  label: (ctx) => `عدد الطلبات: ${ctx.parsed.y} طلب`,
+                  label: (ctx) => `${modeLabel('orders_count_tab')}: ${ctx.parsed.y} ${modeLabel('orders_unit')}`,
                   afterLabel: (ctx) => {
                     const day = daysData.value[ctx.dataIndex]
-                    return day ? `المبيعات: ${day.revenue.toLocaleString()} ج.م` : ''
+                    return day ? `${t('admin.sales_tab')}: ${day.revenue.toLocaleString()} ${t('admin.currency')}` : ''
                   },
                 },
               },
@@ -331,7 +334,7 @@ export function useDashboardCharts(
             labels,
             datasets: [
               {
-                label: 'المبيعات (ج.م)',
+                label: `${t('admin.sales_tab')} (${t('admin.currency')})`,
                 data: dataValues,
                 borderColor: '#10B981',
                 borderWidth: 3,
@@ -355,10 +358,10 @@ export function useDashboardCharts(
                 ...baseTooltip,
                 callbacks: {
                   title: formatTooltipTitle,
-                  label: (ctx) => `المبيعات: ${(ctx.parsed.y ?? 0).toLocaleString()} ج.م`,
+                  label: (ctx) => `${t('admin.sales_tab')}: ${(ctx.parsed.y ?? 0).toLocaleString()} ${t('admin.currency')}`,
                   afterLabel: (ctx) => {
                     const day = daysData.value[ctx.dataIndex]
-                    return day ? `عدد الطلبات: ${day.ordersCount} طلب` : ''
+                    return day ? `${modeLabel('orders_count_tab')}: ${day.ordersCount} ${modeLabel('orders_unit')}` : ''
                   },
                 },
               },

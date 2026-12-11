@@ -1,21 +1,17 @@
 <template>
   <header
-    class="relative z-50 bg-orange-600 backdrop-blur-xl transition-all duration-300 h-20 overflow-hidden"
-    :style="restaurant?.primary_color ? { backgroundColor: restaurant.primary_color } : {}"
+    :class="[
+      'relative z-30 transition-all duration-300 h-20',
+      restaurant?.bio_hub_cover ? '' : 'bg-orange-600 backdrop-blur-xl',
+    ]"
+    :style="
+      restaurant?.bio_hub_cover
+        ? { backgroundColor: 'transparent' }
+        : restaurant?.primary_color
+          ? { backgroundColor: restaurant.primary_color }
+          : {}
+    "
   >
-    <div
-      v-if="restaurant?.bio_hub_cover"
-      class="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-    >
-      <img
-        :src="restaurant.bio_hub_cover"
-        alt=""
-        aria-hidden="true"
-        class="w-full h-full object-cover object-center opacity-35"
-      />
-      <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-black/75" />
-    </div>
-
     <div
       class="relative z-10 max-w-7xl mx-auto px-6 py-4 flex justify-between items-center h-full"
     >

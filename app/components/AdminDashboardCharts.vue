@@ -6,13 +6,13 @@
     >
       <div>
         <h2 class="text-2xl font-black text-gray-900 flex items-center gap-3">
-          {{ $t("admin.analytics_title") || "إحصائيات وتحليلات الأداء" }}
+          {{ $t("admin.analytics_title") }}
           <span class="p-2 bg-orange-50 text-orange-600 rounded-2xl">
             <BaseIcon name="chart" class="w-6 h-6" />
           </span>
         </h2>
         <p class="text-gray-500 text-sm mt-1">
-          {{ $t("admin.analytics_subtitle") || "متابعة حركة الطلبات، أوقات الذروة، والأصناف الأكثر طلباً" }}
+          {{ modeLabel("analytics_subtitle") }}
         </p>
       </div>
 
@@ -50,18 +50,24 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
             <h3 class="text-lg font-black text-gray-900 flex items-center gap-2">
-              {{ $t("admin.orders_trend_title") || "حركة الطلبات والمبيعات" }}
+              {{ modeLabel("orders_trend_title") }}
               <span class="text-xs font-bold px-2 py-0.5 bg-orange-50 text-orange-600 rounded-lg">
-                {{ selectedPeriod === 7 ? 'أسبوعي' : selectedPeriod === 14 ? 'أسبوعين' : 'شهري' }}
+                {{
+                  selectedPeriod === 7
+                    ? $t("admin.period_weekly")
+                    : selectedPeriod === 14
+                      ? $t("admin.period_biweekly")
+                      : $t("admin.period_monthly")
+                }}
               </span>
             </h3>
             <p class="text-xs text-gray-400 font-medium mt-1">
               {{
                 metricType === 'orders'
-                  ? 'إجمالي الطلبات المسجلة لكل يوم'
+                  ? modeLabel('orders_trend_subtitle')
                   : metricType === 'revenue'
-                    ? 'إجمالي المبيعات المحققة بالجنيه'
-                    : 'زيارات المنيو ومسح كود QR لكل يوم'
+                    ? $t('admin.revenue_trend_subtitle')
+                    : $t('admin.visits_trend_subtitle')
               }}
             </p>
           </div>
@@ -78,7 +84,7 @@
               ]"
             >
               <BaseIcon name="cart" class="w-3.5 h-3.5" />
-              <span>عدد الطلبات</span>
+              <span>{{ modeLabel("orders_count_tab") }}</span>
             </button>
             <button
               type="button"
@@ -91,7 +97,7 @@
               ]"
             >
               <BaseIcon name="wallet" class="w-3.5 h-3.5" />
-              <span>المبيعات</span>
+              <span>{{ $t("admin.sales_tab") }}</span>
             </button>
             <button
               type="button"
@@ -135,6 +141,8 @@ const props = defineProps({
     default: false,
   },
 });
+
+const { label: modeLabel } = useBusinessMode()
 
 const {
   periods,

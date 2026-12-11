@@ -25,9 +25,12 @@
         <AdminSettingsBasicIdentityCard
           :form="form"
           :logoUploading="logoUploading"
+          :coverUploading="coverUploading"
           :menuUrl="menuUrl"
           :qrUrl="qrUrl"
           @uploadLogo="uploadLogo"
+          @uploadCover="uploadBioHubCover"
+          @removeCover="removeBioHubCover"
           @copyUrl="copyMenuUrl"
           @downloadQr="downloadQr"
         />
@@ -90,9 +93,6 @@
         <AdminSettingsBioHubCard
           :form="form"
           :canAllowBioHub="can('allow_bio_hub')"
-          :coverUploading="coverUploading"
-          @uploadCover="uploadBioHubCover"
-          @removeCover="removeBioHubCover"
           @openUpgrade="openUpgradeForFeature"
         />
       </div>
