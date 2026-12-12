@@ -16,10 +16,13 @@ export function usePublicMenuStatus({
 }: PublicMenuStatusOptions) {
   const { t } = useI18n();
 
+  const router = useRouter();
   const isShopOpenOverride = ref(false);
   const currentTimeStr = ref("");
   const currentTimestamp = ref(Date.now());
-  const showBioHub = ref(true);
+  const isDirectMenuQuery = () =>
+    route.query.view === "menu" || route.query.direct === "1";
+  const showBioHub = ref(!isDirectMenuQuery());
   let timeUpdateTimer: ReturnType<typeof setInterval> | null = null;
   let stopVisitWatch: (() => void) | null = null;
 
@@ -148,6 +151,13 @@ export function usePublicMenuStatus({
       try {
         sessionStorage.removeItem(`menujet_menu_active_${String(route.params.slug || "")}`);
       } catch {}
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (isDirectMenuQuery()) {
+      const nextQuery = { ...route.query };
+      delete nextQuery.view;
+      delete nextQuery.direct;
+      router.replace({ query: nextQuery });
     }
   };
 
@@ -169,7 +179,6 @@ export function usePublicMenuStatus({
   const shouldDisplayBioHub = computed(() => {
     if (!isBioHubAllowed.value) return false;
     if (!hasMenuItems.value) return true;
-    if (route.query.view === "menu" || route.query.direct === "1") return false;
     return showBioHub.value;
   });
 

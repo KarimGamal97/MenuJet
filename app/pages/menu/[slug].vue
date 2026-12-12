@@ -68,7 +68,7 @@
           :locale="locale"
           :isOpen="isActuallyOpen"
           :isBioHubAllowed="isBioHubAllowed"
-          @open-bio-hub="showBioHub = true"
+          @open-bio-hub="handleOpenBioHub"
         />
       
       <!-- Closed Overlay -->

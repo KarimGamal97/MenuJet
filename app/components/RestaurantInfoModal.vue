@@ -176,10 +176,14 @@
             v-if="isBioHubAllowed && restaurant?.bio_hub_enabled"
             type="button"
             @click="$emit('openBioHub')"
-            class="w-full flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-xs shadow-lg shadow-orange-500/20 active:scale-95 transition-all"
+            :style="{
+              backgroundColor: primaryColor,
+              boxShadow: `0 10px 24px -8px ${primaryColor}85`,
+            }"
+            class="w-full flex items-center justify-between p-4 rounded-2xl text-white font-black text-xs hover:brightness-105 active:scale-95 transition-all cursor-pointer"
           >
             <div class="flex items-center gap-2.5">
-              <BaseIcon name="sparkles" class="w-4 h-4 text-amber-200" />
+              <BaseIcon name="sparkles" class="w-4 h-4 text-white/85" />
               <span>{{ $t("menu.visit_bio_hub") }}</span>
             </div>
             <BaseIcon name="chevron-left" class="w-4 h-4" />

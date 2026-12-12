@@ -82,34 +82,62 @@
       <button
         type="button"
         @click="selectTab('cart')"
-        :style="{
-          color: isTabActive('cart') ? primaryColor : undefined,
-          backgroundColor: getActiveBg('cart'),
-        }"
-        class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all duration-200 cursor-pointer active:scale-95 relative group"
+        :style="
+          hasCartItems
+            ? {
+                backgroundColor: primaryColor,
+                boxShadow: `0 8px 20px -6px ${primaryColor}90`,
+              }
+            : {
+                color: isTabActive('cart') ? primaryColor : undefined,
+                backgroundColor: getActiveBg('cart'),
+              }
+        "
+        class="flex flex-col items-center justify-center py-2 px-2 rounded-2xl transition-all duration-300 cursor-pointer active:scale-95 relative group"
+        :class="[
+          hasCartItems ? 'flex-[1.35] text-white' : 'flex-1',
+          cartBumping ? 'cart-bump-anim' : '',
+        ]"
         :title="modeLabel('cart_title')"
       >
-        <div class="relative flex items-center justify-center">
+        <div class="relative flex items-center justify-center gap-1">
           <BaseIcon
             :name="isServices ? 'calendar' : 'cart'"
-            class="w-5 h-5 transition-colors"
-            :class="isTabActive('cart') ? '' : 'text-gray-500 group-hover:text-gray-700'"
-            :style="isTabActive('cart') ? { color: primaryColor } : {}"
+            class="w-5 h-5 transition-colors shrink-0"
+            :class="
+              hasCartItems
+                ? 'text-white'
+                : isTabActive('cart')
+                  ? ''
+                  : 'text-gray-500 group-hover:text-gray-700'
+            "
+            :style="!hasCartItems && isTabActive('cart') ? { color: primaryColor } : {}"
           />
           <span
-            v-if="cartCount > 0"
-            class="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 text-white text-[10px] font-black rounded-full border-2 border-white flex items-center justify-center shadow-xs leading-none"
-            :style="{ backgroundColor: primaryColor }"
+            v-if="hasCartItems"
+            class="min-w-[19px] h-[19px] px-1.5 bg-white text-[11px] font-black rounded-full flex items-center justify-center shadow-xs leading-none"
+            :style="{ color: primaryColor }"
           >
             {{ cartCount }}
           </span>
         </div>
         <span
-          class="text-[11px] font-bold mt-1 leading-tight transition-colors"
-          :class="isTabActive('cart') ? 'font-black' : 'text-gray-600 group-hover:text-gray-900'"
-          :style="isTabActive('cart') ? { color: primaryColor } : {}"
+          class="text-[11px] mt-1 leading-tight whitespace-nowrap transition-colors"
+          :class="
+            hasCartItems
+              ? 'font-black text-white'
+              : isTabActive('cart')
+                ? 'font-black'
+                : 'font-bold text-gray-600 group-hover:text-gray-900'
+          "
+          :style="!hasCartItems && isTabActive('cart') ? { color: primaryColor } : {}"
         >
-          {{ modeLabel("cart_title") }}
+          <template v-if="hasCartItems && totalPrice > 0">
+            {{ formattedTotal }} {{ $t("currency") }}
+          </template>
+          <template v-else>
+            {{ modeLabel("cart_title") }}
+          </template>
         </span>
       </button>
 
@@ -192,15 +220,35 @@ const getActiveBg = (tab) => {
   return "rgba(234, 88, 12, 0.1)";
 };
 
+const hasCartItems = computed(() => props.cartCount > 0);
+const formattedTotal = computed(() => Number(props.totalPrice || 0).toLocaleString());
+
 const bottomOffset = ref(12);
 const isVisible = ref(true);
+const cartBumping = ref(false);
+let cartBumpTimer = null;
 let lastScrollY = 0;
+
+const triggerCartBump = () => {
+  if (cartBumpTimer) clearTimeout(cartBumpTimer);
+  cartBumping.value = false;
+  nextTick(() => {
+    cartBumping.value = true;
+    cartBumpTimer = setTimeout(() => {
+      cartBumping.value = false;
+      cartBumpTimer = null;
+    }, 520);
+  });
+};
 
 watch(
   () => props.cartCount,
   (newVal, oldVal) => {
-    if (newVal > oldVal) {
+    if (newVal > 0) {
       isVisible.value = true;
+    }
+    if (newVal > oldVal) {
+      triggerCartBump();
     }
   }
 );
@@ -218,7 +266,10 @@ const updatePosition = () => {
   if (typeof window === "undefined") return;
 
   const currentY = Math.max(window.scrollY || 0, 0);
-  if (currentY <= 40) {
+  if (props.cartCount > 0) {
+    isVisible.value = true;
+    lastScrollY = currentY;
+  } else if (currentY <= 40) {
     isVisible.value = true;
     lastScrollY = currentY;
   } else if (currentY > lastScrollY + 10 && currentY > 80) {
@@ -262,5 +313,27 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener("scroll", onScrollOrResize);
   window.removeEventListener("resize", onScrollOrResize);
+  if (cartBumpTimer) clearTimeout(cartBumpTimer);
 });
 </script>
+
+<style scoped>
+@keyframes cart-bump {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.1) translateY(-3px);
+  }
+  65% {
+    transform: scale(0.97) translateY(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cart-bump-anim {
+  animation: cart-bump 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+</style>
