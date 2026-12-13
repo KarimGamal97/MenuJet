@@ -9,10 +9,7 @@
             <img
               :src="navbarLogo"
               alt="MenuJet"
-              :class="[
-                'h-20 sm:h-24 w-auto object-contain group-hover:scale-105 transition-transform',
-                isDark ? '' : 'mix-blend-multiply'
-              ]"
+              class="h-10 sm:h-11 w-auto object-contain group-hover:scale-105 transition-transform"
             />
           </NuxtLink>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm">
@@ -213,7 +210,8 @@
 </template>
 
 <script setup>
-import navbarLogo from '~/assets/navbar-logo.svg'
+import navbarLogoLight from '~/assets/navbar-logo-light.svg'
+import navbarLogoDark from '~/assets/navbar-logo-dark.svg'
 import {
   SOCIAL_LINKS,
   SUPPORT_WHATSAPP_DISPLAY,
@@ -224,6 +222,7 @@ import {
 const route = useRoute()
 const { t } = useI18n()
 const { isDark } = useTheme()
+const navbarLogo = computed(() => (isDark.value ? navbarLogoDark : navbarLogoLight))
 
 const socialButtons = computed(() => [
   {

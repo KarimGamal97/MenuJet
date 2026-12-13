@@ -61,7 +61,7 @@
             <img
               :src="brandLogo"
               alt="MenuJet"
-              class="relative z-10 h-7 sm:h-10 w-auto"
+              class="relative z-10 h-7 sm:h-9 w-auto object-contain"
             />
 
             <p class="relative z-10 text-base sm:text-2xl md:text-3xl font-black text-slate-900 max-w-xl leading-snug">
@@ -79,7 +79,7 @@
 </template>
 
 <script setup>
-import brandLogo from '~/assets/navbar-logo.svg'
+import brandLogo from '~/assets/navbar-logo-light.svg'
 import demoVideoUrl from '~/assets/videos/MenuJet_How_It_Works.mp4'
 
 const videoRef = ref(null)

@@ -43,7 +43,7 @@
         <div class="logo" :class="{ show: logoShow }">
           <img
             v-if="!logoError"
-            src="~/assets/navbar-logo.svg"
+            src="~/assets/navbar-logo-dark.svg"
             alt="MenuJet"
             @error="logoError = true"
           />

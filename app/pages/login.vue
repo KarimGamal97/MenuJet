@@ -8,9 +8,9 @@
       <div class="text-center mb-5">
         <NuxtLink to="/" class="inline-block mb-2">
           <img
-            src="~/assets/navbar-logo.svg"
+            src="~/assets/navbar-logo-light.svg"
             alt="MenuJet"
-            class="h-20 sm:h-24 w-auto object-contain mix-blend-multiply mx-auto"
+            class="h-11 sm:h-12 w-auto object-contain mx-auto"
           />
         </NuxtLink>
         <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mb-1.5">

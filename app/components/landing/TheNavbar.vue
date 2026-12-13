@@ -11,10 +11,7 @@
           <img
             :src="navbarLogo"
             alt="MenuJet"
-            :class="[
-              'h-12 sm:h-14 w-auto object-contain group-hover:scale-105 transition-transform',
-              isDark ? '' : 'mix-blend-multiply'
-            ]"
+            class="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform"
           />
         </NuxtLink>
       </div>
@@ -368,11 +365,13 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import navbarLogo from '~/assets/navbar-logo.svg'
+import navbarLogoLight from '~/assets/navbar-logo-light.svg'
+import navbarLogoDark from '~/assets/navbar-logo-dark.svg'
 
 const { locale, setLocale, t } = useI18n()
 const localePath = useLocalePath()
 const { isDark, toggleTheme } = useTheme()
+const navbarLogo = computed(() => (isDark.value ? navbarLogoDark : navbarLogoLight))
 
 const isMobileMenuOpen = ref(false)
 const isLangDropdownOpen = ref(false)
