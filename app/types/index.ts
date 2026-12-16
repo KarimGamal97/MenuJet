@@ -13,6 +13,23 @@ export interface MenuItem {
   available?: boolean;
   sort_order?: number | null;
   created_at?: string;
+  prices?: Record<string, number> | null;
+  original_prices?: Record<string, number> | null;
+  discount_percent?: number | null;
+  discount_label?: string | null;
+}
+
+export interface MenuDiscountRule {
+  id: string;
+  label?: string;
+  percent: number;
+  enabled: boolean;
+  starts_at?: string | null;
+  ends_at?: string | null;
+  daily_start_time?: string | null;
+  daily_end_time?: string | null;
+  timezone?: string | null;
+  excluded_categories?: string[];
 }
 
 export interface OrderItem {
@@ -123,6 +140,7 @@ export interface Profile {
   announcement_text?: string;
   announcement_starts_at?: string | null;
   announcement_ends_at?: string | null;
+  menu_discounts?: MenuDiscountRule[] | null;
   cashier_ordering_enabled?: boolean;
 }
 

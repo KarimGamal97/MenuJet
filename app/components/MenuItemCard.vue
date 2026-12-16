@@ -230,6 +230,9 @@ const hasDiscount = computed(() => {
 
 const discountPercent = computed(() => {
   if (!hasDiscount.value) return 0;
+  if (Number(props.item.discount_percent || 0) > 0) {
+    return Math.round(Number(props.item.discount_percent));
+  }
   const current = Number(displayPrice.value || 0);
   return Math.round(((oldPrice.value - current) / oldPrice.value) * 100);
 });

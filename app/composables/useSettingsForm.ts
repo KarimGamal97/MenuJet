@@ -1,3 +1,5 @@
+import type { MenuDiscountRule } from '~/types'
+
 export function useSettingsForm() {
   const { ownerId } = useAuthUser()
   const { $toast } = useNuxtApp()
@@ -139,6 +141,7 @@ export function useSettingsForm() {
     announcement_text: '',
     announcement_starts_at: '',
     announcement_ends_at: '',
+    menu_discounts: [] as MenuDiscountRule[],
     cashier_ordering_enabled: true,
   })
 
@@ -206,6 +209,22 @@ export function useSettingsForm() {
             announcement_text: data.announcement_text || '',
             announcement_starts_at: toLocalDateTimeInput(data.announcement_starts_at),
             announcement_ends_at: toLocalDateTimeInput(data.announcement_ends_at),
+            menu_discounts: Array.isArray(data.menu_discounts)
+              ? data.menu_discounts.map((d: any, idx: number) => ({
+                  id: String(d?.id || `disc_${idx + 1}`),
+                  label: String(d?.label || ''),
+                  percent: Number(d?.percent || 0) || 10,
+                  enabled: d?.enabled !== false,
+                  starts_at: toLocalDateTimeInput(d?.starts_at),
+                  ends_at: toLocalDateTimeInput(d?.ends_at),
+                  daily_start_time: String(d?.daily_start_time || ''),
+                  daily_end_time: String(d?.daily_end_time || ''),
+                  timezone: String(d?.timezone || 'Africa/Cairo'),
+                  excluded_categories: Array.isArray(d?.excluded_categories)
+                    ? d.excluded_categories.map(String)
+                    : [],
+                }))
+              : [],
             cashier_ordering_enabled: data.cashier_ordering_enabled !== false,
           }
         }
@@ -436,6 +455,43 @@ export function useSettingsForm() {
       return
     }
 
+    const browserTimezone =
+      (typeof Intl !== 'undefined' && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'Africa/Cairo'
+    const normalizedDiscounts: MenuDiscountRule[] = []
+    for (const rule of form.value.menu_discounts || []) {
+      const pct = Math.round(Number(rule?.percent || 0))
+      if (!Number.isFinite(pct) || pct < 1 || pct > 90) {
+        $toast.error(t('admin.global_discounts_invalid_percent'))
+        return
+      }
+      const startIso = toIsoFromLocalInput(rule?.starts_at)
+      const endIso = toIsoFromLocalInput(rule?.ends_at)
+      if (startIso && endIso && Date.parse(endIso) <= Date.parse(startIso)) {
+        $toast.error(t('admin.announcement_invalid_range'))
+        return
+      }
+      const dStart = String(rule?.daily_start_time || '').trim()
+      const dEnd = String(rule?.daily_end_time || '').trim()
+      if ((dStart && !dEnd) || (!dStart && dEnd)) {
+        $toast.error(t('admin.global_discounts_invalid_daily'))
+        return
+      }
+      normalizedDiscounts.push({
+        id: String(rule?.id || `disc_${Date.now()}`),
+        label: String(rule?.label || '').trim(),
+        percent: pct,
+        enabled: rule?.enabled !== false,
+        starts_at: startIso,
+        ends_at: endIso,
+        daily_start_time: dStart || null,
+        daily_end_time: dEnd || null,
+        timezone: String(rule?.timezone || browserTimezone),
+        excluded_categories: Array.isArray(rule?.excluded_categories)
+          ? rule.excluded_categories.map(String)
+          : [],
+      })
+    }
+
     const settingsData = {
       business_type: form.value.business_type === 'services' ? 'services' : 'products',
       business_name: form.value.business_name,
@@ -487,6 +543,7 @@ export function useSettingsForm() {
       announcement_text: form.value.announcement_text ? form.value.announcement_text.trim() : '',
       announcement_starts_at: announcementStartsAt,
       announcement_ends_at: announcementEndsAt,
+      ...(isPro.value ? { menu_discounts: normalizedDiscounts } : {}),
       cashier_ordering_enabled: form.value.cashier_ordering_enabled !== false,
     }
 

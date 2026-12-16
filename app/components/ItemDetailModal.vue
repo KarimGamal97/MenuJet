@@ -462,21 +462,40 @@ const currentPrice = computed(() => {
   return currentBasePrice.value + extrasTotal;
 });
 
+const currentOldBasePrice = computed(() => {
+  const orig = props.item?.original_prices;
+  if (orig && typeof orig === "object") {
+    if (pricingType.value === "size" && orig[selectedSize.value]) {
+      return Number(orig[selectedSize.value]);
+    }
+    if (pricingType.value === "patty" && orig[selectedPatty.value]) {
+      return Number(orig[selectedPatty.value]);
+    }
+    if (pricingType.value === "count" && selectedCount.value && orig[selectedCount.value]) {
+      return Number(orig[selectedCount.value]);
+    }
+    if (orig.fixed) {
+      return Number(orig.fixed);
+    }
+  }
+  return Number(props.item?.old_price || 0);
+});
+
 const hasDiscount = computed(() => {
-  const oldP = Number(props.item?.old_price || 0);
-  return currentBasePrice.value > 0 && oldP > currentBasePrice.value;
+  return currentBasePrice.value > 0 && currentOldBasePrice.value > currentBasePrice.value;
 });
 
 const discountPercent = computed(() => {
   if (!hasDiscount.value) return 0;
-  const oldP = Number(props.item?.old_price || 0);
-  return Math.round(((oldP - currentBasePrice.value) / oldP) * 100);
+  if (Number(props.item?.discount_percent || 0) > 0) {
+    return Math.round(Number(props.item.discount_percent));
+  }
+  return Math.round(((currentOldBasePrice.value - currentBasePrice.value) / currentOldBasePrice.value) * 100);
 });
 
 const oldTotal = computed(() => {
-  const oldP = Number(props.item?.old_price || 0);
   const extrasTotal = selectedExtras.value.reduce((acc, curr) => acc + Number(curr.price), 0);
-  return ((oldP + extrasTotal) * qty.value).toFixed(0);
+  return ((currentOldBasePrice.value + extrasTotal) * qty.value).toFixed(0);
 });
 
 const total = computed(() => (currentPrice.value * qty.value).toFixed(0));

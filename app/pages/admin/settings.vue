@@ -42,6 +42,12 @@
           :isPro="isPro"
           @openUpgrade="openUpgradeForFeature"
         />
+
+        <AdminSettingsGlobalDiscountsCard
+          :form="form"
+          :isPro="isPro"
+          @openUpgrade="openUpgradeForFeature"
+        />
       </div>
 
       <!-- Tab 2: Operations & Orders -->

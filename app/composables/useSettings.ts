@@ -48,6 +48,7 @@ export const useSettings = () => {
             bio_hub_cover: _ignoredCover,
             announcement_starts_at: _ignoredAnnStart,
             announcement_ends_at: _ignoredAnnEnd,
+            menu_discounts: _ignoredMenuDiscounts,
             ...withoutNewBioHub
           } = updateData;
 

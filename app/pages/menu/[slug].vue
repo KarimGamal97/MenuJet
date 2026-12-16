@@ -325,7 +325,7 @@
       <!-- Item Detail Modal -->
       <ItemDetailModal
         :isOpen="showItemModal"
-        :item="selectedItem"
+        :item="activeSelectedItem"
         :isClosed="!isActuallyOpen"
         :allowOrdering="isOrderingEnabled"
         :primaryColor="primaryColor"
@@ -400,6 +400,7 @@
 import { buildWhatsAppUrl } from "~/utils/helpers";
 import { buildDemoRestaurant, isBuiltinDemoSlug } from "~/utils/demoMenus";
 import { sortMenuItems } from "~/utils/menuSort";
+import { applyGlobalDiscountToItem } from "~/utils/menuDiscounts";
 
 const { locale, t } = useI18n();
 const route = useRoute();
@@ -510,9 +511,11 @@ const primaryColor = computed(
 
 const {
   isShopOpenOverride,
+  currentTimestamp,
   showBioHub,
   isSubscriptionExpired,
   isActuallyOpen,
+  activePlanId,
   isWhatsappOrderingAllowed,
   isElectronicPaymentAllowed,
   showAnnouncement,
@@ -532,6 +535,24 @@ const {
   onOpenBioHubExtra: () => {
     showInfoModal.value = false;
   },
+});
+
+const effectiveRestaurant = computed(() => {
+  const base = restaurant.value;
+  if (!base) return null;
+  if (
+    activePlanId.value !== "pro" ||
+    !Array.isArray(base.menu_discounts) ||
+    base.menu_discounts.length === 0
+  ) {
+    return base;
+  }
+  return {
+    ...base,
+    menu_items: (base.menu_items || []).map((item) =>
+      applyGlobalDiscountToItem(item, base.menu_discounts, currentTimestamp.value)
+    ),
+  };
 });
 
 const statusBarColor = computed(() => {
@@ -571,7 +592,7 @@ const {
   hasMoreItems,
   displayedItems,
   loadMoreTrigger,
-} = usePublicMenuBrowser({ restaurant });
+} = usePublicMenuBrowser({ restaurant: effectiveRestaurant });
 
 const stickyNavRef = ref(null);
 const isNavStuck = ref(false);
@@ -751,9 +772,15 @@ const openItemModal = (item) => {
   showItemModal.value = true;
 };
 
+const activeSelectedItem = computed(() => {
+  const cur = selectedItem.value;
+  if (!cur?.id) return cur;
+  return effectiveRestaurant.value?.menu_items?.find((i) => i.id === cur.id) || cur;
+});
+
 const favoriteItems = computed(() =>
   sortMenuItems(
-    (restaurant.value?.menu_items || []).filter((i) => isFavorite(i.id)),
+    (effectiveRestaurant.value?.menu_items || []).filter((i) => isFavorite(i.id)),
     { moveUnavailableToEnd: true }
   )
 );
