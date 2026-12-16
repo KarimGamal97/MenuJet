@@ -122,14 +122,14 @@ export const useSettings = () => {
       const targetHeight = Math.max(1, Math.round(bitmap.height * scale));
 
       // Skip re-encoding if already WhatsApp-safe and small enough
-      if (scale === 1 && file.size <= 80 * 1024 && isAlreadySafe) {
+      if (scale === 1 && file.size <= 150 * 1024 && isAlreadySafe) {
         bitmap.close();
         return file;
       }
 
       const usePng = file.type === "image/png" || file.type === "image/webp";
-      const outMime = usePng ? "image/png" : "image/jpeg";
-      const outExt = usePng ? "png" : "jpg";
+      let outMime = usePng ? "image/png" : "image/jpeg";
+      let outExt = usePng ? "png" : "jpg";
 
       const canvas = document.createElement("canvas");
       canvas.width = targetWidth;
@@ -140,19 +140,38 @@ export const useSettings = () => {
         return file;
       }
 
+      const encodeCanvas = (mime: string, quality?: number) =>
+        new Promise<Blob | null>((resolve) => {
+          canvas.toBlob((result) => resolve(result), mime, quality);
+        });
+
       if (!usePng) {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, targetWidth, targetHeight);
       }
 
       ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+
+      let blob = await encodeCanvas(outMime, usePng ? undefined : 0.86);
+
+      // WhatsApp rejects preview images over 300 KB; fall back to crisp JPEG on white
+      if (outMime === "image/png" && (!blob || blob.size > 180 * 1024)) {
+        ctx.clearRect(0, 0, targetWidth, targetHeight);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+        ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+        outMime = "image/jpeg";
+        outExt = "jpg";
+        blob = await encodeCanvas(outMime, 0.85);
+      }
+
+      if (outMime === "image/jpeg" && blob && blob.size > 220 * 1024) {
+        blob = await encodeCanvas("image/jpeg", 0.75);
+      }
+
       bitmap.close();
 
-      const blob = await new Promise<Blob | null>((resolve) => {
-        canvas.toBlob((result) => resolve(result), outMime, usePng ? undefined : 0.86);
-      });
-
-      if (!blob || (isAlreadySafe && scale === 1 && blob.size >= file.size)) {
+      if (!blob || (isAlreadySafe && scale === 1 && blob.size >= file.size && file.size <= 180 * 1024)) {
         return file;
       }
 
