@@ -200,9 +200,12 @@
       </div>
 
       <!-- Bottom Bar -->
-      <div class="mt-10 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-center text-xs font-bold text-slate-600 dark:text-slate-300">
+      <div class="mt-10 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
         <div>
-          © {{ new Date().getFullYear() }} MenuJet. {{ $t('landing_footer.all_rights') }}
+          © {{ new Date().getFullYear() }} MenuJet {{ $t('landing_footer.all_rights') }}
+        </div>
+        <div>
+          {{$t('landing_footer.powered_by')}} <a href="https://agentech.tech" target="_blank" rel="noopener noreferrer" class="text-[#0F47CA] dark:text-[#0F47CA] hover:text-[#3356a0] dark:hover:text-[#3356a0]">Agentech</a> 
         </div>
       </div>
     </div>

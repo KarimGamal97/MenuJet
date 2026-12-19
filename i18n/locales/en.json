@@ -1194,7 +1194,8 @@
     "link_register": "Create Free Account",
     "link_whatsapp": "WhatsApp Support",
     "all_rights": "All rights reserved.",
-    "link_clients": "Clients"
+    "link_clients": "Clients",
+    "powered_by": "Powered by"
   },
   "clients": {
     "badge": "Success Partners",

@@ -1194,7 +1194,8 @@
     "link_register": "إنشاء حساب جديد",
     "link_whatsapp": "واتساب الدعم الفني",
     "all_rights": "جميع الحقوق محفوظة.",
-    "link_clients": "عملاؤنا"
+    "link_clients": "عملاؤنا",
+    "powered_by": "مدعوم بواسطة"
   },
   "clients": {
     "badge": "شركاء النجاح",
