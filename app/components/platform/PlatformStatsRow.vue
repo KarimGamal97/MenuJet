@@ -1,8 +1,9 @@
 <template>
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
     <div
       v-for="card in cards"
       :key="card.key"
+      :class="card.spanClass || ''"
       class="bg-white p-4 sm:p-5 rounded-3xl border border-gray-100 shadow-xs flex items-center gap-3.5"
     >
       <div
@@ -15,8 +16,11 @@
         <p class="text-[11px] font-bold text-gray-400 truncate">
           {{ card.label }}
         </p>
-        <p class="text-xl sm:text-2xl font-black text-gray-900 mt-0.5">
+        <p :class="card.valueClass || 'text-gray-900'" class="text-lg sm:text-xl font-black mt-0.5 truncate">
           {{ card.value }}
+        </p>
+        <p v-if="card.sub" class="text-[11px] font-bold text-gray-500 mt-0.5 truncate">
+          {{ card.sub }}
         </p>
       </div>
     </div>
@@ -32,10 +36,22 @@ const props = defineProps<{
     active: number;
     expiring: number;
     expired: number;
+    todayOrders?: number;
+    todayRevenue?: number;
   };
 }>();
 
 const cards = computed(() => [
+  {
+    key: "today_sales",
+    label: t("platform.stats_today_sales"),
+    value: `${Number(props.stats.todayRevenue || 0).toLocaleString()} ${t("currency")}`,
+    sub: `${Number(props.stats.todayOrders || 0).toLocaleString()} ${t("platform.today_orders_sub")}`,
+    icon: "wallet",
+    iconBg: "bg-orange-50 text-orange-600",
+    valueClass: "text-emerald-700",
+    spanClass: "col-span-2 md:col-span-1",
+  },
   {
     key: "total",
     label: t("platform.stats_total"),

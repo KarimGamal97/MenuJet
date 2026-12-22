@@ -47,6 +47,7 @@
       v-model:searchQuery="searchQuery"
       v-model:statusFilter="statusFilter"
       v-model:planFilter="planFilter"
+      v-model:sortBy="sortBy"
       :restaurants="filteredRestaurants"
       :loading="loading"
       :saving="saving"
@@ -100,6 +101,7 @@ const {
   searchQuery,
   statusFilter,
   planFilter,
+  sortBy,
   getDaysRemaining,
   getRestaurantStatus,
   getDisplayName,

@@ -1,6 +1,22 @@
+const CAIRO_TIMEZONE = "Africa/Cairo";
+
+function getDateKeyInCairo(input: string | number | Date): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: CAIRO_TIMEZONE,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date(input));
+  } catch {
+    return new Date(input).toISOString().slice(0, 10);
+  }
+}
+
 export default defineEventHandler(async (event) => {
   try {
     const { adminClient } = await requirePlatformOwner(event);
+    const todayCairoKey = getDateKeyInCairo(Date.now());
 
     let { data: profiles, error } = await adminClient
       .from("profiles")
@@ -34,7 +50,7 @@ export default defineEventHandler(async (event) => {
     const restaurants = profiles || [];
     const ownerIds = restaurants.map((r) => r.user_id).filter(Boolean);
 
-    // Aggregate item and order counts in two lightweight queries
+    // Aggregate item counts and full/today order stats in two lightweight queries
     const [itemsRes, ordersRes] = await Promise.all([
       ownerIds.length > 0
         ? adminClient
@@ -45,7 +61,7 @@ export default defineEventHandler(async (event) => {
       ownerIds.length > 0
         ? adminClient
             .from("orders")
-            .select("user_id")
+            .select("user_id, total_price, created_at, status")
             .in("user_id", ownerIds)
         : Promise.resolve({ data: [] }),
     ]);
@@ -55,15 +71,57 @@ export default defineEventHandler(async (event) => {
       itemCounts[row.user_id] = (itemCounts[row.user_id] || 0) + 1;
     }
 
-    const orderCounts: Record<string, number> = {};
-    for (const row of ordersRes.data || []) {
-      orderCounts[row.user_id] = (orderCounts[row.user_id] || 0) + 1;
+    interface OwnerOrderStats {
+      totalOrders: number;
+      totalRevenue: number;
+      todayOrders: number;
+      todayRevenue: number;
+      lastOrderAt: string | null;
+    }
+
+    const orderStatsByOwner: Record<string, OwnerOrderStats> = {};
+    for (const row of (ordersRes.data || []) as Array<Record<string, any>>) {
+      const uid = row.user_id;
+      if (!uid) continue;
+      if (String(row.status || "").toLowerCase() === "cancelled") continue;
+
+      if (!orderStatsByOwner[uid]) {
+        orderStatsByOwner[uid] = {
+          totalOrders: 0,
+          totalRevenue: 0,
+          todayOrders: 0,
+          todayRevenue: 0,
+          lastOrderAt: null,
+        };
+      }
+
+      const bucket = orderStatsByOwner[uid];
+      const price = Number(row.total_price || 0);
+      bucket.totalOrders += 1;
+      bucket.totalRevenue += Number.isFinite(price) ? price : 0;
+
+      if (row.created_at) {
+        const createdIso = String(row.created_at);
+        if (!bucket.lastOrderAt || createdIso > bucket.lastOrderAt) {
+          bucket.lastOrderAt = createdIso;
+        }
+        if (getDateKeyInCairo(createdIso) === todayCairoKey) {
+          bucket.todayOrders += 1;
+          bucket.todayRevenue += Number.isFinite(price) ? price : 0;
+        }
+      }
     }
 
     await Promise.all(
       restaurants.map(async (r: any) => {
+        const stats = orderStatsByOwner[r.user_id];
         r.items_count = itemCounts[r.user_id] || 0;
-        r.orders_count = orderCounts[r.user_id] || 0;
+        r.orders_count = stats?.totalOrders || 0;
+        r.total_revenue = Math.round(stats?.totalRevenue || 0);
+        r.today_orders_count = stats?.todayOrders || 0;
+        r.today_revenue = Math.round(stats?.todayRevenue || 0);
+        r.last_order_at = stats?.lastOrderAt || null;
+
         if (!r.email && r.user_id) {
           try {
             const { data: authUser } =

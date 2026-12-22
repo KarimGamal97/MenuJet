@@ -21,9 +21,19 @@ export interface PlatformRestaurant {
   created_at: string;
   items_count?: number;
   orders_count?: number;
+  total_revenue?: number;
+  today_orders_count?: number;
+  today_revenue?: number;
+  last_order_at?: string | null;
 }
 
 export type PlatformStatus = "expired" | "expiring" | "active" | "free";
+export type PlatformSortBy =
+  | "recent"
+  | "today_revenue"
+  | "today_orders"
+  | "total_orders"
+  | "expiring";
 
 export const usePlatformRestaurants = () => {
   const { $toast } = useNuxtApp();
@@ -37,6 +47,7 @@ export const usePlatformRestaurants = () => {
   const searchQuery = ref("");
   const statusFilter = ref<"all" | PlatformStatus>("all");
   const planFilter = ref<"all" | "free" | "basic" | "pro">("all");
+  const sortBy = ref<PlatformSortBy>("recent");
 
   const getDaysRemaining = (r: PlatformRestaurant): number | null => {
     if (!r.subscription_end_date) return null;
@@ -71,12 +82,19 @@ export const usePlatformRestaurants = () => {
     let active = 0;
     let expiring = 0;
     let expired = 0;
+    let todayOrders = 0;
+    let todayRevenue = 0;
 
     for (const r of restaurants.value) {
       const status = getRestaurantStatus(r);
       if (status === "expired") expired++;
       else if (status === "expiring") expiring++;
       else if (status === "active") active++;
+
+      if (!r.is_demo) {
+        todayOrders += Number(r.today_orders_count || 0);
+        todayRevenue += Number(r.today_revenue || 0);
+      }
     }
 
     return {
@@ -84,12 +102,14 @@ export const usePlatformRestaurants = () => {
       active: active + expiring,
       expiring,
       expired,
+      todayOrders,
+      todayRevenue: Math.round(todayRevenue),
     };
   });
 
   const filteredRestaurants = computed(() => {
     const q = searchQuery.value.trim().toLowerCase();
-    return restaurants.value.filter((r) => {
+    const list = restaurants.value.filter((r) => {
       if (statusFilter.value !== "all" && getRestaurantStatus(r) !== statusFilter.value) {
         return false;
       }
@@ -111,6 +131,36 @@ export const usePlatformRestaurants = () => {
         .toLowerCase();
       return hay.includes(q);
     });
+
+    if (sortBy.value === "today_revenue") {
+      return [...list].sort(
+        (a, b) =>
+          (b.today_revenue || 0) - (a.today_revenue || 0) ||
+          (b.today_orders_count || 0) - (a.today_orders_count || 0),
+      );
+    }
+    if (sortBy.value === "today_orders") {
+      return [...list].sort(
+        (a, b) =>
+          (b.today_orders_count || 0) - (a.today_orders_count || 0) ||
+          (b.today_revenue || 0) - (a.today_revenue || 0),
+      );
+    }
+    if (sortBy.value === "total_orders") {
+      return [...list].sort(
+        (a, b) =>
+          (b.orders_count || 0) - (a.orders_count || 0) ||
+          (b.total_revenue || 0) - (a.total_revenue || 0),
+      );
+    }
+    if (sortBy.value === "expiring") {
+      return [...list].sort((a, b) => {
+        const da = getDaysRemaining(a);
+        const db = getDaysRemaining(b);
+        return (da ?? 99999) - (db ?? 99999);
+      });
+    }
+    return list;
   });
 
   const fetchRestaurants = async () => {
@@ -206,6 +256,7 @@ export const usePlatformRestaurants = () => {
     searchQuery,
     statusFilter,
     planFilter,
+    sortBy,
     getDaysRemaining,
     getRestaurantStatus,
     getDisplayName,
