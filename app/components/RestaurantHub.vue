@@ -483,7 +483,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { buildWhatsAppUrl } from '~/utils/helpers';
+import { buildWhatsAppUrl, resolveInstapayAccount } from '~/utils/helpers';
 import instapayLogo from '~/assets/instapay-logo.png';
 import vodafoneCashLogo from '~/assets/vodafone-cash-logo.png';
 
@@ -527,21 +527,9 @@ const hasMenuItems = computed(
 const instapayAccount = computed(() => String(props.restaurant?.instapay_account || '').trim());
 const vodafoneCashNumber = computed(() => String(props.restaurant?.vodafone_cash_number || '').trim());
 
-const instapayDirectUrl = computed(() => {
-  const val = instapayAccount.value;
-  if (!val) return '';
-  if (/^https?:\/\//i.test(val)) return val;
-  if (/^(www\.)?ipn\.eg\//i.test(val)) return `https://${val}`;
-  return '';
-});
-
-const instapayDisplayValue = computed(() => {
-  const val = instapayAccount.value;
-  if (!val) return '';
-  const match = val.match(/ipn\.eg\/[a-z]+\/([^/?#]+)\/instapay/i);
-  if (match?.[1]) return `${match[1]}@instapay`;
-  return val;
-});
+const instapayInfo = computed(() => resolveInstapayAccount(instapayAccount.value));
+const instapayDirectUrl = computed(() => instapayInfo.value.directUrl);
+const instapayDisplayValue = computed(() => instapayInfo.value.displayValue);
 
 const handleInstapayCardClick = () => {
   if (instapayDirectUrl.value && typeof window !== 'undefined') {

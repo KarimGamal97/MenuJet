@@ -161,6 +161,7 @@
     :isSubmitting="isSubmitting"
     @close="showCashierCheckout = false"
     @submit="placeCashierOrder"
+    @persistFields="persistCurrentCustomerFields"
   />
 
   <!-- Whatsapp Checkout Modal -->
@@ -172,13 +173,20 @@
     :businessType="businessType"
     :phoneNumberEnabled="phoneNumberEnabled"
     :deliveryAreas="deliveryAreas"
+    :subtotal="totalPrice"
     :availablePaymentMethods="availablePaymentMethods"
     :selectedPaymentMethodDetails="selectedPaymentMethodDetails"
+    :savedAddresses="savedAddresses"
+    :hasSavedCustomerData="hasPersistedCustomerData"
     :errors="errors"
     :isSubmitting="isSubmitting"
     @close="showWhatsappCheckout = false"
     @submit="handleWhatsappOrderFinal"
     @clearDeliveryError="errors.deliveryArea = ''"
+    @clearAddressError="errors.addressDetail = ''"
+    @persistFields="persistCurrentCustomerFields"
+    @clearSavedInfo="clearSavedCustomerInfo"
+    @removeSavedAddress="removeSavedAddress"
   />
 </template>
 
@@ -224,9 +232,14 @@ const {
   queueNumber,
   selectedDeliveryArea,
   customerForm,
+  savedAddresses,
+  hasPersistedCustomerData,
   availablePaymentMethods,
   selectedPaymentMethodDetails,
   errors,
+  persistCurrentCustomerFields,
+  clearSavedCustomerInfo,
+  removeSavedAddress,
   openCashierCheckout,
   placeCashierOrder,
   openWhatsappCheckout,

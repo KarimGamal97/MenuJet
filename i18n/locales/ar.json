@@ -819,7 +819,17 @@
     "queue_number_placeholder": "مثال: الدور التالت",
     "err_queue_number_required": "يرجى إدخال رقم الدور",
     "queue_number_setting_label": "تفعيل رقم الدور",
-    "queue_number_setting_subtitle": "اطلب من الزبون إدخال رقم الدور (مثل: الدور التالت) عند الطلب عند الكاشير"
+    "queue_number_setting_subtitle": "اطلب من الزبون إدخال رقم الدور (مثل: الدور التالت) عند الطلب عند الكاشير",
+    "saved_info_notice": "تم استرجاع بياناتك من آخر طلب",
+    "clear_saved_info": "مسح البيانات",
+    "saved_addresses_label": "عناوينك المحفوظة",
+    "remove_saved_address": "حذف العنوان المحفوظ",
+    "cash_on_delivery": "كاش عند الاستلام / بالمحل",
+    "cash_hint": "يتم الدفع نقداً عند استلام الطلب أو في المكان.",
+    "open_instapay": "إرسال",
+    "summary_subtotal": "قيمة الطلب",
+    "summary_delivery": "التوصيل",
+    "summary_final_total": "الإجمالي النهائي"
   },
   "history": {
     "title": "طلباتك السابقة",
@@ -830,7 +840,11 @@
     "edit_order": "تعديل الطلب",
     "edit_window_remaining": "متاح للتعديل خلال",
     "edit_order_disabled": "انتهى وقت التعديل المسموح",
-    "edit_confirm": "هل ترغب في تعديل هذا الطلب؟ سيتم فتح السلة لتعديل الأصناف وإعادة تأكيده."
+    "edit_confirm": "هل ترغب في تعديل هذا الطلب؟ سيتم فتح السلة لتعديل الأصناف وإعادة تأكيده.",
+    "reorder_btn": "اطلب تاني",
+    "reorder_success": "تمت إضافة أصناف الطلب إلى السلة",
+    "reorder_partial": "تمت إضافة الأصناف المتوفرة فقط إلى السلة",
+    "reorder_unavailable": "عذراً، أصناف هذا الطلب غير متوفرة حالياً"
   },
   "menu": {
     "option_weight": "الوزن",

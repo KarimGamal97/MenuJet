@@ -1,6 +1,7 @@
 import instapayLogo from '~/assets/instapay-logo.png'
 import vodafoneCashLogo from '~/assets/vodafone-cash-logo.png'
 import { isBuiltinDemoSlug } from '~/utils/demoMenus'
+import { resolveInstapayAccount } from '~/utils/helpers'
 import {
   normalizeDigits,
   validateCustomerName,
@@ -10,6 +11,20 @@ import {
 
 const ORDER_COOLDOWN_MS = 90_000
 const CUSTOMER_INFO_KEY = 'menujet_customer_info'
+const MAX_SAVED_ADDRESSES = 3
+
+interface SavedCustomerStorage {
+  name?: string
+  phone?: string
+  addressDetail?: string
+  savedAddresses?: string[]
+}
+
+interface SavedCheckoutPrefs {
+  method?: string
+  areaName?: string
+  paymentMethod?: string
+}
 
 interface CheckoutProps {
   whatsappNumber: string
@@ -51,13 +66,16 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
   const tableNumber = ref('')
   const queueNumber = ref('')
   const selectedDeliveryArea = ref<{ name: string; price: number } | null>(null)
+  const savedAddresses = ref<string[]>([])
+  const hasPersistedCustomerData = ref(false)
+  const isHydrated = ref(false)
 
   const customerForm = ref({
     name: '',
     phone: '',
     method: 'استلام من المحل',
     addressDetail: '',
-    paymentMethod: 'vodafone_cash',
+    paymentMethod: 'cash',
   })
 
   const errors = ref<Record<string, string>>({
@@ -77,17 +95,18 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
 
   const availablePaymentMethods = computed(() => {
     if (props.paymentMethodsAllowed === 'none') return []
-    const list: Array<{
+    const electronicList: Array<{
       id: string
       name: string
       logo: string
       value: string
+      directUrl?: string
       label: string
       instruction: string
     }> = []
 
     if (['all', 'vodafone_cash'].includes(props.paymentMethodsAllowed)) {
-      list.push({
+      electronicList.push({
         id: 'vodafone_cash',
         name: t('cart.vodafone_cash'),
         logo: vodafoneCashLogo,
@@ -98,17 +117,32 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     }
 
     if (['all', 'instapay'].includes(props.paymentMethodsAllowed)) {
-      list.push({
+      const instapayInfo = resolveInstapayAccount(props.instapayAccount)
+      electronicList.push({
         id: 'instapay',
         name: t('cart.instapay'),
         logo: instapayLogo,
-        value: props.instapayAccount,
+        value: instapayInfo.displayValue,
+        directUrl: instapayInfo.directUrl,
         label: t('admin.instapay_account_label'),
         instruction: t('cart.payment_instruction_instapay'),
       })
     }
 
-    return list
+    if (electronicList.length === 0) return []
+
+    return [
+      {
+        id: 'cash',
+        name: t('cart.cash_on_delivery'),
+        logo: '',
+        value: '',
+        directUrl: '',
+        label: '',
+        instruction: t('cart.cash_hint'),
+      },
+      ...electronicList,
+    ]
   })
 
   const selectedPaymentMethodDetails = computed(() => {
@@ -164,16 +198,167 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     } catch {}
   }
 
-  const saveCustomerInfo = (info: { name?: string; phone?: string; addressDetail?: string }) => {
+  const getCheckoutPrefsKey = () => {
+    const slug = props.restaurantSlug || String(route.params.slug || 'default')
+    return `menujet_checkout_prefs_${slug}`
+  }
+
+  const normalizeSavedAddresses = (list: unknown): string[] => {
+    if (!Array.isArray(list)) return []
+    const seen = new Set<string>()
+    const result: string[] = []
+    for (const item of list) {
+      const cleaned = String(item || '').trim().replace(/\s+/g, ' ')
+      if (!cleaned) continue
+      const key = cleaned.toLowerCase()
+      if (seen.has(key)) continue
+      seen.add(key)
+      result.push(cleaned)
+      if (result.length >= MAX_SAVED_ADDRESSES) break
+    }
+    return result
+  }
+
+  const saveCheckoutPrefs = () => {
+    if (typeof window === 'undefined' || !isHydrated.value) return
+    try {
+      const prefs: SavedCheckoutPrefs = {
+        method: customerForm.value.method,
+        areaName:
+          customerForm.value.method === 'توصيل'
+            ? selectedDeliveryArea.value?.name || ''
+            : '',
+        paymentMethod: customerForm.value.paymentMethod || '',
+      }
+      window.localStorage.setItem(getCheckoutPrefsKey(), JSON.stringify(prefs))
+    } catch {}
+  }
+
+  const saveCustomerInfo = (
+    info: { name?: string; phone?: string; addressDetail?: string },
+    options?: { recordAddress?: boolean }
+  ) => {
     if (typeof window === 'undefined') return
     try {
-      const existing = JSON.parse(window.localStorage.getItem(CUSTOMER_INFO_KEY) || '{}')
-      const next = {
-        name: info.name?.trim() || existing.name || '',
-        phone: info.phone?.trim() || existing.phone || '',
-        addressDetail: info.addressDetail?.trim() || existing.addressDetail || '',
+      const existing = JSON.parse(
+        window.localStorage.getItem(CUSTOMER_INFO_KEY) || '{}'
+      ) as SavedCustomerStorage
+
+      const cleanName = info.name?.trim().replace(/\s+/g, ' ') || ''
+      const cleanPhone = normalizeDigits(info.phone || '').trim()
+      const cleanAddress = info.addressDetail?.trim().replace(/\s+/g, ' ') || ''
+
+      let nextAddresses = normalizeSavedAddresses(
+        existing.savedAddresses ?? savedAddresses.value
+      )
+      if (options?.recordAddress && cleanAddress) {
+        nextAddresses = normalizeSavedAddresses([cleanAddress, ...nextAddresses])
+        savedAddresses.value = nextAddresses
+      }
+
+      const next: SavedCustomerStorage = {
+        name: cleanName || existing.name || '',
+        phone: cleanPhone || existing.phone || '',
+        addressDetail: cleanAddress || existing.addressDetail || '',
+        savedAddresses: nextAddresses,
+      }
+
+      window.localStorage.setItem(CUSTOMER_INFO_KEY, JSON.stringify(next))
+    } catch {}
+  }
+
+  const persistCurrentCustomerFields = () => {
+    const cleanName = customerForm.value.name.trim().replace(/\s+/g, ' ')
+    const cleanPhone = normalizeDigits(customerForm.value.phone || cashierPhone.value).trim()
+    const cleanAddress = customerForm.value.addressDetail.trim().replace(/\s+/g, ' ')
+    if (cleanName || cleanPhone || cleanAddress) {
+      saveCustomerInfo({
+        name: cleanName,
+        phone: cleanPhone,
+        addressDetail: cleanAddress,
+      })
+    }
+    saveCheckoutPrefs()
+  }
+
+  const removeSavedAddress = (address: string) => {
+    const targetKey = address.trim().replace(/\s+/g, ' ').toLowerCase()
+    const nextAddresses = savedAddresses.value.filter(
+      (a) => a.trim().replace(/\s+/g, ' ').toLowerCase() !== targetKey
+    )
+    savedAddresses.value = nextAddresses
+    if (typeof window === 'undefined') return
+    try {
+      const existing = JSON.parse(
+        window.localStorage.getItem(CUSTOMER_INFO_KEY) || '{}'
+      ) as SavedCustomerStorage
+      const next: SavedCustomerStorage = {
+        ...existing,
+        savedAddresses: nextAddresses,
+        addressDetail:
+          existing.addressDetail?.trim().replace(/\s+/g, ' ').toLowerCase() === targetKey
+            ? nextAddresses[0] || ''
+            : existing.addressDetail || '',
       }
       window.localStorage.setItem(CUSTOMER_INFO_KEY, JSON.stringify(next))
+      hasPersistedCustomerData.value = Boolean(
+        next.name || next.phone || next.addressDetail || nextAddresses.length
+      )
+    } catch {}
+  }
+
+  const clearSavedCustomerInfo = () => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(CUSTOMER_INFO_KEY)
+        window.localStorage.removeItem(getCheckoutPrefsKey())
+      } catch {}
+    }
+    customerForm.value.name = ''
+    customerForm.value.phone = ''
+    customerForm.value.addressDetail = ''
+    customerForm.value.method = 'استلام من المحل'
+    cashierPhone.value = ''
+    selectedDeliveryArea.value = null
+    savedAddresses.value = []
+    hasPersistedCustomerData.value = false
+    errors.value = {
+      ...errors.value,
+      name: '',
+      phone: '',
+      cashierPhone: '',
+      deliveryArea: '',
+      addressDetail: '',
+    }
+  }
+
+  const restoreCheckoutPrefs = () => {
+    if (typeof window === 'undefined') return
+    try {
+      const rawPrefs = window.localStorage.getItem(getCheckoutPrefsKey())
+      if (!rawPrefs) return
+      const prefs = JSON.parse(rawPrefs) as SavedCheckoutPrefs
+      if (prefs?.method === 'توصيل' || prefs?.method === 'استلام من المحل') {
+        customerForm.value.method = prefs.method
+      }
+      if (
+        prefs?.method === 'توصيل' &&
+        prefs?.areaName &&
+        !selectedDeliveryArea.value &&
+        props.deliveryAreas?.length > 0
+      ) {
+        const target = prefs.areaName.trim().toLowerCase()
+        const matched = props.deliveryAreas.find(
+          (a) => a.name.trim().toLowerCase() === target
+        )
+        if (matched) selectedDeliveryArea.value = matched
+      }
+      if (
+        prefs?.paymentMethod &&
+        availablePaymentMethods.value.some((m) => m.id === prefs.paymentMethod)
+      ) {
+        customerForm.value.paymentMethod = prefs.paymentMethod
+      }
     } catch {}
   }
 
@@ -181,18 +366,57 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     if (typeof window === 'undefined') return
     try {
       const raw = window.localStorage.getItem(CUSTOMER_INFO_KEY)
-      if (!raw) return
-      const saved = JSON.parse(raw)
-      if (saved?.name && !customerForm.value.name) customerForm.value.name = String(saved.name)
-      if (saved?.phone) {
-        if (!customerForm.value.phone) customerForm.value.phone = String(saved.phone)
-        if (!cashierPhone.value) cashierPhone.value = String(saved.phone)
+      if (raw) {
+        const saved = JSON.parse(raw) as SavedCustomerStorage
+        const addresses = normalizeSavedAddresses(saved?.savedAddresses)
+        if (addresses.length > 0) {
+          savedAddresses.value = addresses
+        } else if (saved?.addressDetail) {
+          savedAddresses.value = normalizeSavedAddresses([saved.addressDetail])
+        }
+
+        if (saved?.name && !customerForm.value.name) customerForm.value.name = String(saved.name)
+        if (saved?.phone) {
+          if (!customerForm.value.phone) customerForm.value.phone = String(saved.phone)
+          if (!cashierPhone.value) cashierPhone.value = String(saved.phone)
+        }
+        if (saved?.addressDetail && !customerForm.value.addressDetail) {
+          customerForm.value.addressDetail = String(saved.addressDetail)
+        }
+
+        hasPersistedCustomerData.value = Boolean(
+          saved?.name ||
+            saved?.phone ||
+            saved?.addressDetail ||
+            savedAddresses.value.length
+        )
       }
-      if (saved?.addressDetail && !customerForm.value.addressDetail) {
-        customerForm.value.addressDetail = String(saved.addressDetail)
-      }
-    } catch {}
+      restoreCheckoutPrefs()
+    } catch {} finally {
+      isHydrated.value = true
+    }
   })
+
+  watch(
+    () => props.deliveryAreas,
+    () => {
+      if (isHydrated.value) {
+        restoreCheckoutPrefs()
+      }
+    },
+    { deep: true }
+  )
+
+  watch(
+    [
+      () => customerForm.value.method,
+      () => selectedDeliveryArea.value?.name || '',
+      () => customerForm.value.paymentMethod,
+    ],
+    () => {
+      saveCheckoutPrefs()
+    }
+  )
 
   const resolveRestaurantAndSession = async () => {
     let restaurantId = props.restaurantUserId
@@ -335,6 +559,9 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     }
 
     if (isBuiltinDemoSlug(props.restaurantSlug)) {
+      if (cashierPhone.value.trim()) {
+        saveCustomerInfo({ phone: normalizeDigits(cashierPhone.value).trim() })
+      }
       const demoOrderNum = '101'
       orderNumber.value = demoOrderNum
       addOrder({
@@ -527,7 +754,11 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     }
 
     if (selectedPaymentMethodDetails.value) {
-      msgText += `\n${RTL}💳 طريقة الدفع: *${selectedPaymentMethodDetails.value.name}* (مرفق إشعار التحويل)`
+      const receiptNote =
+        selectedPaymentMethodDetails.value.id === 'cash'
+          ? ''
+          : ' (مرفق إشعار التحويل)'
+      msgText += `\n${RTL}💳 طريقة الدفع: *${selectedPaymentMethodDetails.value.name}*${receiptNote}`
     }
 
     return buildWhatsAppUrl(props.whatsappNumber, msgText)
@@ -575,6 +806,19 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     }
 
     if (isBuiltinDemoSlug(props.restaurantSlug)) {
+      saveCustomerInfo(
+        {
+          name: customerForm.value.name.trim().replace(/\s+/g, ' '),
+          phone: normalizeDigits(customerForm.value.phone).trim(),
+          addressDetail:
+            customerForm.value.method === 'توصيل'
+              ? customerForm.value.addressDetail.trim().replace(/\s+/g, ' ')
+              : '',
+        },
+        { recordAddress: customerForm.value.method === 'توصيل' }
+      )
+      saveCheckoutPrefs()
+
       const link = whatsappLink.value
       const isMobile =
         typeof navigator !== 'undefined' &&
@@ -601,6 +845,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
         clearCart()
         cancelEditingOrder()
         showWhatsappCheckout.value = false
+        hasPersistedCustomerData.value = true
         onClose()
       }, 300)
       return
@@ -688,11 +933,18 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
       }
 
       recordOrderTimestamp()
-      saveCustomerInfo({
-        name: customerForm.value.name.trim().replace(/\s+/g, ' '),
-        phone: normalizeDigits(customerForm.value.phone).trim(),
-        addressDetail: customerForm.value.addressDetail.trim().replace(/\s+/g, ' '),
-      })
+      saveCustomerInfo(
+        {
+          name: customerForm.value.name.trim().replace(/\s+/g, ' '),
+          phone: normalizeDigits(customerForm.value.phone).trim(),
+          addressDetail:
+            customerForm.value.method === 'توصيل'
+              ? customerForm.value.addressDetail.trim().replace(/\s+/g, ' ')
+              : '',
+        },
+        { recordAddress: customerForm.value.method === 'توصيل' }
+      )
+      saveCheckoutPrefs()
     } catch (err) {
       console.error('Supabase Order Insert Error:', err)
     } finally {
@@ -733,6 +985,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
       clearCart()
       cancelEditingOrder()
       showWhatsappCheckout.value = false
+      hasPersistedCustomerData.value = true
       onClose()
     }, 300)
   }
@@ -762,9 +1015,14 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     queueNumber,
     selectedDeliveryArea,
     customerForm,
+    savedAddresses,
+    hasPersistedCustomerData,
     availablePaymentMethods,
     selectedPaymentMethodDetails,
     errors,
+    persistCurrentCustomerFields,
+    clearSavedCustomerInfo,
+    removeSavedAddress,
     openCashierCheckout,
     placeCashierOrder,
     openWhatsappCheckout,

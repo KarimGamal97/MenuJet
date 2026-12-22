@@ -44,8 +44,8 @@
             :key="order.id + order.time"
             class="bg-gray-50 rounded-[2rem] p-5 border border-gray-100 hover:border-orange-200 transition-colors group"
           >
-            <div class="flex justify-between items-start mb-4">
-              <div>
+            <div class="flex justify-between items-start gap-3 mb-4">
+              <div class="min-w-0">
                 <span
                   class="text-[10px] font-black text-orange-600 bg-orange-50 px-3 py-1 rounded-full uppercase tracking-wider"
                 >
@@ -62,13 +62,16 @@
                   {{ formatDate(order.time) }}
                 </p>
               </div>
-              <div class="text-right">
-                <p class="text-sm text-gray-400 font-bold">
-                  {{ $t("common.total") }}
-                </p>
-                <p class="text-lg font-black text-orange-600">
-                  {{ order.total }} {{ $t("currency") }}
-                </p>
+
+              <div v-if="order.items?.length" class="flex flex-col items-end gap-2 shrink-0">
+                <button
+                  type="button"
+                  @click="handleRequestReorder(order)"
+                  class="flex items-center gap-1.5 px-3.5 py-1.5 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white rounded-xl text-xs font-black transition-all shadow-sm shadow-orange-500/20 cursor-pointer"
+                >
+                  <BaseIcon name="cart-repeat" class="w-4 h-4" />
+                  <span>{{ $t("history.reorder_btn") }}</span>
+                </button>
               </div>
             </div>
 
@@ -92,7 +95,7 @@
               </div>
             </div>
 
-            <!-- Customer Edit Order Action (if allowed by restaurant and within window) -->
+            <!-- Edit Window Action (when active) -->
             <div
               v-if="canEditOrder(order)"
               class="mt-4 pt-3 border-t border-gray-200/60 flex items-center justify-between gap-2 flex-wrap"
@@ -105,11 +108,21 @@
               <button
                 type="button"
                 @click="handleRequestEdit(order)"
-                class="flex items-center gap-1.5 px-3.5 py-1.5 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white rounded-xl text-xs font-black transition-all shadow-sm shadow-orange-500/20 cursor-pointer"
+                class="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-orange-50 active:scale-95 text-orange-600 border border-orange-200 rounded-xl text-xs font-black transition-all cursor-pointer"
               >
                 <BaseIcon name="edit" class="w-3.5 h-3.5" />
                 <span>{{ $t("history.edit_order") }}</span>
               </button>
+            </div>
+
+            <!-- Order Total Footer -->
+            <div class="mt-4 pt-3 border-t border-gray-200/60 flex items-center justify-between gap-2">
+              <span class="text-sm text-gray-500 font-bold">
+                {{ $t("common.total") }}
+              </span>
+              <span class="text-lg font-black text-orange-600">
+                {{ order.total }} {{ $t("currency") }}
+              </span>
             </div>
           </div>
         </div>
@@ -127,7 +140,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["close", "edit-order"]);
+const emit = defineEmits(["close", "edit-order", "reorder"]);
 useBodyScrollLock(() => props.isOpen, () => emit("close"));
 
 const restaurantIdentifier = computed(
@@ -182,6 +195,10 @@ const getRemainingTime = (order) => {
 
 const handleRequestEdit = (order) => {
   emit("edit-order", order);
+};
+
+const handleRequestReorder = (order) => {
+  emit("reorder", order);
 };
 
 const formatDate = (dateString) => {

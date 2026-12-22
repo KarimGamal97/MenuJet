@@ -819,7 +819,17 @@
     "queue_number_placeholder": "e.g. 3rd Floor",
     "err_queue_number_required": "Please enter the floor/queue number",
     "queue_number_setting_label": "Enable Floor / Queue Number",
-    "queue_number_setting_subtitle": "Ask the customer to enter the floor or queue number (e.g. 3rd Floor) when ordering at the cashier"
+    "queue_number_setting_subtitle": "Ask the customer to enter the floor or queue number (e.g. 3rd Floor) when ordering at the cashier",
+    "saved_info_notice": "Your details from your last order were restored",
+    "clear_saved_info": "Clear saved",
+    "saved_addresses_label": "Saved addresses",
+    "remove_saved_address": "Remove saved address",
+    "cash_on_delivery": "Cash (on delivery / in store)",
+    "cash_hint": "Pay in cash upon delivery or at the venue.",
+    "open_instapay": "Send",
+    "summary_subtotal": "Subtotal",
+    "summary_delivery": "Delivery",
+    "summary_final_total": "Final Total"
   },
   "history": {
     "title": "Previous Orders",
@@ -830,7 +840,11 @@
     "edit_order": "Edit Order",
     "edit_window_remaining": "Editable for",
     "edit_order_disabled": "Editing window expired",
-    "edit_confirm": "Do you want to edit this order? Cart will open so you can modify items and resubmit."
+    "edit_confirm": "Do you want to edit this order? Cart will open so you can modify items and resubmit.",
+    "reorder_btn": "Reorder",
+    "reorder_success": "Order items added to your cart",
+    "reorder_partial": "Added available items from your order to the cart",
+    "reorder_unavailable": "Sorry, items in this order are currently unavailable"
   },
   "menu": {
     "option_weight": "Weight",

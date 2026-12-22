@@ -288,6 +288,12 @@ const paymentBadge = computed(() => {
       classes: "bg-purple-50 text-purple-700 border-purple-200",
     };
   }
+  if (method.includes("_cash")) {
+    return {
+      label: "كاش",
+      classes: "bg-amber-50 text-amber-800 border-amber-200",
+    };
+  }
   return null;
 });
 

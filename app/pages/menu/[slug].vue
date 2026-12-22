@@ -362,6 +362,7 @@
         :isOpen="showHistory"
         :restaurant="restaurant"
         @edit-order="handleEditFromHistory"
+        @reorder="handleReorderFromHistory"
         @close="showHistory = false"
       />
 
@@ -407,7 +408,7 @@ const route = useRoute();
 const client = useSupabaseClient();
 const demoModeOverride = ref("pro");
 const { $toast } = useNuxtApp();
-const { cartCount, totalPrice, startEditingOrder, initCartForRestaurant } = useCart();
+const { cartCount, totalPrice, startEditingOrder, cancelEditingOrder, setCart, initCartForRestaurant } = useCart();
 
 const showCart = ref(false);
 const showHistory = ref(false);
@@ -441,6 +442,64 @@ const handleEditFromHistory = (order) => {
     if ($toast?.success) {
       $toast.success(t("menu.editing_order_toast", { id: order.id }));
     }
+  }
+};
+
+const handleReorderFromHistory = (order) => {
+  if (!order?.items?.length) return;
+  const menuItems = effectiveRestaurant.value?.menu_items || [];
+  const menuById = new Map(menuItems.map((m) => [String(m.id), m]));
+
+  const restored = [];
+  let skippedCount = 0;
+
+  for (const oldItem of order.items) {
+    const live = menuById.get(String(oldItem.id));
+    if (menuItems.length > 0) {
+      if (!live || live.available === false) {
+        skippedCount++;
+        continue;
+      }
+
+      let nextBasePrice = Number(live.price ?? oldItem.basePrice ?? oldItem.price ?? 0);
+      if (
+        oldItem.size &&
+        live.prices &&
+        typeof live.prices === "object" &&
+        live.prices[oldItem.size] != null
+      ) {
+        nextBasePrice = Number(live.prices[oldItem.size]);
+      }
+
+      const extrasTotal = Array.isArray(oldItem.selectedExtras)
+        ? oldItem.selectedExtras.reduce((sum, e) => sum + Number(e?.price || 0), 0)
+        : 0;
+
+      restored.push({
+        ...live,
+        ...oldItem,
+        basePrice: nextBasePrice,
+        price: nextBasePrice + extrasTotal,
+        quantity: Number(oldItem.quantity) || 1,
+      });
+    } else {
+      restored.push({ ...oldItem, quantity: Number(oldItem.quantity) || 1 });
+    }
+  }
+
+  if (restored.length === 0) {
+    $toast?.error?.(t("history.reorder_unavailable"));
+    return;
+  }
+
+  cancelEditingOrder();
+  setCart(restored);
+  showHistory.value = false;
+  showCart.value = true;
+  if (skippedCount > 0) {
+    $toast?.info?.(t("history.reorder_partial"));
+  } else {
+    $toast?.success?.(t("history.reorder_success"));
   }
 };
 

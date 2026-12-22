@@ -143,3 +143,27 @@ export function canManageRestaurantRole(role?: string | null): boolean {
 export function formatOrderNumber(num: string | number | null | undefined): string {
   return String(num ?? '').padStart(2, '0')
 }
+
+/**
+ * Extracts a direct ipn.eg payment link (when configured as a link) and a clean
+ * `@instapay` display handle from a saved InstaPay account string.
+ */
+export function resolveInstapayAccount(raw: string | null | undefined): {
+  directUrl: string
+  displayValue: string
+} {
+  const val = String(raw || '').trim()
+  if (!val) return { directUrl: '', displayValue: '' }
+
+  let directUrl = ''
+  if (/^https?:\/\//i.test(val)) {
+    directUrl = val
+  } else if (/^(www\.)?ipn\.eg\//i.test(val)) {
+    directUrl = `https://${val}`
+  }
+
+  const match = val.match(/ipn\.eg\/[a-z]+\/([^/?#]+)\/instapay/i)
+  const displayValue = match?.[1] ? `${match[1]}@instapay` : val
+
+  return { directUrl, displayValue }
+}
