@@ -101,14 +101,19 @@
 
     <!-- Payment Inputs -->
     <div v-if="allowed !== 'none'" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-      <!-- Vodafone Cash Input -->
+      <!-- Mobile Wallet Input -->
       <div
         v-if="['all', 'vodafone_cash'].includes(allowed)"
         class="p-4 bg-white rounded-2xl border border-gray-100 shadow-xs space-y-2"
       >
-        <div class="flex items-center gap-2 mb-1">
-          <img :src="vodafoneCashLogo" alt="Vodafone Cash" class="h-6 w-auto object-contain" />
-          <span class="text-xs font-black text-gray-800">{{ $t("admin.vodafone_cash_title") }}</span>
+        <div class="flex items-center gap-2.5 mb-1">
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center shrink-0">
+            <BaseIcon name="wallet" class="w-4 h-4" />
+          </div>
+          <div class="min-w-0">
+            <span class="text-xs font-black text-gray-800 block">{{ $t("admin.vodafone_cash_title") }}</span>
+            <span class="text-[10px] font-bold text-gray-400 block truncate">{{ $t("admin.mobile_wallet_carriers") }}</span>
+          </div>
         </div>
         <label class="text-[11px] font-bold text-gray-500 block px-0.5">
           {{ $t("admin.vodafone_cash_number_label") }}
@@ -120,7 +125,7 @@
           maxlength="15"
           :placeholder="$t('admin.vodafone_cash_number_placeholder')"
           dir="ltr"
-          class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-800 outline-none focus:ring-2 focus:ring-red-400 focus:bg-white transition-all text-right"
+          class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-800 outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white transition-all text-right"
         />
       </div>
 
@@ -171,7 +176,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import instapayLogo from '~/assets/instapay-logo.png'
-import vodafoneCashLogo from '~/assets/vodafone-cash-logo.png'
 
 const { t } = useI18n()
 

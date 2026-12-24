@@ -198,7 +198,7 @@
           </div>
         </div>
 
-        <!-- Vodafone Cash Card -->
+        <!-- Mobile Wallet Card -->
         <div
           v-if="vodafoneCashNumber"
           role="button"
@@ -206,16 +206,21 @@
           @click="copyPaymentValue('vodafone', vodafoneCashNumber)"
           @keydown.enter.prevent="copyPaymentValue('vodafone', vodafoneCashNumber)"
           @keydown.space.prevent="copyPaymentValue('vodafone', vodafoneCashNumber)"
-          class="w-full p-3.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.12] border border-red-400/25 hover:border-red-400/40 backdrop-blur-md flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all"
+          class="w-full p-3.5 rounded-2xl bg-white/[0.08] hover:bg-white/[0.12] border border-emerald-400/25 hover:border-emerald-400/40 backdrop-blur-md flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all"
         >
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-xs">
-              <img :src="vodafoneCashLogo" alt="Vodafone Cash" class="w-full h-full object-contain" />
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0 shadow-xs">
+              <BaseIcon name="wallet" class="w-5 h-5" />
             </div>
             <div class="flex flex-col min-w-0 text-right" :class="locale === 'en' ? '!text-left' : ''">
-              <span class="text-xs font-black text-red-300">
-                {{ $t('bio_hub.vodafone_cash_label') }}
-              </span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-black text-emerald-300">
+                  {{ $t('bio_hub.vodafone_cash_label') }}
+                </span>
+                <span class="text-[10px] font-semibold text-gray-400">
+                  ({{ $t('bio_hub.mobile_wallet_carriers') }})
+                </span>
+              </div>
               <span class="text-xs sm:text-sm font-bold text-white truncate dir-ltr self-start">
                 {{ vodafoneCashNumber }}
               </span>
@@ -485,7 +490,6 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { buildWhatsAppUrl, resolveInstapayAccount } from '~/utils/helpers';
 import instapayLogo from '~/assets/instapay-logo.png';
-import vodafoneCashLogo from '~/assets/vodafone-cash-logo.png';
 
 const contactsOpen = ref(false);
 const copiedKey = ref('');

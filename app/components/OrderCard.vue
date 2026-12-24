@@ -278,8 +278,8 @@ const paymentBadge = computed(() => {
   const method = props.order?.payment_method || "";
   if (method.includes("vodafone")) {
     return {
-      label: "فودافون كاش",
-      classes: "bg-red-50 text-red-700 border-red-200",
+      label: "محفظة إلكترونية",
+      classes: "bg-emerald-50 text-emerald-700 border-emerald-200",
     };
   }
   if (method.includes("instapay")) {

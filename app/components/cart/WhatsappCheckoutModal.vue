@@ -281,7 +281,12 @@
                   />
                   <div
                     v-else
-                    class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center shrink-0"
+                    :class="[
+                      'w-9 h-9 rounded-xl border flex items-center justify-center shrink-0',
+                      selectedPaymentMethodDetails.id === 'vodafone_cash'
+                        ? 'bg-emerald-50 text-emerald-600 border-emerald-200/70'
+                        : 'bg-amber-50 text-amber-700 border-amber-200/70',
+                    ]"
                   >
                     <BaseIcon name="wallet" class="w-4 h-4" />
                   </div>

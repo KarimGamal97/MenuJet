@@ -1,5 +1,4 @@
 import instapayLogo from '~/assets/instapay-logo.png'
-import vodafoneCashLogo from '~/assets/vodafone-cash-logo.png'
 import { isBuiltinDemoSlug } from '~/utils/demoMenus'
 import { resolveInstapayAccount } from '~/utils/helpers'
 import {
@@ -109,9 +108,9 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
       electronicList.push({
         id: 'vodafone_cash',
         name: t('cart.vodafone_cash'),
-        logo: vodafoneCashLogo,
+        logo: '',
         value: props.vodafoneCashNumber,
-        label: t('admin.vodafone_cash_number_label'),
+        label: t('admin.mobile_wallet_carriers'),
         instruction: t('cart.payment_instruction_vodafone'),
       })
     }
