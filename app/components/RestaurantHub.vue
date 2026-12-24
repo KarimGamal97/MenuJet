@@ -1,36 +1,36 @@
 <template>
   <div
-    class="min-h-screen w-full flex flex-col justify-between relative overflow-hidden bg-slate-950 text-white selection:bg-orange-500 selection:text-white"
+    class="min-h-screen w-full flex flex-col justify-between relative overflow-x-clip bg-slate-950 text-white selection:bg-orange-500 selection:text-white"
     :dir="locale === 'ar' ? 'rtl' : 'ltr'"
   >
-    <!-- Optional Cover Background Image -->
-    <div
-      v-if="restaurant?.bio_hub_cover"
-      class="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-    >
-      <img
-        :src="restaurant.bio_hub_cover"
-        alt=""
-        aria-hidden="true"
-        class="w-full h-full object-cover object-center opacity-35 scale-105"
+    <!-- Fixed Viewport Backdrop (prevents cover image zoom/shift when accordions expand) -->
+    <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-slate-950">
+      <!-- Optional Cover Background Image -->
+      <template v-if="restaurant?.bio_hub_cover">
+        <img
+          :src="restaurant.bio_hub_cover"
+          alt=""
+          aria-hidden="true"
+          class="w-full h-full object-cover object-center opacity-35"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/80 to-slate-950/95" />
+      </template>
+
+      <!-- Dynamic Ambient Background Glows -->
+      <div
+        class="absolute -top-40 left-1/2 -translate-x-1/2 w-[550px] h-[550px] rounded-full blur-[130px] opacity-25 transition-all duration-700"
+        :style="{ backgroundColor: brandColor }"
       />
-      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/80 to-slate-950/95" />
+      <div
+        class="absolute -bottom-32 right-1/4 w-[400px] h-[400px] rounded-full blur-[140px] opacity-15"
+        :style="{ backgroundColor: brandColor }"
+      />
+
+      <!-- Subtle Background Pattern Overlay -->
+      <div
+        class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px]"
+      />
     </div>
-
-    <!-- Dynamic Ambient Background Glows -->
-    <div
-      class="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[550px] h-[550px] rounded-full blur-[130px] opacity-25 transition-all duration-700"
-      :style="{ backgroundColor: brandColor }"
-    />
-    <div
-      class="pointer-events-none absolute -bottom-32 right-1/4 w-[400px] h-[400px] rounded-full blur-[140px] opacity-15"
-      :style="{ backgroundColor: brandColor }"
-    />
-
-    <!-- Subtle Background Pattern Overlay -->
-    <div
-      class="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none"
-    />
 
     <!-- Header Actions (Share & Language Toggle) -->
     <header class="relative z-10 w-full max-w-md mx-auto px-5 pt-6 flex items-center justify-between">
@@ -117,8 +117,12 @@
           />
 
           <div class="flex items-center gap-3.5 relative z-10">
-            <div class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20">
-              <BaseIcon :name="isServicesMode ? 'sparkles' : 'food'" class="w-6 h-6 text-white" />
+            <div class="w-11 h-11 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20">
+              <BaseIcon
+                :name="isServicesMode ? 'sparkles' : 'menu-list'"
+                :stroke-width="2"
+                class="w-6 h-6 text-white"
+              />
             </div>
             <div class="flex flex-col text-right" :class="locale === 'en' ? '!text-left' : ''">
               <span class="leading-tight">
@@ -133,6 +137,7 @@
           <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 relative z-10">
             <BaseIcon
               :name="locale === 'ar' ? 'chevron-left' : 'chevron-right'"
+              :stroke-width="2"
               class="w-4 h-4 text-white"
             />
           </div>
@@ -213,14 +218,9 @@
               <BaseIcon name="wallet" class="w-5 h-5" />
             </div>
             <div class="flex flex-col min-w-0 text-right" :class="locale === 'en' ? '!text-left' : ''">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-black text-emerald-300">
-                  {{ $t('bio_hub.vodafone_cash_label') }}
-                </span>
-                <span class="text-[10px] font-semibold text-gray-400">
-                  ({{ $t('bio_hub.mobile_wallet_carriers') }})
-                </span>
-              </div>
+              <span class="text-xs font-black text-emerald-300">
+                {{ $t('bio_hub.vodafone_cash_label') }}
+              </span>
               <span class="text-xs sm:text-sm font-bold text-white truncate dir-ltr self-start">
                 {{ vodafoneCashNumber }}
               </span>

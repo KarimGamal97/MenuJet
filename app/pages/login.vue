@@ -154,6 +154,7 @@ const { $toast } = useNuxtApp();
 const client = useSupabaseClient();
 const loading = ref(false);
 const user = useSupabaseUser();
+const { resolveAuthUser, resetAuthUser } = useAuthUser();
 
 let isRedirecting = false;
 const redirectAfterLogin = async (uid) => {
@@ -161,10 +162,17 @@ const redirectAfterLogin = async (uid) => {
   isRedirecting = true;
   try {
     const authStore = useAuthStore();
-    if (!authStore.profile || authStore.profile.user_id !== uid) {
+    if (authStore.profile && authStore.profile.user_id !== uid && authStore.profile.id !== uid) {
+      authStore.clearAuthState();
+    }
+    if (!authStore.profile || (authStore.profile.user_id !== uid && authStore.profile.id !== uid)) {
       await authStore.fetchUserProfile(uid);
     }
-    await navigateTo("/admin");
+    await resolveAuthUser(uid);
+    if (import.meta.client) {
+      clearNuxtData();
+    }
+    await navigateTo("/admin", { replace: true });
   } catch (err) {
     isRedirecting = false;
     throw err;
@@ -215,6 +223,7 @@ watch(isSignUp, () => {
 });
 
 const signInAndRedirect = async (loginIdentifier, rawPassword) => {
+  resetAuthUser();
   const sessionRes = await $fetch("/api/auth/login", {
     method: "POST",
     body: {

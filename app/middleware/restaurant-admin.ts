@@ -1,5 +1,6 @@
 export default defineNuxtRouteMiddleware(async () => {
   const user = useSupabaseUser();
+  let uid: string | null = (user.value as any)?.id || (user.value as any)?.sub || null;
 
   if (import.meta.server) {
     const { auth } = useSupabaseClient();
@@ -7,14 +8,18 @@ export default defineNuxtRouteMiddleware(async () => {
       data: { session },
     } = await auth.getSession();
     if (!session) return navigateTo("/login");
+    uid = uid || session.user.id;
   } else {
     if (!user.value) return navigateTo("/login");
   }
 
   const authStore = useAuthStore();
+  const profileMatches =
+    authStore.profile &&
+    (authStore.profile.user_id === uid || authStore.profile.id === uid);
 
-  if (!authStore.profile) {
-    await authStore.fetchUserProfile();
+  if (!profileMatches) {
+    await authStore.fetchUserProfile(uid || undefined);
   }
 
   if (!authStore.canManageRestaurant) {

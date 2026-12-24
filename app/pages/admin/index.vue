@@ -178,7 +178,7 @@ const { isServices, label: modeLabel } = useBusinessMode();
 const showUpgradeModal = ref(false);
 
 const { data: stats, pending } = useAsyncData(
-  "admin-stats",
+  () => `admin-stats-${ownerId.value || 'none'}`,
   async () => {
     const uId = ownerId.value;
     if (!uId || isPlatformOwner.value) {

@@ -75,7 +75,7 @@
 <script setup>
 const authStore = useAuthStore();
 const client = useSupabaseClient();
-const { userRole, ownerId, canManageRestaurant } = useAuthUser();
+const { userId, userRole, ownerId, canManageRestaurant, resetAuthUser } = useAuthUser();
 const { startGlobalOrderListener, stopGlobalOrderListener } = useOrderNotifications();
 const { currentPlan, isFree, isBasic, isPro, can } = usePlan();
 const { t, locale } = useI18n();
@@ -153,6 +153,8 @@ watch(
   (newOwnerId) => {
     if (newOwnerId) {
       startGlobalOrderListener(newOwnerId);
+    } else {
+      stopGlobalOrderListener();
     }
   },
   { immediate: true }
@@ -245,11 +247,16 @@ const fetchProfile = async (userId) => {
 
 onMounted(async () => {
   try {
-    if (!authStore.profile) {
-      adminSplashPending.value = true;
-    }
     const { data: { user: authUser } } = await client.auth.getUser();
     if (authUser?.id) {
+      const profileBelongsToUser =
+        authStore.profile &&
+        (authStore.profile.user_id === authUser.id || authStore.profile.id === authUser.id);
+      if (!profileBelongsToUser) {
+        localProfile.value = null;
+        authStore.profile = null;
+        adminSplashPending.value = true;
+      }
       await fetchProfile(authUser.id);
     }
   } finally {
@@ -257,12 +264,31 @@ onMounted(async () => {
   }
 });
 
+watch(userId, async (newUid, oldUid) => {
+  if (!newUid) {
+    localProfile.value = null;
+    authStore.profile = null;
+    stopGlobalOrderListener();
+    return;
+  }
+  if (oldUid && newUid !== oldUid) {
+    localProfile.value = null;
+    authStore.profile = null;
+    await fetchProfile(newUid);
+  }
+});
+
 const handleLogout = async () => {
   showLogoutModal.value = false;
-  await client.auth.signOut();
+  stopGlobalOrderListener();
+  resetAuthUser();
   localProfile.value = null;
-  authStore.profile = null;
+  authStore.clearAuthState();
+  await client.auth.signOut().catch(() => {});
+  if (import.meta.client) {
+    clearNuxtData();
+  }
   $toast.success(t('admin.logout_success'));
-  navigateTo('/login');
+  await navigateTo('/login', { replace: true });
 };
 </script>

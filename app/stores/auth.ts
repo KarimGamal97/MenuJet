@@ -60,9 +60,21 @@ export const useAuthStore = defineStore("auth", {
   actions: {
     async fetchUserProfile(userId?: string) {
       const supabase = useSupabaseClient();
-      const uid = userId ?? this.user?.id ?? (this.user as any)?.value?.id;
+      const uid =
+        userId ??
+        this.user?.id ??
+        (this.user as any)?.sub ??
+        (this.user as any)?.value?.id ??
+        (this.user as any)?.value?.sub;
 
-      if (!uid) return;
+      if (!uid) {
+        this.profile = null;
+        return;
+      }
+
+      if (this.profile && this.profile.user_id !== uid && this.profile.id !== uid) {
+        this.profile = null;
+      }
 
       try {
         let { data, error } = await supabase
@@ -93,13 +105,21 @@ export const useAuthStore = defineStore("auth", {
       }
     },
 
+    clearAuthState() {
+      this.profile = null;
+      if (import.meta.client) {
+        useState<string | null>("auth_resolved_uid").value = null;
+        useState<string | null>("auth_owner_id").value = null;
+        useState<string | null>("auth_user_role").value = null;
+        clearNuxtData();
+      }
+    },
+
     async logout() {
       const supabase = useSupabaseClient();
-      const { error } = await supabase.auth.signOut();
-      if (!error) {
-        this.profile = null;
-        return navigateTo("/login");
-      }
+      this.clearAuthState();
+      await supabase.auth.signOut().catch(() => {});
+      return navigateTo("/login", { replace: true });
     },
   },
 });

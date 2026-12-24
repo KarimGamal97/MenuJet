@@ -18,37 +18,67 @@ export const useAuthUser = () => {
   const userId = computed(() => user.value?.id || user.value?.sub || null);
 
   // useState = shared state across all components (survives page navigation & refresh)
+  const resolvedUserId = useState<string | null>('auth_resolved_uid', () => null);
   const ownerId = useState<string | null>('auth_owner_id', () => null);
   const userRole = useState<string | null>('auth_user_role', () => null);
 
-  watchEffect(async () => {
-    const uid = userId.value;
+  const resetAuthUser = () => {
+    resolvedUserId.value = null;
+    ownerId.value = null;
+    userRole.value = null;
+  };
 
-    // User logged out → reset state
+  const resolveAuthUser = async (targetUid?: string | null) => {
+    const uid = targetUid ?? userId.value;
     if (!uid) {
-      ownerId.value = null;
-      userRole.value = null;
+      resetAuthUser();
       return;
     }
 
-    if (ownerId.value) return; // Already resolved, skip re-fetching
+    if (resolvedUserId.value === uid && ownerId.value) return;
 
-    // Query by user_id only (same as fetchProfile — avoids PGRST116 from bad .or().single())
+    // Reset immediately when switching accounts so stale ownerId never leaks to queries
+    if (resolvedUserId.value && resolvedUserId.value !== uid) {
+      ownerId.value = null;
+      userRole.value = null;
+    }
+
+    resolvedUserId.value = uid;
+
     const { data } = await client
       .from('profiles')
       .select('owner_id, role')
       .eq('user_id', uid)
       .maybeSingle();
 
+    // Abort if session changed again while request was in flight
+    if (userId.value && userId.value !== uid) return;
+
     userRole.value = data?.role || null;
-    // If admin has an owner, use that; otherwise use their own userId
     ownerId.value = data?.owner_id || uid;
-  });
+  };
+
+  watch(
+    userId,
+    (uid) => {
+      void resolveAuthUser(uid);
+    },
+    { immediate: true }
+  );
 
   const isPlatformOwner = computed(() => isPlatformOwnerRole(userRole.value));
   const canManageRestaurant = computed(() =>
     canManageRestaurantRole(userRole.value),
   );
 
-  return { user, userId, ownerId, userRole, isPlatformOwner, canManageRestaurant };
+  return {
+    user,
+    userId,
+    ownerId,
+    userRole,
+    isPlatformOwner,
+    canManageRestaurant,
+    resolveAuthUser,
+    resetAuthUser,
+  };
 };

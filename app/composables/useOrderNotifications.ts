@@ -6,6 +6,7 @@ export const useOrderNotifications = () => {
   const isAudioEnabled = useState<boolean>("admin_audio_enabled", () => true);
   const isAudioUnlocked = useState<boolean>("admin_audio_unlocked", () => false);
   const realtimeChannel = useState<any>("admin_notifications_channel", () => null);
+  const listeningOwnerId = useState<string | null>("admin_notifications_owner_id", () => null);
 
   let audioInstance: HTMLAudioElement | null = null;
 
@@ -162,12 +163,17 @@ export const useOrderNotifications = () => {
 
   // Start Global Realtime Listener for the Admin across the whole layout
   const startGlobalOrderListener = (ownerId: string) => {
-    if (!process.client || !ownerId || realtimeChannel.value) return;
+    if (!process.client || !ownerId) return;
+    if (realtimeChannel.value) {
+      if (listeningOwnerId.value === ownerId) return;
+      stopGlobalOrderListener();
+    }
 
     // Auto-unlock audio on first touch/click anywhere on mobile or desktop
     window.addEventListener("click", unlockAudio, { once: true });
     window.addEventListener("touchstart", unlockAudio, { once: true });
 
+    listeningOwnerId.value = ownerId;
     realtimeChannel.value = client
       .channel(`admin-global-orders-${ownerId}`)
       .on(
@@ -190,6 +196,7 @@ export const useOrderNotifications = () => {
       client.removeChannel(realtimeChannel.value);
       realtimeChannel.value = null;
     }
+    listeningOwnerId.value = null;
   };
 
   return {
