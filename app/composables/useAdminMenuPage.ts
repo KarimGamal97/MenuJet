@@ -43,7 +43,13 @@ export function useAdminMenuPage() {
 
   const maxItems = computed(() => {
     const customMax = profile.value?.max_items
-    if (customMax !== undefined && customMax !== null && customMax !== 20) {
+    const planId = String(profile.value?.plan_id || profile.value?.plan_type || '').toLowerCase()
+    if (
+      customMax !== undefined &&
+      customMax !== null &&
+      customMax !== 20 &&
+      !(planId === 'pro' && customMax === 130)
+    ) {
       return customMax
     }
     return planMaxItems.value

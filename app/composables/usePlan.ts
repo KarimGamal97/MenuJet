@@ -11,7 +11,7 @@ export const DEFAULT_PLANS: Record<string, Plan> = {
     allow_analytics: false,
     allow_branches: false,
     allow_tables: false,
-    allow_whatsapp_orders: false,
+    allow_whatsapp_orders: true,
     allow_custom_hours: false,
     allow_shifts: true,
     allow_extras: false,
@@ -29,7 +29,7 @@ export const DEFAULT_PLANS: Record<string, Plan> = {
     allow_analytics: true,
     allow_branches: false,
     allow_tables: false,
-    allow_whatsapp_orders: false,
+    allow_whatsapp_orders: true,
     allow_custom_hours: false,
     allow_shifts: true,
     allow_extras: true,
@@ -42,7 +42,7 @@ export const DEFAULT_PLANS: Record<string, Plan> = {
     id: "pro",
     name_ar: "الباقة الاحترافية",
     name_en: "Pro Plan",
-    max_items: 130,
+    max_items: 200,
     max_categories: -1,
     allow_analytics: true,
     allow_branches: true,
@@ -93,12 +93,16 @@ export const usePlan = () => {
     }
 
     const hasProTier = effectivePlanId.value === "pro";
+    const hasPaidTier =
+      effectivePlanId.value === "basic" || effectivePlanId.value === "pro";
 
     return {
       ...planData,
       max_items: basePlan.max_items,
       max_categories: basePlan.max_categories,
       allow_shifts: true,
+      allow_whatsapp_orders:
+        hasPaidTier || Boolean(planData.allow_whatsapp_orders),
       allow_users: hasProTier || Boolean(planData.allow_users),
       allow_bio_hub: hasProTier || Boolean(planData.allow_bio_hub),
     };
@@ -112,6 +116,9 @@ export const usePlan = () => {
       }
       if (currentPlanId.value === "free" && customMax === 20) {
         return DEFAULT_PLANS.free.max_items;
+      }
+      if (effectivePlanId.value === "pro" && customMax === 130) {
+        return DEFAULT_PLANS.pro.max_items;
       }
       return customMax;
     }

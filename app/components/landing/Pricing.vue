@@ -384,6 +384,7 @@ const showComparisonTable = ref(false)
 
 const basicFeatures = [
   'pricing.basic.feat_unlimited',
+  'pricing.basic.feat_whatsapp',
   'pricing.basic.feat_ai_menu_scan',
   'pricing.basic.feat_bilingual',
   'pricing.basic.feat_offers_discounts',
@@ -399,7 +400,6 @@ const basicFeatures = [
 
 // Ranked strictly by customer value: highest-impact conversion drivers first
 const proFeatures = [
-  'pricing.pro.feat_whatsapp',
   'pricing.pro.feat_payments',
   'pricing.pro.feat_delivery',
   'pricing.pro.feat_staff',
@@ -436,7 +436,7 @@ const comparisonSections = [
     rows: [
       { labelKey: 'pricing.compare.cashier_dashboard', basic: true, pro: true },
       { labelKey: 'pricing.compare.alerts_shifts', basic: true, pro: true },
-      { labelKey: 'pricing.compare.whatsapp_orders', basic: false, pro: true },
+      { labelKey: 'pricing.compare.whatsapp_orders', basic: true, pro: true },
       { labelKey: 'pricing.compare.electronic_payments', basic: false, pro: true },
       { labelKey: 'pricing.compare.tables_queue', basic: false, pro: true },
       { labelKey: 'pricing.compare.customer_order_edit', basic: false, pro: true },

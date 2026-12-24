@@ -160,11 +160,15 @@ export default defineEventHandler(async (event) => {
   const customMax = ownerProfile.max_items;
   const planId = String(ownerProfile.plan_id || "free").toLowerCase();
   const maxItems =
-    typeof customMax === "number" && customMax !== 20
+    typeof customMax === "number" &&
+    customMax !== 20 &&
+    !(planId === "pro" && customMax === 130)
       ? customMax
       : planId === "basic"
         ? 100
-        : 130;
+        : planId === "pro"
+          ? 200
+          : 130;
 
   if (maxItems !== -1) {
     const remaining = Math.max(0, maxItems - currentTotal);

@@ -4,7 +4,7 @@ const PLAN_LIMITS: Record<
 > = {
   free: { max_items: 130, max_categories: null },
   basic: { max_items: 100, max_categories: null },
-  pro: { max_items: 130, max_categories: null },
+  pro: { max_items: 200, max_categories: null },
 };
 
 export default defineEventHandler(async (event) => {

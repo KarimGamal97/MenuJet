@@ -137,15 +137,16 @@
     "compare_cat_ops": "Branches, Delivery & Operations",
     "compare_cat_marketing": "Marketing, Analytics & Support",
     "compare_val_items_basic": "Up to 100 items",
-    "compare_val_items_pro": "Up to 130 items",
+    "compare_val_items_pro": "Up to 200 items",
     "basic": {
       "title": "Basic Plan",
-      "desc": "Professional digital menu + dine-in & cashier order management in dashboard",
+      "desc": "Professional digital menu + automatic WhatsApp & cashier orders",
       "daily_note_egp": "Less than 9 EGP/day — 0% commission on orders",
       "daily_note_sar": "Less than 1 SAR/day — 0% commission on orders",
       "yearly_note_egp": "2 months free — ~208 EGP/mo (Save 500 EGP)",
       "yearly_note_sar": "2 months free — ~16.6 SAR/mo (Save 40 SAR)",
-      "feat_unlimited": "Unlimited categories (up to 100 items) + fast search",
+      "feat_unlimited": "Unlimited categories & up to 100 items + fast search",
+      "feat_whatsapp": "Automatic order reception & confirmation via WhatsApp",
       "feat_ai_menu_scan": "AI Menu Scanner: extract categories, items & prices from a photo",
       "feat_qr_studio": "Instant QR + table stand & A4 poster PDF print studio",
       "feat_branding": "Full branding, logo, and menu color customization",
@@ -165,7 +166,7 @@
     "pro": {
       "popular_badge": "Most Popular",
       "title": "Pro Plan",
-      "desc": "Complete sales system (WhatsApp + Digital Payments + Delivery + Staff)",
+      "desc": "Complete operations suite (InstaPay + Delivery Zones + Staff + Advanced Analytics)",
       "daily_note_egp": "Less than 17 EGP/day — 0% commission on orders",
       "daily_note_sar": "Less than 1.5 SAR/day — 0% commission on orders",
       "yearly_note_egp": "2 months free — ~416 EGP/mo (Save 1,000 EGP)",
@@ -183,7 +184,7 @@
       "feat_multi_phones": "Multiple branch & service contact numbers",
       "feat_order_edit_window": "Customer self-service order editing within your time window",
       "feat_visits_charts": "Interactive daily charts for orders, revenue & QR scans",
-      "feat_priority_setup": "Up to 130 items + priority support & free menu setup"
+      "feat_priority_setup": "Up to 200 items + priority support & free menu setup"
     },
     "compare": {
       "menu_items_cap": "Categories & Menu Items Limit",
@@ -1360,8 +1361,8 @@
   },
   "demo_bar": {
     "label": "Interactive Demo Mode:",
-    "pro": "Pro (WhatsApp + Pay)",
-    "basic": "Basic (Cashier Orders)",
+    "pro": "Pro (Pay + Delivery + Offers)",
+    "basic": "Basic (WhatsApp + Cashier)",
     "browse": "Browse Only",
     "cta": "Create Yours Free",
     "order_simulated": "Demo order simulated successfully!"

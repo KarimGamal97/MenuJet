@@ -73,11 +73,12 @@ export function usePublicMenuStatus({
   const isWhatsappOrderingAllowed = computed(() => {
     if (!restaurant.value || isSubscriptionExpired.value) return false;
     if (restaurant.value.is_builtin_demo) {
-      return demoModeOverride.value === "pro";
+      return demoModeOverride.value !== "browse";
     }
     const p = restaurant.value;
     const allowsWhatsapp =
       activePlanId.value === "pro" ||
+      activePlanId.value === "basic" ||
       Boolean(p.plans?.allow_whatsapp_orders ?? p.plan?.allow_whatsapp_orders);
     return allowsWhatsapp && p.whatsapp_ordering_enabled !== false;
   });
