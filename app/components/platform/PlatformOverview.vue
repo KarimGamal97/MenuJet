@@ -233,7 +233,7 @@
                     :class="r.expired ? 'bg-red-50 text-red-600 border-red-200/70' : 'bg-amber-50 text-amber-700 border-amber-200/70'"
                     class="text-[10px] font-black px-2 py-0.5 rounded-full border shrink-0"
                   >
-                    {{ r.expired ? $t("platform.status_expired") : $t("platform.days_left", { days: r.daysRemaining }) }}
+                    {{ getRenewalBadgeText(r) }}
                   </span>
                 </div>
                 <p class="text-[11px] font-bold text-gray-400 mt-0.5 uppercase">
@@ -269,12 +269,14 @@
 
 <script setup lang="ts">
 import {
-  PLAN_MONTHLY_EGP,
-  RENEWAL_PAYMENT_PHONE,
   buildWhatsAppUrl,
+  formatExactRemainingText,
+  getExactSubscriptionRemaining,
 } from "~/utils/helpers";
+import { useRenewalMessage } from "~/composables/useRenewalMessage";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const { buildRenewalMessage } = useRenewalMessage();
 
 interface OverviewResponse {
   totalClients: number;
@@ -304,6 +306,7 @@ interface OverviewResponse {
     planId: string;
     expired: boolean;
     daysRemaining: number | null;
+    subscription_end_date?: string | null;
   }>;
 }
 
@@ -313,62 +316,24 @@ const { data: overview, pending } = useAsyncData<OverviewResponse>(
   { lazy: true },
 );
 
-const formatRemainingDays = (days: number): string => {
-  if (days === 1) return t("platform.renewal_days_one");
-  if (days === 2) return t("platform.renewal_days_two");
-  const mod100 = days % 100;
-  if (mod100 >= 3 && mod100 <= 10) {
-    return t("platform.renewal_days_few", { days });
+const getRenewalBadgeText = (r: OverviewResponse["renewalsDue"][number]): string => {
+  if (r.expired) return t("platform.status_expired");
+  const exact = getExactSubscriptionRemaining(r.subscription_end_date);
+  if (exact) return formatExactRemainingText(exact, locale.value, true);
+  if (typeof r.daysRemaining === "number") {
+    return t("platform.days_left", { days: r.daysRemaining });
   }
-  return t("platform.renewal_days_many", { days });
+  return t("platform.status_active");
 };
 
-const getPlanName = (planId: string): string => {
-  if (planId === "pro") return t("plans.pro_name");
-  if (planId === "basic") return t("plans.basic_name");
-  return t("plans.free_name");
-};
-
-const getRenewalPaymentDetails = (planId: string): string => {
-  const normalizedPlan = String(planId || "free").toLowerCase();
-  const price = PLAN_MONTHLY_EGP[normalizedPlan] ?? 0;
-  const currency = t("admin.currency");
-
-  if (price > 0) {
-    return t("platform.renewal_payment_paid", {
-      plan: getPlanName(normalizedPlan),
-      price,
-      currency,
-      phone: RENEWAL_PAYMENT_PHONE,
-    });
-  }
-
-  return t("platform.renewal_payment_free", {
-    basicPrice: PLAN_MONTHLY_EGP.basic,
-    proPrice: PLAN_MONTHLY_EGP.pro,
-    currency,
-    phone: RENEWAL_PAYMENT_PHONE,
+const getRenewalMessage = (r: OverviewResponse["renewalsDue"][number]): string =>
+  buildRenewalMessage({
+    name: r.name,
+    planId: r.planId,
+    expired: r.expired,
+    subscriptionEndDate: r.subscription_end_date,
+    daysRemaining: r.daysRemaining,
   });
-};
-
-const getRenewalMessage = (r: OverviewResponse["renewalsDue"][number]): string => {
-  let intro: string;
-  if (r.expired) {
-    intro = t("platform.renewal_whatsapp_msg_expired", { name: r.name });
-  } else if (typeof r.daysRemaining === "number") {
-    intro =
-      r.daysRemaining <= 0
-        ? t("platform.renewal_whatsapp_msg_today", { name: r.name })
-        : t("platform.renewal_whatsapp_msg_days", {
-            name: r.name,
-            daysText: formatRemainingDays(r.daysRemaining),
-          });
-  } else {
-    intro = t("platform.renewal_whatsapp_msg", { name: r.name });
-  }
-
-  return `${intro}\n\n${getRenewalPaymentDetails(r.planId)}`;
-};
 
 const planCards = computed(() => {
   const total = overview.value?.totalClients || 0;

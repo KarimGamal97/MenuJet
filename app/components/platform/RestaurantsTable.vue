@@ -101,7 +101,7 @@
 
     <!-- Organized Restaurant Cards -->
     <div v-else class="space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start">
         <div
           v-for="r in paginatedRestaurants"
           :key="r.id"
@@ -149,14 +149,14 @@
                     <span>{{ r.full_name }}</span>
                   </span>
                   <a
-                    v-if="r.whatsapp_number"
-                    :href="buildWhatsAppUrl(r.whatsapp_number)"
+                    v-if="getContactPhone(r)"
+                    :href="buildWhatsAppUrl(getContactPhone(r))"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="inline-flex items-center gap-1 text-emerald-700 font-bold hover:underline"
                   >
                     <BaseIcon name="whatsapp" solid class="w-3.5 h-3.5 shrink-0" />
-                    <span dir="ltr">{{ r.whatsapp_number }}</span>
+                    <span dir="ltr">{{ getContactPhone(r) }}</span>
                   </a>
                   <span dir="ltr" class="truncate max-w-[190px]">
                     {{ r.email || "—" }}
@@ -185,7 +185,7 @@
                   class="text-[11px] text-gray-400 font-bold whitespace-nowrap"
                   dir="ltr"
                 >
-                  {{ formatDate(r.subscription_end_date) }}
+                  {{ formatDateTime(r.subscription_end_date) }}
                 </span>
               </div>
             </div>
@@ -273,6 +273,121 @@
                   <p class="text-xs sm:text-sm font-black text-gray-800 truncate">
                     {{ Number(r.items_count || 0).toLocaleString() }} {{ $t("platform.items_unit") }}
                   </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Band 2.5: Renewal Alert & Ready Message (collapsible, when <= 2 days remaining or expired) -->
+          <div
+            v-if="isRenewalDueWithinTwoDays(r)"
+            :class="[
+              'rounded-2xl border overflow-hidden transition-colors',
+              isExpired(r)
+                ? 'bg-red-50/75 border-red-200/80'
+                : 'bg-amber-50/85 border-amber-200/90',
+            ]"
+          >
+            <div
+              role="button"
+              tabindex="0"
+              @click="toggleRenewalBox(r.id)"
+              @keydown.enter.prevent="toggleRenewalBox(r.id)"
+              @keydown.space.prevent="toggleRenewalBox(r.id)"
+              :aria-expanded="Boolean(expandedRenewalIds[r.id])"
+              class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none hover:bg-black/[0.02] transition-colors"
+            >
+              <span
+                :class="isExpired(r) ? 'text-red-700' : 'text-amber-800'"
+                class="inline-flex items-center gap-1.5 text-xs font-black"
+              >
+                <BaseIcon :name="isExpired(r) ? 'alert' : 'clock'" class="w-4 h-4 shrink-0" />
+                <span>
+                  {{
+                    isExpired(r)
+                      ? $t("platform.renewal_alert_expired")
+                      : $t("platform.renewal_alert_expiring")
+                  }}
+                </span>
+              </span>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <template v-if="getContactPhone(r)">
+                  <button
+                    type="button"
+                    @click.stop="copyText(`phone-${r.id}`, getContactPhone(r), $t('platform.phone_copied'))"
+                    :title="$t('platform.copy_phone')"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-white border border-gray-200 hover:border-gray-300 text-gray-800 text-[11px] font-black transition-colors cursor-pointer"
+                  >
+                    <BaseIcon
+                      :name="copiedKey === `phone-${r.id}` ? 'check' : 'phone-call'"
+                      class="w-3.5 h-3.5 text-emerald-600 shrink-0"
+                    />
+                    <span dir="ltr">{{ getContactPhone(r) }}</span>
+                  </button>
+
+                  <a
+                    v-if="buildWhatsAppUrl(getContactPhone(r), getCardRenewalMessage(r))"
+                    :href="buildWhatsAppUrl(getContactPhone(r), getCardRenewalMessage(r))"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    @click.stop
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black transition-colors"
+                  >
+                    <BaseIcon name="whatsapp" solid class="w-3.5 h-3.5 shrink-0" />
+                    <span>{{ $t("platform.send_whatsapp_btn") }}</span>
+                  </a>
+                </template>
+                <span
+                  v-else
+                  class="text-[11px] font-bold text-gray-500 bg-white/80 px-2 py-1 rounded-xl border border-gray-200/70"
+                >
+                  {{ $t("platform.no_phone_recorded") }}
+                </span>
+
+                <span class="w-7 h-7 rounded-xl bg-white/85 border border-black/10 text-gray-600 flex items-center justify-center shrink-0">
+                  <BaseIcon
+                    name="chevron-down"
+                    class="w-3.5 h-3.5 transition-transform duration-200"
+                    :class="expandedRenewalIds[r.id] ? 'rotate-180' : ''"
+                  />
+                </span>
+              </div>
+            </div>
+
+            <div
+              class="grid transition-all duration-200 ease-out"
+              :class="expandedRenewalIds[r.id] ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+            >
+              <div class="overflow-hidden">
+                <div class="px-3 pb-3 pt-1">
+                  <div class="bg-white/95 rounded-xl border border-black/5 p-2.5 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
+                    <p class="text-[11px] font-medium text-gray-700 leading-relaxed whitespace-pre-line flex-1">
+                      {{ getCardRenewalMessage(r) }}
+                    </p>
+                    <button
+                      type="button"
+                      @click="copyText(`msg-${r.id}`, getCardRenewalMessage(r), $t('platform.copied_renewal_msg'))"
+                      :class="[
+                        'inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer shrink-0 border',
+                        copiedKey === `msg-${r.id}`
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                          : 'bg-gray-900 hover:bg-gray-800 border-transparent text-white',
+                      ]"
+                    >
+                      <BaseIcon
+                        :name="copiedKey === `msg-${r.id}` ? 'check' : 'copy'"
+                        class="w-3.5 h-3.5 shrink-0"
+                      />
+                      <span>
+                        {{
+                          copiedKey === `msg-${r.id}`
+                            ? $t("platform.copied_renewal_msg")
+                            : $t("platform.copy_renewal_msg")
+                        }}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -414,11 +529,37 @@ import type {
 } from "~/composables/usePlatformRestaurants";
 import {
   buildWhatsAppUrl,
+  formatExactRemainingText,
+  getExactSubscriptionRemaining,
   isSubscriptionExpiredCheck,
   resolvePlanId,
 } from "~/utils/helpers";
+import { useRenewalMessage } from "~/composables/useRenewalMessage";
 
 const { t, locale } = useI18n();
+const { $toast } = useNuxtApp();
+const { buildRenewalMessage } = useRenewalMessage();
+
+const now = ref(Date.now());
+const copiedKey = ref("");
+const expandedRenewalIds = ref<Record<string, boolean>>({});
+let tickTimer: ReturnType<typeof setInterval> | null = null;
+let copyTimer: ReturnType<typeof setTimeout> | null = null;
+
+const toggleRenewalBox = (id: string) => {
+  expandedRenewalIds.value[id] = !expandedRenewalIds.value[id];
+};
+
+onMounted(() => {
+  tickTimer = setInterval(() => {
+    now.value = Date.now();
+  }, 30_000);
+});
+
+onBeforeUnmount(() => {
+  if (tickTimer) clearInterval(tickTimer);
+  if (copyTimer) clearTimeout(copyTimer);
+});
 
 const props = defineProps<{
   restaurants: PlatformRestaurant[];
@@ -547,25 +688,75 @@ const getStatusBadgeClass = (r: PlatformRestaurant) => {
   return "bg-emerald-50 text-emerald-700 border border-emerald-200/70";
 };
 
+const getContactPhone = (r: PlatformRestaurant): string =>
+  String(r.whatsapp_number || r.social_phone || "").trim();
+
+const isRenewalDueWithinTwoDays = (r: PlatformRestaurant): boolean => {
+  if (r.is_demo) return false;
+  const exact = getExactSubscriptionRemaining(r.subscription_end_date, now.value);
+  if (exact) {
+    return exact.expired || exact.diffMs <= 2 * 86_400_000;
+  }
+  return isExpired(r) && Boolean(r.subscription_end_date);
+};
+
+const getCardRenewalMessage = (r: PlatformRestaurant): string =>
+  buildRenewalMessage(
+    {
+      name: props.getDisplayName(r),
+      planId: resolvePlanId(r),
+      expired: isExpired(r),
+      subscriptionEndDate: r.subscription_end_date,
+      daysRemaining: props.getDaysRemaining(r),
+    },
+    now.value,
+  );
+
+const copyText = async (key: string, text: string, successMessage: string) => {
+  if (typeof window === "undefined" || !text) return;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    copiedKey.value = key;
+    $toast?.success?.(successMessage);
+    if (copyTimer) clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      if (copiedKey.value === key) copiedKey.value = "";
+    }, 2200);
+  } catch {
+    // Ignore clipboard permission errors
+  }
+};
+
 const getStatusText = (r: PlatformRestaurant) => {
   const s = props.getRestaurantStatus(r);
-  const days = props.getDaysRemaining(r);
   if (s === "expired") return t("platform.status_expired");
-  if (s === "expiring" && days !== null) {
-    return t("platform.days_left", { days });
-  }
-  if (s === "free") return t("plans.free_name");
-  if (days !== null) return t("platform.days_left", { days });
+  if (s === "free" && !r.subscription_end_date) return t("plans.free_name");
+  const exact = getExactSubscriptionRemaining(r.subscription_end_date, now.value);
+  if (exact) return formatExactRemainingText(exact, locale.value, true);
   return t("platform.status_active");
 };
 
-const formatDate = (iso: string) => {
+const formatDateTime = (iso: string) => {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString(locale.value === "ar" ? "ar-EG" : "en-US", {
+  return d.toLocaleString(locale.value === "ar" ? "ar-EG" : "en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 };
 

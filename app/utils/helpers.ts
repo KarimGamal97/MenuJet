@@ -75,6 +75,138 @@ export function resolvePlanId(
 }
 
 /**
+ * Parses timestamps across ISO, space-separated DB strings, and short offsets (+02).
+ */
+export function parseSubscriptionTimestamp(dateInput: unknown): number {
+  if (!dateInput) return NaN
+  let s = String(dateInput).trim()
+  if (!s) return NaN
+  if (s.includes(' ') && !s.includes('T')) {
+    s = s.replace(' ', 'T')
+  }
+  s = s.replace(/([+-]\d{2})$/, '$1:00')
+  const timestamp = new Date(s).getTime()
+  if (!isNaN(timestamp)) return timestamp
+  return new Date(String(dateInput)).getTime()
+}
+
+export interface ExactTimeRemaining {
+  expired: boolean
+  diffMs: number
+  days: number
+  hours: number
+  minutes: number
+}
+
+/**
+ * Returns an exact breakdown (days, hours, minutes) until an end timestamp using floor math.
+ */
+export function getExactSubscriptionRemaining(
+  endDate: unknown,
+  nowMs = Date.now(),
+): ExactTimeRemaining | null {
+  if (!endDate) return null
+  const endMs = parseSubscriptionTimestamp(endDate)
+  if (isNaN(endMs)) return null
+
+  const diffMs = endMs - nowMs
+  if (diffMs <= 0) {
+    return { expired: true, diffMs: 0, days: 0, hours: 0, minutes: 0 }
+  }
+
+  return {
+    expired: false,
+    diffMs,
+    days: Math.floor(diffMs / 86_400_000),
+    hours: Math.floor((diffMs % 86_400_000) / 3_600_000),
+    minutes: Math.floor((diffMs % 3_600_000) / 60_000),
+  }
+}
+
+/**
+ * Formats an exact remaining duration breakdown for badges (short) or messages (natural text).
+ */
+export function formatExactRemainingText(
+  remaining: ExactTimeRemaining | null,
+  locale = 'ar',
+  short = true,
+): string {
+  if (!remaining) return ''
+  if (remaining.expired) {
+    return locale === 'ar' ? 'منتهي' : 'Expired'
+  }
+
+  const { days, hours, minutes } = remaining
+  if (locale === 'ar') {
+    if (short) {
+      if (days >= 1) {
+        const dayStr =
+          days === 1 ? 'يوم' : days === 2 ? 'يومين' : days <= 10 ? `${days} أيام` : `${days} يوم`
+        if (hours > 0) return `متبقي ${dayStr} و ${hours} س`
+        if (days <= 2 && minutes > 0) return `متبقي ${dayStr} و ${minutes} د`
+        return `متبقي ${dayStr}`
+      }
+      if (hours > 0) {
+        return minutes > 0 ? `متبقي ${hours} س و ${minutes} د` : `متبقي ${hours} س`
+      }
+      return `متبقي ${Math.max(1, minutes)} د`
+    }
+
+    if (days >= 1) {
+      const dayStr =
+        days === 1 ? 'يوم' : days === 2 ? 'يومان' : days <= 10 ? `${days} أيام` : `${days} يوم`
+      if (hours > 0) {
+        const hourStr =
+          hours === 1
+            ? 'ساعة'
+            : hours === 2
+              ? 'ساعتان'
+              : hours <= 10
+                ? `${hours} ساعات`
+                : `${hours} ساعة`
+        return `${dayStr} و ${hourStr}`
+      }
+      if (days <= 2 && minutes > 0) {
+        return `${dayStr} و ${minutes} دقيقة`
+      }
+      return days === 1 ? 'يوم واحد' : dayStr
+    }
+    if (hours > 0) {
+      const hourStr =
+        hours === 1
+          ? 'ساعة واحدة'
+          : hours === 2
+            ? 'ساعتان'
+            : hours <= 10
+              ? `${hours} ساعات`
+              : `${hours} ساعة`
+      return minutes > 0 ? `${hourStr} و ${minutes} دقيقة` : hourStr
+    }
+    return `${Math.max(1, minutes)} دقيقة`
+  }
+
+  if (short) {
+    if (days >= 1) {
+      return hours > 0 ? `${days}d ${hours}h left` : `${days}d left`
+    }
+    if (hours > 0) {
+      return minutes > 0 ? `${hours}h ${minutes}m left` : `${hours}h left`
+    }
+    return `${Math.max(1, minutes)}m left`
+  }
+
+  if (days >= 1) {
+    const dPart = `${days} ${days === 1 ? 'day' : 'days'}`
+    return hours > 0 ? `${dPart} and ${hours} ${hours === 1 ? 'hour' : 'hours'}` : dPart
+  }
+  if (hours > 0) {
+    const hPart = `${hours} ${hours === 1 ? 'hour' : 'hours'}`
+    return minutes > 0 ? `${hPart} and ${minutes}m` : hPart
+  }
+  return `${Math.max(1, minutes)} minutes`
+}
+
+/**
  * Checks whether a restaurant/profile subscription has expired.
  */
 export function isSubscriptionExpiredCheck(
@@ -98,18 +230,8 @@ export function isSubscriptionExpiredCheck(
 
   if (!endDate) return false
 
-  let s = String(endDate).trim()
-  if (s.includes(' ') && !s.includes('T')) {
-    s = s.replace(' ', 'T')
-  }
-  s = s.replace(/([+-]\d{2})$/, '$1:00')
-
-  const timestamp = new Date(s).getTime()
-  if (isNaN(timestamp)) {
-    const fallback = new Date(endDate).getTime()
-    return isNaN(fallback) ? false : fallback < Date.now()
-  }
-  return timestamp < Date.now()
+  const timestamp = parseSubscriptionTimestamp(endDate)
+  return !isNaN(timestamp) && timestamp < Date.now()
 }
 
 /**

@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
     let { data: profilesData, error: profilesError } = await adminClient
       .from("profiles")
       .select(
-        "id, user_id, email, full_name, business_name, business_name_ar, business_name_en, slug, whatsapp_number, plan_id, plan_type, subscription_status, subscription_end_date, is_demo",
+        "id, user_id, email, full_name, business_name, business_name_ar, business_name_en, slug, whatsapp_number, social_phone, plan_id, plan_type, subscription_status, subscription_end_date, is_demo",
       )
       .is("owner_id", null)
       .neq("role", "super_admin");
@@ -48,7 +48,7 @@ export default defineEventHandler(async (event) => {
       const fallback = await adminClient
         .from("profiles")
         .select(
-          "id, user_id, email, full_name, business_name, business_name_ar, business_name_en, slug, whatsapp_number, plan_id, plan_type, subscription_status, subscription_end_date",
+          "id, user_id, email, full_name, business_name, business_name_ar, business_name_en, slug, whatsapp_number, social_phone, plan_id, plan_type, subscription_status, subscription_end_date",
         )
         .is("owner_id", null)
         .neq("role", "super_admin");
@@ -129,7 +129,7 @@ export default defineEventHandler(async (event) => {
 
       const endMs = c.subscription_end_date ? new Date(c.subscription_end_date).getTime() : NaN;
       const daysRemaining = !isNaN(endMs)
-        ? Math.ceil((endMs - Date.now()) / (1000 * 60 * 60 * 24))
+        ? Math.floor((endMs - Date.now()) / (1000 * 60 * 60 * 24))
         : null;
 
       if (expired || (daysRemaining !== null && daysRemaining <= 7)) {
@@ -137,7 +137,7 @@ export default defineEventHandler(async (event) => {
           id: c.id,
           name: getRestaurantName(c),
           slug: c.slug,
-          whatsapp_number: c.whatsapp_number,
+          whatsapp_number: c.whatsapp_number || c.social_phone || null,
           planId,
           expired,
           daysRemaining,

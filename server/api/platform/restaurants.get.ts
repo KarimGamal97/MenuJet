@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
     let { data: profiles, error } = await adminClient
       .from("profiles")
       .select(
-        "id, user_id, email, full_name, business_name, business_name_ar, business_name_en, slug, whatsapp_number, role, plan_id, plan_type, max_items, max_categories, subscription_status, subscription_end_date, is_active, show_in_clients, is_demo, created_at",
+        "id, user_id, email, full_name, business_name, business_name_ar, business_name_en, slug, whatsapp_number, social_phone, role, plan_id, plan_type, max_items, max_categories, subscription_status, subscription_end_date, is_active, show_in_clients, is_demo, created_at",
       )
       .is("owner_id", null)
       .neq("role", "super_admin")
@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
       const fallback = await adminClient
         .from("profiles")
         .select(
-          "id, user_id, email, full_name, business_name, business_name_ar, business_name_en, slug, whatsapp_number, role, plan_id, plan_type, max_items, max_categories, subscription_status, subscription_end_date, is_active, created_at",
+          "id, user_id, email, full_name, business_name, business_name_ar, business_name_en, slug, whatsapp_number, social_phone, role, plan_id, plan_type, max_items, max_categories, subscription_status, subscription_end_date, is_active, created_at",
         )
         .is("owner_id", null)
         .neq("role", "super_admin")

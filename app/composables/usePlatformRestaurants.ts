@@ -1,4 +1,8 @@
-import { isSubscriptionExpiredCheck, resolvePlanId } from "~/utils/helpers";
+import {
+  isSubscriptionExpiredCheck,
+  parseSubscriptionTimestamp,
+  resolvePlanId,
+} from "~/utils/helpers";
 
 export interface PlatformRestaurant {
   id: string;
@@ -10,6 +14,7 @@ export interface PlatformRestaurant {
   business_name_en: string | null;
   slug: string | null;
   whatsapp_number: string | null;
+  social_phone?: string | null;
   role: string;
   plan_id: string | null;
   plan_type: string | null;
@@ -51,9 +56,9 @@ export const usePlatformRestaurants = () => {
 
   const getDaysRemaining = (r: PlatformRestaurant): number | null => {
     if (!r.subscription_end_date) return null;
-    const endMs = new Date(r.subscription_end_date).getTime();
+    const endMs = parseSubscriptionTimestamp(r.subscription_end_date);
     if (isNaN(endMs)) return null;
-    return Math.ceil((endMs - Date.now()) / (1000 * 60 * 60 * 24));
+    return Math.floor((endMs - Date.now()) / (1000 * 60 * 60 * 24));
   };
 
   const getRestaurantStatus = (r: PlatformRestaurant): PlatformStatus => {

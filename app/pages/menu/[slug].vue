@@ -9,14 +9,20 @@
     </template>
 
     <template v-else-if="restaurant">
-      <!-- Expired Subscription Screen for Customers -->
+      <!-- Expired / Unavailable Screen for Customers (business-agnostic) -->
       <div
         v-if="isSubscriptionExpired"
-        class="fixed inset-0 z-[120] bg-white flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-300"
+        class="fixed inset-0 z-[120] bg-slate-50 flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-300"
       >
-        <div class="w-20 h-20 bg-orange-50 text-orange-600 rounded-3xl flex items-center justify-center mb-5 text-4xl shadow-sm shadow-orange-100">
-          🍽️
+        <div class="w-20 h-20 bg-white border border-gray-200/80 text-slate-700 rounded-3xl flex items-center justify-center mb-5 shadow-sm">
+          <BaseIcon name="store-off" class="w-10 h-10" :stroke-width="1.75" />
         </div>
+        <p
+          v-if="restaurant?.business_name"
+          class="text-xs font-black text-gray-500 uppercase tracking-wider mb-1.5"
+        >
+          {{ restaurant.business_name }}
+        </p>
         <h2 class="text-2xl font-black text-gray-900 mb-2">
           {{ $t('menu.unavailable_title') }}
         </h2>
@@ -24,13 +30,14 @@
           {{ $t('menu.unavailable_desc') }}
         </p>
         <a
-          v-if="buildWhatsAppUrl(restaurant?.whatsapp_number)"
-          :href="buildWhatsAppUrl(restaurant?.whatsapp_number)"
+          v-if="buildWhatsAppUrl(restaurant?.whatsapp_number || restaurant?.social_phone)"
+          :href="buildWhatsAppUrl(restaurant?.whatsapp_number || restaurant?.social_phone)"
           target="_blank"
           rel="noopener noreferrer"
-          class="py-3.5 px-6 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-lg shadow-orange-500/25 transition-all active:scale-95"
+          class="inline-flex items-center gap-2 py-3.5 px-6 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl shadow-lg shadow-slate-900/15 transition-all active:scale-95"
         >
-          {{ $t('menu.contact_restaurant') }}
+          <BaseIcon name="whatsapp" solid class="w-4 h-4 shrink-0" />
+          <span>{{ $t('menu.contact_restaurant') }}</span>
         </a>
       </div>
 
