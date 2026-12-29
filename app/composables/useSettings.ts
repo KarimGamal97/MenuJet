@@ -34,9 +34,16 @@ export const useSettings = () => {
     if (!userId) return false;
     loading.value = true;
     try {
+      // Strip platform-managed privilege/verification fields on client updates
+      const {
+        is_phone_verified: _ignoredVerified,
+        role: _ignoredRole,
+        ...safeUpdateData
+      } = updateData || {};
+
       const { error } = await client
         .from("profiles")
-        .update(updateData)
+        .update(safeUpdateData)
         .eq("user_id", userId);
 
       if (error) {
@@ -50,7 +57,7 @@ export const useSettings = () => {
             announcement_ends_at: _ignoredAnnEnd,
             menu_discounts: _ignoredMenuDiscounts,
             ...withoutNewBioHub
-          } = updateData;
+          } = safeUpdateData;
 
           const firstRetry = await client
             .from("profiles")
@@ -92,7 +99,7 @@ export const useSettings = () => {
         }
       }
 
-      profile.value = { ...profile.value, ...updateData };
+      profile.value = { ...profile.value, ...safeUpdateData };
       $toast.success(t("admin.settings_success"));
       return true;
     } catch (err: any) {

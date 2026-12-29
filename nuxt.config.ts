@@ -70,6 +70,8 @@ export default defineNuxtConfig({
     menujetServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
     menujetAdminIds: process.env.NUXT_MENUJET_ADMIN_IDS,
     menujetBucket: process.env.NUXT_MENUJET_BUCKET || "menu-images",
+    telegramBotToken: process.env.TELEGRAM_BOT_TOKEN || "",
+    telegramChatId: process.env.TELEGRAM_CHAT_ID || "",
     public: {
       supabaseUrl: process.env.SUPABASE_URL,
       metaPixelId: process.env.NUXT_PUBLIC_META_PIXEL_ID || "",

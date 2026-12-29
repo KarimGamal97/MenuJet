@@ -12,6 +12,7 @@ import {
   validateSignupPhone,
 } from "../../../app/utils/signupValidation";
 import { checkRateLimit } from "../../utils/rateLimit";
+import { sendSignupTelegramAlert } from "../../utils/telegram";
 
 interface SignupBody {
   ownerName?: string;
@@ -219,11 +220,15 @@ export default defineEventHandler(async (event) => {
           (err.message?.includes("column") || err.code === "PGRST204"),
       );
 
+    let createdSlug: string | null = null;
+
     if (existingProfile?.id) {
-      let { error: updateError } = await adminClient
+      let { data: updatedProf, error: updateError } = await adminClient
         .from("profiles")
         .update(profileUpdates)
-        .eq("id", existingProfile.id);
+        .eq("id", existingProfile.id)
+        .select("slug")
+        .maybeSingle();
 
       if (isMissingColumnError(updateError)) {
         const fallbackUpdates = { ...profileUpdates };
@@ -231,7 +236,10 @@ export default defineEventHandler(async (event) => {
         const retryRes = await adminClient
           .from("profiles")
           .update(fallbackUpdates)
-          .eq("id", existingProfile.id);
+          .eq("id", existingProfile.id)
+          .select("slug")
+          .maybeSingle();
+        updatedProf = retryRes.data;
         updateError = retryRes.error;
       }
 
@@ -239,8 +247,9 @@ export default defineEventHandler(async (event) => {
         await adminClient.auth.admin.deleteUser(userId);
         throw updateError;
       }
+      createdSlug = updatedProf?.slug || null;
     } else {
-      let { error: insertError } = await adminClient
+      let { data: insertedProf, error: insertError } = await adminClient
         .from("profiles")
         .insert({
           id: userId,
@@ -248,7 +257,9 @@ export default defineEventHandler(async (event) => {
           role: "admin",
           email: rawEmail || null,
           ...profileUpdates,
-        });
+        })
+        .select("slug")
+        .maybeSingle();
 
       if (isMissingColumnError(insertError)) {
         const fallbackUpdates = { ...profileUpdates };
@@ -261,7 +272,10 @@ export default defineEventHandler(async (event) => {
             role: "admin",
             email: rawEmail || null,
             ...fallbackUpdates,
-          });
+          })
+          .select("slug")
+          .maybeSingle();
+        insertedProf = retryRes.data;
         insertError = retryRes.error;
       }
 
@@ -269,7 +283,18 @@ export default defineEventHandler(async (event) => {
         await adminClient.auth.admin.deleteUser(userId);
         throw insertError;
       }
+      createdSlug = insertedProf?.slug || null;
     }
+
+    // Send non-blocking server-side Telegram alert to platform owner
+    await sendSignupTelegramAlert({
+      businessName,
+      ownerName,
+      whatsappNumber,
+      businessType,
+      slug: createdSlug,
+      registeredAtIso: new Date().toISOString(),
+    });
 
     return {
       success: true,
