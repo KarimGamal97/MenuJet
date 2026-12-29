@@ -1,8 +1,8 @@
 <template>
   <header
     :class="[
-      'relative z-30 transition-all duration-300 h-20',
-      restaurant?.bio_hub_cover ? '' : 'bg-orange-600 backdrop-blur-xl',
+      'relative z-30 transition-all duration-300 h-16',
+      restaurant?.bio_hub_cover ? '' : 'bg-orange-600',
     ]"
     :style="
       restaurant?.bio_hub_cover
@@ -13,27 +13,27 @@
     "
   >
     <div
-      class="relative z-10 max-w-7xl mx-auto px-6 py-4 flex justify-between items-center h-full"
+      class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-2 flex justify-between items-center h-full"
     >
       <!-- Brand Logo & Status -->
-      <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
         <!-- Client Logo if uploaded -->
         <div
           v-if="restaurant?.logo"
-          class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl overflow-hidden bg-white/15 p-0.5 border border-white/30 shadow-md shrink-0 flex items-center justify-center transition-transform hover:scale-105"
+          class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden bg-white/15 p-0.5 border border-white/30 shadow-md shrink-0 flex items-center justify-center transition-transform hover:scale-105"
         >
           <img
             :src="restaurant.logo"
             :alt="restaurant.business_name"
-            class="w-full h-full object-cover rounded-[14px]"
+            class="w-full h-full object-cover rounded-[10px]"
           />
         </div>
 
-        <div class="flex flex-col items-start shrink-0">
+        <div class="flex flex-col items-start min-w-0">
           <div
-            class="flex items-center justify-center overflow-hidden transition-transform mb-1"
+            class="flex items-center max-w-full overflow-hidden transition-transform mb-1"
           >
-            <h1 class="text-white font-black capitalize text-lg sm:text-xl leading-none">
+            <h1 class="text-white font-black capitalize text-lg sm:text-xl leading-none truncate">
               {{ restaurant.business_name }}
             </h1>
           </div>
@@ -71,21 +71,19 @@
         </div>
       </div>
 
-      <!-- MenuJet Brand Link to Landing (Aligned on the same row as cafe logo/name) -->
-      <div class="flex flex-col items-center shrink-0">
-        <div class="flex items-center justify-center mb-1">
-          <NuxtLink
-            to="/"
-            dir="ltr"
-            class="text-white font-black text-xl sm:text-2xl tracking-tight hover:opacity-90 transition-all active:scale-95 select-none leading-none inline-block"
-            title="MenuJet"
-          >
-            <span class="text-orange-400">M</span>enu<span class="text-orange-400">J</span>et
-          </NuxtLink>
-        </div>
-        <!-- Spacer matching badge height so MenuJet is on the exact same row as restaurant name -->
-        <div class="h-[21px] invisible select-none pointer-events-none" aria-hidden="true"></div>
-      </div>
+      <!-- MenuJet Brand Logo Link (vertically centered with logo, name & status badge) -->
+      <NuxtLink
+        to="/"
+        dir="ltr"
+        class="inline-flex items-center shrink-0 hover:opacity-90 transition-all active:scale-95 select-none"
+        title="MenuJet"
+      >
+        <img
+          src="~/assets/navbar-logo-dark.svg"
+          alt="MenuJet"
+          class="h-6 sm:h-7 w-auto object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+        />
+      </NuxtLink>
 
       <!-- Previous Orders Button (Commented out from top header as requested) -->
       <!--

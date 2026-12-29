@@ -105,25 +105,31 @@
         ref="stickyNavRef"
         :class="[
           'sticky top-0 z-40 flex flex-col transition-colors duration-300',
+          restaurant?.bio_hub_cover ? '' : '-mt-px',
           restaurant?.bio_hub_cover && !isNavStuck
             ? 'border-b border-white/15'
-            : 'backdrop-blur-md border-b border-white/10 shadow-md',
+            : 'border-b border-white/10 shadow-md',
         ]"
         :style="{ backgroundColor: restaurant?.bio_hub_cover && !isNavStuck ? 'transparent' : primaryColor }"
       >
-        <div class="relative z-10 max-w-3xl mx-auto w-full px-4 flex flex-col gap-3 py-3">
+        <div
+          :class="[
+            'relative z-10 max-w-3xl mx-auto w-full px-4 flex flex-col gap-2',
+            isNavStuck ? 'py-2' : 'pt-1 pb-2',
+          ]"
+        >
           <!-- Search Input -->
-          <div class="relative w-full bg-white rounded-2xl shadow-sm overflow-hidden border border-white/20">
+          <div class="relative w-full bg-white rounded-xl shadow-sm overflow-hidden border border-white/20">
             <input
               v-model="searchQuery"
               type="text"
-              class="w-full py-3 ps-11 pe-4 bg-transparent border-none rounded-2xl outline-none transition-all text-sm font-bold relative z-10 text-gray-800"
+              class="w-full py-2 ps-10 pe-3.5 bg-transparent border-none rounded-xl outline-none transition-all text-sm font-bold relative z-10 text-gray-800"
             />
 
             <!-- Animated Placeholder: static prefix + dynamic sliding product name -->
             <div
               v-if="!searchQuery"
-              class="absolute inset-y-0 start-11 end-4 flex items-center gap-1.5 pointer-events-none overflow-hidden z-0"
+              class="absolute inset-y-0 start-10 end-3.5 flex items-center gap-1.5 pointer-events-none overflow-hidden z-0"
             >
               <span class="text-sm font-bold text-gray-400 shrink-0 select-none">
                 {{ $t('menu.search_for') }}
@@ -141,7 +147,7 @@
             </div>
 
             <div
-              class="absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-400 z-10 pointer-events-none"
+              class="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400 z-10 pointer-events-none"
             >
               <BaseIcon name="search" class="w-4 h-4" />
             </div>
@@ -170,7 +176,7 @@
             <div
               ref="categoriesContainer"
               @scroll="checkCategoryScroll"
-              class="flex-1 min-w-0 flex gap-2 overflow-x-auto no-scrollbar py-1.5 scroll-smooth select-none px-0.5"
+              class="flex-1 min-w-0 flex gap-2 overflow-x-auto no-scrollbar py-0.5 scroll-smooth select-none px-0.5"
             >
               <button
                 v-for="cat in categories"
@@ -178,7 +184,7 @@
                 @click="selectCategory(cat, $event)"
                 :style="activeCategory === cat ? { backgroundColor: 'white', color: primaryColor } : { backgroundColor: 'rgba(255,255,255,0.22)', color: 'white' }"
                 :class="[
-                  'h-9 px-5 rounded-2xl font-black whitespace-nowrap text-xs sm:text-sm transition-all duration-300 shrink-0 inline-flex items-center justify-center leading-none border border-white/20 active:scale-95 cursor-pointer',
+                  'h-8 px-4 rounded-xl font-black whitespace-nowrap text-xs sm:text-sm transition-all duration-300 shrink-0 inline-flex items-center justify-center leading-none border border-white/20 active:scale-95 cursor-pointer',
                   activeCategory === cat
                     ? 'shadow-lg shadow-black/10 -translate-y-0.5'
                     : 'hover:bg-white/30 backdrop-blur-sm',
@@ -674,18 +680,18 @@ const {
 
 const stickyNavRef = ref(null);
 const isNavStuck = ref(false);
-const heroCoverHeight = ref(212);
+const heroCoverHeight = ref(160);
 let navResizeObserver = null;
 
 const syncHeroCoverHeight = () => {
   const navHeight =
-    stickyNavRef.value?.offsetHeight || (showAnnouncement.value ? 168 : 132);
-  heroCoverHeight.value = 80 + navHeight;
+    stickyNavRef.value?.offsetHeight || (showAnnouncement.value ? 128 : 96);
+  heroCoverHeight.value = 64 + navHeight;
 };
 
 const handleHeroScroll = () => {
   if (typeof window === "undefined") return;
-  isNavStuck.value = window.scrollY > 64;
+  isNavStuck.value = window.scrollY > 56;
 };
 
 const observeStickyNav = (el) => {

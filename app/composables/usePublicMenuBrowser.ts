@@ -162,8 +162,8 @@ export function usePublicMenuBrowser({ restaurant }: PublicMenuBrowserOptions) {
         block: "nearest",
       });
     }
-    if (import.meta.client && window.scrollY > 90) {
-      window.scrollTo({ top: 80, behavior: "smooth" });
+    if (import.meta.client && window.scrollY > 72) {
+      window.scrollTo({ top: 64, behavior: "smooth" });
     }
     setTimeout(checkCategoryScroll, 350);
   };

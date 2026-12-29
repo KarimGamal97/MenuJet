@@ -13,11 +13,21 @@
       <div
         class="relative bg-white rounded-t-[2.5rem] sm:rounded-[2.5rem] w-full max-w-sm shadow-2xl z-10 max-h-[92vh] flex flex-col overflow-hidden"
       >
-        <div class="px-6 pt-8 pb-4 border-b border-gray-50">
-          <h2 id="cashier-checkout-heading" class="text-2xl font-black text-gray-800 mb-1">{{ modeLabel("order_cashier") }}</h2>
-          <p class="text-xs text-gray-400 font-bold">
-            {{ phoneNumberEnabled ? $t("cart.checkout_subtitle_cashier") : $t("cart.checkout_subtitle_cashier_no_phone") }}
-          </p>
+        <div class="px-6 pt-7 pb-4 border-b border-gray-50 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 id="cashier-checkout-heading" class="text-2xl font-black text-gray-800 mb-1">{{ modeLabel("order_cashier") }}</h2>
+            <p class="text-xs text-gray-400 font-bold">
+              {{ phoneNumberEnabled ? $t("cart.checkout_subtitle_cashier") : $t("cart.checkout_subtitle_cashier_no_phone") }}
+            </p>
+          </div>
+          <button
+            type="button"
+            @click="emit('close')"
+            :aria-label="$t('common.close') || 'إغلاق'"
+            class="w-9 h-9 flex items-center justify-center rounded-2xl bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors shrink-0 cursor-pointer"
+          >
+            <BaseIcon name="close" class="w-5 h-5" />
+          </button>
         </div>
 
         <form

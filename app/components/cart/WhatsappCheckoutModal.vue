@@ -14,9 +14,19 @@
       <div
         class="relative bg-white rounded-t-[2.5rem] sm:rounded-[2.5rem] w-full max-w-md shadow-2xl z-10 max-h-[95vh] flex flex-col overflow-hidden"
       >
-        <div class="px-8 pt-8 pb-4 border-b border-gray-50 sticky top-0 bg-white z-20">
-          <h2 id="whatsapp-checkout-heading" class="text-2xl font-black text-gray-800 mb-1">{{ modeLabel("checkout_title") }}</h2>
-          <p class="text-xs text-gray-400 font-bold">{{ modeLabel("checkout_subtitle_whatsapp") }}</p>
+        <div class="px-8 pt-7 pb-4 border-b border-gray-50 sticky top-0 bg-white z-20 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 id="whatsapp-checkout-heading" class="text-2xl font-black text-gray-800 mb-1">{{ modeLabel("checkout_title") }}</h2>
+            <p class="text-xs text-gray-400 font-bold">{{ modeLabel("checkout_subtitle_whatsapp") }}</p>
+          </div>
+          <button
+            type="button"
+            @click="emit('close')"
+            :aria-label="$t('common.close') || 'إغلاق'"
+            class="w-9 h-9 flex items-center justify-center rounded-2xl bg-gray-100 text-gray-500 hover:bg-gray-200 transition-colors shrink-0 cursor-pointer"
+          >
+            <BaseIcon name="close" class="w-5 h-5" />
+          </button>
         </div>
 
         <form
