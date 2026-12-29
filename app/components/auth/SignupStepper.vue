@@ -61,6 +61,17 @@
         :class="['bg-white', locale === 'ar' ? 'text-right' : 'text-left']"
       />
 
+      <!-- Honeypot trap for automated spam bots -->
+      <input
+        v-model="form.website"
+        type="text"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        class="sr-only"
+      />
+
       <BaseButton type="submit" variant="primary" size="lg" fullWidth>
         {{ $t("login.next_step") }}
       </BaseButton>
@@ -202,6 +213,13 @@
 </template>
 
 <script setup lang="ts">
+import {
+  normalizeSignupDigits,
+  validateSignupEmail,
+  validateSignupLabel,
+  validateSignupPhone,
+} from "~/utils/signupValidation";
+
 const { t, locale } = useI18n();
 
 defineProps<{
@@ -221,6 +239,7 @@ const emit = defineEmits<{
       whatsappOrderingEnabled: boolean;
       email: string;
       password: string;
+      website?: string;
     },
   ): void;
 }>();
@@ -236,6 +255,7 @@ const form = reactive({
   whatsappOrderingEnabled: true,
   email: "",
   password: "",
+  website: "",
 });
 
 const stepErrors = reactive({
@@ -288,19 +308,31 @@ const categoryPresets = computed(() => [
 ]);
 
 const goToStep2 = () => {
-  stepErrors.ownerName = form.ownerName.trim() ? "" : t("login.error_required");
-  stepErrors.businessName = form.businessName.trim()
-    ? ""
-    : t("login.error_business_name_required");
+  const ownerErr = validateSignupLabel(form.ownerName);
+  stepErrors.ownerName =
+    ownerErr === "required"
+      ? t("login.error_required")
+      : ownerErr === "fake"
+        ? t("login.error_name_fake")
+        : "";
 
-  const cleanPhone = form.whatsappNumber.replace(/[\s()-]/g, "");
-  if (!cleanPhone) {
-    stepErrors.whatsappNumber = t("login.error_required");
-  } else if (!/^\+?\d{10,15}$/.test(cleanPhone)) {
-    stepErrors.whatsappNumber = t("login.error_phone_invalid");
-  } else {
-    stepErrors.whatsappNumber = "";
-  }
+  const businessErr = validateSignupLabel(form.businessName);
+  stepErrors.businessName =
+    businessErr === "required"
+      ? t("login.error_business_name_required")
+      : businessErr === "fake"
+        ? t("login.error_business_fake")
+        : "";
+
+  const phoneErr = validateSignupPhone(form.whatsappNumber);
+  stepErrors.whatsappNumber =
+    phoneErr === "required"
+      ? t("login.error_required")
+      : phoneErr === "fake"
+        ? t("login.error_phone_fake")
+        : phoneErr === "invalid"
+          ? t("login.error_phone_invalid")
+          : "";
 
   if (
     !stepErrors.ownerName &&
@@ -313,10 +345,13 @@ const goToStep2 = () => {
 
 const submitAll = () => {
   const trimmedEmail = form.email.trim();
+  const emailErr = validateSignupEmail(trimmedEmail);
   stepErrors.email =
-    trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
-      ? t("login.error_email")
-      : "";
+    emailErr === "disposable"
+      ? t("login.error_email_disposable")
+      : emailErr === "invalid"
+        ? t("login.error_email")
+        : "";
   stepErrors.password =
     form.password.length >= 6 ? "" : t("login.error_password_min");
 
@@ -327,15 +362,16 @@ const submitAll = () => {
   );
 
   emit("submit", {
-    ownerName: form.ownerName.trim(),
-    businessName: form.businessName.trim(),
-    whatsappNumber: form.whatsappNumber.trim(),
+    ownerName: form.ownerName.trim().replace(/\s+/g, " "),
+    businessName: form.businessName.trim().replace(/\s+/g, " "),
+    whatsappNumber: normalizeSignupDigits(form.whatsappNumber).trim(),
     primaryColor: form.primaryColor,
     categories: chosenPreset?.categories || ["وجبات رئيسية", "مشروبات", "حلويات"],
     businessType: selectedPresetId.value === "services" ? "services" : "products",
     whatsappOrderingEnabled: form.whatsappOrderingEnabled,
     email: trimmedEmail,
     password: form.password,
+    website: form.website,
   });
 };
 </script>

@@ -684,7 +684,7 @@ const getStatusBadgeClass = (r: PlatformRestaurant) => {
   const s = props.getRestaurantStatus(r);
   if (s === "expired") return "bg-red-50 text-red-600 border border-red-200/70";
   if (s === "expiring") return "bg-amber-50 text-amber-700 border border-amber-200/70";
-  if (s === "free") return "bg-gray-100 text-gray-600";
+  if (s === "free") return "bg-emerald-50 text-emerald-700 border border-emerald-200/70";
   return "bg-emerald-50 text-emerald-700 border border-emerald-200/70";
 };
 
@@ -742,7 +742,7 @@ const copyText = async (key: string, text: string, successMessage: string) => {
 const getStatusText = (r: PlatformRestaurant) => {
   const s = props.getRestaurantStatus(r);
   if (s === "expired") return t("platform.status_expired");
-  if (s === "free" && !r.subscription_end_date) return t("plans.free_name");
+  if (s === "free" && !r.subscription_end_date) return t("platform.status_active");
   const exact = getExactSubscriptionRemaining(r.subscription_end_date, now.value);
   if (exact) return formatExactRemainingText(exact, locale.value, true);
   return t("platform.status_active");

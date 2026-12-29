@@ -3,9 +3,15 @@ import {
   buildTechnicalPhoneEmail,
   canonicalPhoneDigits,
   getPhoneSuffixPattern,
-  isValidPhoneInput,
+  normalizePhoneDigits,
   phonesMatch,
 } from "../../utils/phone";
+import {
+  validateSignupEmail,
+  validateSignupLabel,
+  validateSignupPhone,
+} from "../../../app/utils/signupValidation";
+import { checkRateLimit } from "../../utils/rateLimit";
 
 interface SignupBody {
   ownerName?: string;
@@ -17,17 +23,42 @@ interface SignupBody {
   whatsappOrderingEnabled?: boolean;
   email?: string;
   password?: string;
+  website?: string;
 }
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SIGNUP_RATE_LIMIT_MAX = 5;
+const SIGNUP_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 
 export default defineEventHandler(async (event) => {
   try {
+    const clientIp =
+      getRequestIP(event, { xForwardedFor: true }) || "unknown";
+    const limitResult = checkRateLimit(
+      `signup:${clientIp}`,
+      SIGNUP_RATE_LIMIT_MAX,
+      SIGNUP_RATE_LIMIT_WINDOW_MS,
+    );
+    if (!limitResult.allowed) {
+      throw createError({
+        statusCode: 429,
+        message: "تم إرسال محاولات تسجيل كثيرة، يرجى المحاولة بعد قليل",
+      });
+    }
+
     const body = (await readBody<SignupBody>(event)) || {};
 
-    const ownerName = String(body.ownerName || "").trim();
-    const businessName = String(body.businessName || "").trim();
-    const whatsappNumber = String(body.whatsappNumber || "").trim();
+    // Reject automated bots that fill the hidden honeypot input
+    if (String(body.website || "").trim()) {
+      throw createError({
+        statusCode: 400,
+        message: "تعذر إتمام التسجيل، يرجى المحاولة يدوياً",
+      });
+    }
+
+    const ownerName = String(body.ownerName || "").trim().replace(/\s+/g, " ");
+    const businessName = String(body.businessName || "").trim().replace(/\s+/g, " ");
+    const rawWhatsappInput = normalizePhoneDigits(String(body.whatsappNumber || ""));
+    const whatsappNumber = canonicalPhoneDigits(rawWhatsappInput);
     const rawEmail = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const primaryColor = String(body.primaryColor || "#ea580c").trim();
@@ -39,24 +70,47 @@ export default defineEventHandler(async (event) => {
         ? body.whatsappOrderingEnabled
         : true;
 
-    if (!ownerName || !businessName) {
+    const ownerErr = validateSignupLabel(ownerName);
+    if (ownerErr) {
       throw createError({
         statusCode: 400,
-        message: "الاسم واسم المطعم مطلوبان",
+        message:
+          ownerErr === "required"
+            ? "اسم صاحب المشروع مطلوب"
+            : "يرجى إدخال اسم حقيقي لصاحب المشروع",
       });
     }
 
-    if (!isValidPhoneInput(whatsappNumber)) {
+    const businessErr = validateSignupLabel(businessName);
+    if (businessErr) {
       throw createError({
         statusCode: 400,
-        message: "يرجى إدخال رقم هاتف / واتساب صحيح",
+        message:
+          businessErr === "required"
+            ? "اسم المشروع مطلوب"
+            : "يرجى إدخال اسم حقيقي للمشروع",
       });
     }
 
-    if (rawEmail && !EMAIL_REGEX.test(rawEmail)) {
+    const phoneErr = validateSignupPhone(rawWhatsappInput);
+    if (phoneErr) {
       throw createError({
         statusCode: 400,
-        message: "البريد الإلكتروني غير صالح",
+        message:
+          phoneErr === "fake"
+            ? "يرجى إدخال رقم هاتف / واتساب حقيقي وليس رقماً تجريبياً"
+            : "يرجى إدخال رقم هاتف / واتساب صحيح",
+      });
+    }
+
+    const emailErr = validateSignupEmail(rawEmail);
+    if (emailErr) {
+      throw createError({
+        statusCode: 400,
+        message:
+          emailErr === "disposable"
+            ? "يرجى إدخال بريد إلكتروني حقيقي (أو ترك الخانة فارغة)"
+            : "البريد الإلكتروني غير صالح",
       });
     }
 

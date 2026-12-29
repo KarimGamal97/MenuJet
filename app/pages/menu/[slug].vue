@@ -288,13 +288,25 @@
           </div>
         </section>
 
-        <!-- 3. No Results -->
-        <div v-else key="items-empty" class="text-center py-5 pb-32">
-          <div class="mb-4 flex justify-center">
-            <BaseIcon name="boxes" class="w-16 h-16 opacity-20" />
+        <!-- 3. No Results / Empty Menu -->
+        <div v-else key="items-empty" class="text-center py-14 pb-32 px-4">
+          <div class="w-16 h-16 rounded-2xl bg-gray-100 border border-gray-200/70 text-gray-400 flex items-center justify-center mx-auto mb-4">
+            <BaseIcon :name="searchQuery ? 'search' : 'boxes'" class="w-8 h-8" />
           </div>
-          <p class="text-gray-400 text-lg font-bold">
-            {{ $t("menu.no_items") }}
+          <p class="text-gray-600 text-base sm:text-lg font-black">
+            {{
+              searchQuery
+                ? $t("menu.no_search_results")
+                : !hasAnyMenuItems && categories.length === 0
+                  ? $t("menu.empty_catalog")
+                  : $t("menu.no_items")
+            }}
+          </p>
+          <p
+            v-if="!hasAnyMenuItems"
+            class="text-xs sm:text-sm font-medium text-gray-400 mt-1.5 max-w-xs mx-auto leading-relaxed"
+          >
+            {{ $t("menu.empty_catalog_desc") }}
           </p>
         </div>
       </main>

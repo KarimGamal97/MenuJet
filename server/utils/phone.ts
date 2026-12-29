@@ -1,12 +1,24 @@
+import {
+  normalizeSignupDigits,
+  validateSignupPhone,
+} from "../../app/utils/signupValidation";
+
 export function normalizePhoneDigits(raw: string): string {
-  return String(raw || "").replace(/\D/g, "");
+  return normalizeSignupDigits(raw).replace(/\D/g, "");
 }
 
 export function canonicalPhoneDigits(raw: string): string {
-  const digits = normalizePhoneDigits(raw);
-  // Treat +2010xxxxxxxx / 2010xxxxxxxx and 010xxxxxxxx identically
-  if (digits.startsWith("20") && digits.length === 12) {
-    return digits.slice(1);
+  let digits = normalizePhoneDigits(raw);
+  if (digits.startsWith("00")) {
+    digits = digits.slice(2);
+  }
+  // Treat +20010xxxxxxxx / 0020010xxxxxxxx identically to 010xxxxxxxx
+  if (/^2001[0125]\d{8}$/.test(digits)) {
+    return digits.slice(2);
+  }
+  // Treat +2010xxxxxxxx / 002010xxxxxxxx / 2010xxxxxxxx identically to 010xxxxxxxx
+  if (/^201[0125]\d{8}$/.test(digits)) {
+    return `0${digits.slice(2)}`;
   }
   return digits;
 }
@@ -27,8 +39,7 @@ export function buildTechnicalPhoneEmail(rawPhone: string): string {
 }
 
 export function isValidPhoneInput(raw: string): boolean {
-  const cleaned = String(raw || "").replace(/[\s()-]/g, "");
-  return /^\+?\d{10,15}$/.test(cleaned);
+  return validateSignupPhone(raw) === null;
 }
 
 export function getPhoneSuffixPattern(raw: string): string {

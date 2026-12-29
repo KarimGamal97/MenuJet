@@ -169,19 +169,23 @@ export function usePublicMenuBrowser({ restaurant }: PublicMenuBrowserOptions) {
   };
 
   watch(
-    () => restaurant.value?.categories,
-    (newCats) => {
-      if (newCats && newCats.length > 0) {
+    () => restaurant.value,
+    (rest) => {
+      if (!rest) return;
+      const newCats = rest.categories || [];
+      if (newCats.length > 0) {
         if (!activeCategory.value || !newCats.includes(activeCategory.value)) {
           activeCategory.value = newCats[0];
         }
-        isInitialLoading.value = false;
         nextTick(() => {
           checkCategoryScroll();
           setTimeout(checkCategoryScroll, 100);
           setTimeout(checkCategoryScroll, 300);
         });
+      } else {
+        activeCategory.value = "";
       }
+      isInitialLoading.value = false;
     },
     { immediate: true },
   );
