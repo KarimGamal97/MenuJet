@@ -38,6 +38,7 @@
           <input
             v-model="form.announcement_text"
             type="text"
+            dir="auto"
             :placeholder="$t('admin.announcement_placeholder')"
             class="w-full px-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-800 outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all"
           />

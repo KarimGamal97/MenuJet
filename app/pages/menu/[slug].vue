@@ -220,23 +220,23 @@
         >
           <div class="w-full overflow-hidden whitespace-nowrap flex items-center" dir="ltr">
             <div class="animate-marquee-scroll font-bold text-xs sm:text-sm text-white flex items-center shrink-0">
-              <span class="px-6">{{ restaurant.announcement_text }}</span>
+              <span dir="auto" class="px-6 [unicode-bidi:isolate]">{{ restaurant.announcement_text }}</span>
               <span class="opacity-60 text-xs">✦</span>
-              <span class="px-6">{{ restaurant.announcement_text }}</span>
+              <span dir="auto" class="px-6 [unicode-bidi:isolate]">{{ restaurant.announcement_text }}</span>
               <span class="opacity-60 text-xs">✦</span>
-              <span class="px-6">{{ restaurant.announcement_text }}</span>
+              <span dir="auto" class="px-6 [unicode-bidi:isolate]">{{ restaurant.announcement_text }}</span>
               <span class="opacity-60 text-xs">✦</span>
-              <span class="px-6">{{ restaurant.announcement_text }}</span>
+              <span dir="auto" class="px-6 [unicode-bidi:isolate]">{{ restaurant.announcement_text }}</span>
               <span class="opacity-60 text-xs">✦</span>
             </div>
             <div class="animate-marquee-scroll font-bold text-xs sm:text-sm text-white flex items-center shrink-0" aria-hidden="true">
-              <span class="px-6">{{ restaurant.announcement_text }}</span>
+              <span dir="auto" class="px-6 [unicode-bidi:isolate]">{{ restaurant.announcement_text }}</span>
               <span class="opacity-60 text-xs">✦</span>
-              <span class="px-6">{{ restaurant.announcement_text }}</span>
+              <span dir="auto" class="px-6 [unicode-bidi:isolate]">{{ restaurant.announcement_text }}</span>
               <span class="opacity-60 text-xs">✦</span>
-              <span class="px-6">{{ restaurant.announcement_text }}</span>
+              <span dir="auto" class="px-6 [unicode-bidi:isolate]">{{ restaurant.announcement_text }}</span>
               <span class="opacity-60 text-xs">✦</span>
-              <span class="px-6">{{ restaurant.announcement_text }}</span>
+              <span dir="auto" class="px-6 [unicode-bidi:isolate]">{{ restaurant.announcement_text }}</span>
               <span class="opacity-60 text-xs">✦</span>
             </div>
           </div>
