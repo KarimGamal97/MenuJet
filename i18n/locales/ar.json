@@ -285,7 +285,8 @@
     "menu_color_label": "لون المنيو الرئيسي",
     "order_mode_label": "نظام الطلب في المنيو",
     "mode_orders": "استقبال الطلبات",
-    "mode_browse": "عرض الأسعار فقط"
+    "mode_browse": "عرض الأسعار فقط",
+    "error_service_unavailable": "الخدمة تواجه ضغطاً مؤقتاً، يرجى المحاولة بعد لحظات"
   },
   "admin": {
     "dashboard": "الرئيسية",

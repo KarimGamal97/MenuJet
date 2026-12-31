@@ -14,6 +14,28 @@ interface LoginBody {
 }
 
 const GENERIC_AUTH_ERROR = "بيانات الدخول غير صحيحة";
+const SERVICE_UNAVAILABLE_ERROR = "الخدمة تواجه ضغطاً مؤقتاً، يرجى المحاولة بعد لحظات";
+
+function isUpstreamAuthFailure(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { status?: number; statusCode?: number; message?: string };
+  const code = Number(e.status || e.statusCode || 0);
+  if (code >= 500) return true;
+  const msg = String(e.message || "").toLowerCase();
+  return [
+    "fetch",
+    "timeout",
+    "network",
+    "<!doctype",
+    "522",
+    "525",
+    "502",
+    "503",
+    "504",
+    "econnreset",
+    "etimedout",
+  ].some((token) => msg.includes(token));
+}
 
 async function resolveAuthEmail(
   adminClient: ReturnType<typeof serverSupabaseServiceRole>,
@@ -85,6 +107,12 @@ export default defineEventHandler(async (event) => {
     });
 
     if (error || !data?.session) {
+      if (isUpstreamAuthFailure(error)) {
+        throw createError({
+          statusCode: 503,
+          message: SERVICE_UNAVAILABLE_ERROR,
+        });
+      }
       throw createError({
         statusCode: 401,
         message: GENERIC_AUTH_ERROR,
@@ -97,6 +125,12 @@ export default defineEventHandler(async (event) => {
       user_id: data.user?.id || null,
     };
   } catch (error: any) {
+    if (isUpstreamAuthFailure(error)) {
+      throw createError({
+        statusCode: 503,
+        message: SERVICE_UNAVAILABLE_ERROR,
+      });
+    }
     throw createError({
       statusCode: error.statusCode || 401,
       message: error.message || GENERIC_AUTH_ERROR,

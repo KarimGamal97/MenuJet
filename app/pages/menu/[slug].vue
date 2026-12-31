@@ -540,20 +540,12 @@ const {
       return buildDemoRestaurant(currentSlug, locale.value);
     }
 
-    const { data: profile, error: pError } = await client
-      .from("profiles")
-      .select("*, plans(*)")
-      .eq("slug", currentSlug)
-      .single();
+    const data = await $fetch(`/api/public/menu/${encodeURIComponent(currentSlug)}`);
 
-    if (pError) throw pError;
-
-    const { data: items } = await client
-      .from("menu_items")
-      .select("*")
-      .eq("user_id", profile.user_id);
-
-    return { ...profile, menu_items: sortMenuItems(items || []) };
+    return {
+      ...data,
+      menu_items: sortMenuItems(data?.menu_items || []),
+    };
   },
   { watch: [locale] },
 );

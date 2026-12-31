@@ -285,7 +285,8 @@
     "menu_color_label": "Primary Menu Color",
     "order_mode_label": "Menu Ordering Mode",
     "mode_orders": "Accept Orders",
-    "mode_browse": "Browse Only"
+    "mode_browse": "Browse Only",
+    "error_service_unavailable": "The service is temporarily busy. Please try again in a moment."
   },
   "admin": {
     "dashboard": "Dashboard",

@@ -288,7 +288,12 @@ const onSubmit = handleSubmit(async (values) => {
     await signInAndRedirect(values.identifier, values.password);
     $toast.success(t("login.success"));
   } catch (err) {
-    $toast.error(t("login.error_credentials"));
+    const status = Number(err?.statusCode || err?.data?.statusCode || 0);
+    if (status >= 500) {
+      $toast.error(err?.data?.message || t("login.error_service_unavailable"));
+    } else {
+      $toast.error(t("login.error_credentials"));
+    }
   } finally {
     loading.value = false;
   }
