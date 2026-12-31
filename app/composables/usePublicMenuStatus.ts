@@ -234,7 +234,10 @@ export function usePublicMenuStatus({
 
     if (import.meta.client) {
       const slug = String(route.params.slug || "").trim();
-      const visitSource = route.query.source === "qr" ? "qr" : "direct";
+      const rawSource = Array.isArray(route.query.source)
+        ? route.query.source[0]
+        : route.query.source;
+      const visitSource = String(rawSource || "").trim().toLowerCase() === "qr" ? "qr" : "direct";
       const trackVisitOnce = () => {
         if (
           !slug ||

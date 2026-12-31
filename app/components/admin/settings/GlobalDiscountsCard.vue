@@ -207,6 +207,41 @@
               </button>
             </div>
           </div>
+
+          <!-- Row 5: Mutually Exclusive Offer Categories -->
+          <div v-if="categoriesList.length > 0" class="space-y-2 pt-2 border-t border-gray-100">
+            <div>
+              <label class="text-[11px] font-bold text-gray-600 block px-0.5">
+                {{ $t('admin.global_discounts_exclusive_cats') }}
+              </label>
+              <p class="text-[10px] font-medium text-gray-400 px-0.5 mt-0.5">
+                {{ $t('admin.global_discounts_exclusive_cats_hint') }}
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button
+                v-for="cat in categoriesList"
+                :key="`excl-${cat}`"
+                type="button"
+                @click="toggleExclusiveCategory(rule, cat)"
+                :class="[
+                  'px-3 py-1 rounded-xl text-[11px] font-black border transition-all cursor-pointer',
+                  isCategoryExclusive(rule, cat)
+                    ? 'bg-amber-50 border-amber-300 text-amber-800'
+                    : 'bg-gray-50 border-gray-200 text-gray-700 hover:border-amber-300',
+                ]"
+              >
+                {{ cat }}
+              </button>
+            </div>
+            <BaseToggle
+              v-if="Array.isArray(rule.exclusive_categories) && rule.exclusive_categories.length > 0"
+              :modelValue="rule.exclusive_requires_other_item !== false"
+              @update:modelValue="rule.exclusive_requires_other_item = $event"
+              :label="$t('admin.global_discounts_exclusive_requires_other')"
+              class="!bg-amber-50/50 !border-amber-200/70"
+            />
+          </div>
         </div>
 
         <BaseButton
@@ -270,6 +305,8 @@ const addRule = () => {
     daily_end_time: '',
     timezone: 'Africa/Cairo',
     excluded_categories: [],
+    exclusive_categories: [],
+    exclusive_requires_other_item: true,
   })
 }
 
@@ -294,6 +331,24 @@ const toggleExcludedCategory = (rule: MenuDiscountRule, cat: string) => {
     rule.excluded_categories.splice(idx, 1)
   } else {
     rule.excluded_categories.push(cat)
+  }
+}
+
+const isCategoryExclusive = (rule: MenuDiscountRule, cat: string) =>
+  Array.isArray(rule.exclusive_categories) && rule.exclusive_categories.includes(cat)
+
+const toggleExclusiveCategory = (rule: MenuDiscountRule, cat: string) => {
+  if (!Array.isArray(rule.exclusive_categories)) {
+    rule.exclusive_categories = []
+  }
+  const idx = rule.exclusive_categories.indexOf(cat)
+  if (idx >= 0) {
+    rule.exclusive_categories.splice(idx, 1)
+  } else {
+    if (rule.exclusive_categories.length === 0 && rule.exclusive_requires_other_item === undefined) {
+      rule.exclusive_requires_other_item = true
+    }
+    rule.exclusive_categories.push(cat)
   }
 }
 

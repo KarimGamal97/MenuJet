@@ -209,18 +209,17 @@ export function useDashboardCharts(
 
     try {
       if (isVisits) {
-        trendChartInstance = new Chart(canvas, {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [
+        const hasQrScans = daysData.value.some((d) => d.qrScansCount > 0)
+        const barThickness = selectedPeriod.value > 14 ? 14 : 26
+        const datasets = hasQrScans
+          ? [
               {
                 label: 'مسح QR',
                 data: daysData.value.map((d) => d.qrScansCount),
                 backgroundColor: '#7C3AED',
                 borderRadius: 6,
                 borderSkipped: false,
-                maxBarThickness: selectedPeriod.value > 14 ? 14 : 26,
+                maxBarThickness: barThickness,
               },
               {
                 label: 'روابط مباشرة',
@@ -228,16 +227,32 @@ export function useDashboardCharts(
                 backgroundColor: '#DDD6FE',
                 borderRadius: 6,
                 borderSkipped: false,
-                maxBarThickness: selectedPeriod.value > 14 ? 14 : 26,
+                maxBarThickness: barThickness,
               },
-            ],
+            ]
+          : [
+              {
+                label: 'إجمالي الزيارات',
+                data: daysData.value.map((d) => d.directVisitsCount + d.qrScansCount),
+                backgroundColor: '#7C3AED',
+                borderRadius: 6,
+                borderSkipped: false,
+                maxBarThickness: barThickness,
+              },
+            ]
+
+        trendChartInstance = new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets,
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
               legend: {
-                display: true,
+                display: hasQrScans,
                 position: 'top',
                 labels: {
                   font: { family: 'IBM Plex Sans Arabic, sans-serif', size: 11, weight: 'bold' },
@@ -248,7 +263,7 @@ export function useDashboardCharts(
                 ...baseTooltip,
                 callbacks: {
                   title: formatTooltipTitle,
-                  label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} زيارة`,
+                  label: (ctx) => `${ctx.dataset.label}: ${(ctx.parsed.y ?? 0).toLocaleString()} زيارة`,
                 },
               },
             },
@@ -257,7 +272,7 @@ export function useDashboardCharts(
                 stacked: true,
                 beginAtZero: true,
                 ticks: {
-                  stepSize: 1,
+                  precision: 0,
                   font: { family: 'IBM Plex Sans Arabic, sans-serif', size: 11 },
                   color: '#9CA3AF',
                 },

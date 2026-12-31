@@ -30,6 +30,8 @@ export interface MenuDiscountRule {
   daily_end_time?: string | null;
   timezone?: string | null;
   excluded_categories?: string[];
+  exclusive_categories?: string[];
+  exclusive_requires_other_item?: boolean;
 }
 
 export interface OrderItem {

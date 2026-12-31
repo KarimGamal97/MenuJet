@@ -71,6 +71,39 @@
         </div>
 
         <div class="px-6 py-5 border-t border-gray-100 space-y-3">
+          <template v-if="cart.length > 0">
+            <div
+              v-if="cartOfferState.isCheckoutBlocked"
+              class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2"
+            >
+              <p class="text-xs font-bold text-amber-900 leading-relaxed">
+                {{
+                  $t("cart.exclusive_requires_other_item_banner", {
+                    categories: cartOfferState.missingOtherItemCategories.join("، "),
+                  })
+                }}
+              </p>
+              <button
+                type="button"
+                @click="handleCloseCart"
+                class="w-full py-2 rounded-xl bg-amber-600 text-white text-xs font-black hover:bg-amber-700 transition-colors cursor-pointer"
+              >
+                {{ $t("cart.browse_menu_to_add") }}
+              </button>
+            </div>
+            <div
+              v-else-if="cartOfferState.isDiscountSuspended"
+              class="bg-amber-50/80 border border-amber-200/80 text-amber-900 rounded-2xl px-3.5 py-2.5 text-xs font-bold leading-relaxed"
+            >
+              {{
+                $t("cart.exclusive_discount_suspended_banner", {
+                  categories: cartOfferState.activeExclusiveCategories.join("، "),
+                  percent: Math.round(cartOfferState.suspendedDiscountPercent),
+                })
+              }}
+            </div>
+          </template>
+
           <div class="flex justify-between items-center mb-2">
             <span class="text-gray-500 font-bold">{{ $t("common.total") }}</span>
             <span class="text-orange-600 font-black text-xl"
@@ -82,8 +115,9 @@
             <button
               v-if="whatsappOrderingEnabled !== false"
               @click="openWhatsappCheckout"
+              :disabled="cartOfferState.isCheckoutBlocked"
               :class="[
-                'flex items-center justify-center gap-2 py-4 bg-white text-green-600 border border-gray-300 rounded-2xl font-black shadow-sm hover:shadow-md transition-all active:scale-95',
+                'flex items-center justify-center gap-2 py-4 bg-white text-green-600 border border-gray-300 rounded-2xl font-black shadow-sm hover:shadow-md transition-all active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100',
                 cashierOrderingEnabled !== false ? 'flex-1 text-[12px]' : 'w-full text-sm'
               ]"
             >
@@ -94,9 +128,9 @@
             <button
               v-if="cashierOrderingEnabled !== false"
               @click="openCashierCheckout"
-              :disabled="isSubmitting"
+              :disabled="isSubmitting || cartOfferState.isCheckoutBlocked"
               :class="[
-                'flex items-center justify-center py-4 bg-gray-900 text-white rounded-2xl font-black disabled:opacity-50 transition-all active:scale-95',
+                'flex items-center justify-center py-4 bg-gray-900 text-white rounded-2xl font-black disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95',
                 whatsappOrderingEnabled !== false ? 'flex-1 text-[12px]' : 'w-full text-sm'
               ]"
             >
@@ -221,6 +255,7 @@ const {
   clearCart,
   editingOrder,
   cancelEditingOrder,
+  cartOfferState,
   handleCloseCart,
   showCashierModal,
   showWhatsappCheckout,

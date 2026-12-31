@@ -1,4 +1,6 @@
 // app/composables/useCart.ts
+import type { MenuDiscountRule } from "~/types";
+
 const CART_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 export const useCart = () => {
@@ -6,6 +8,7 @@ export const useCart = () => {
   const cart = useState<any[]>("cart", () => []);
   const activeCartSlug = useState<string>("cartRestaurantSlug", () => "");
   const editingOrder = useState<any | null>("editingOrder", () => null);
+  const activeDiscountRules = useState<MenuDiscountRule[]>("cartActiveDiscountRules", () => []);
 
   const getStorageKey = (slug: string) => `menujet_cart_${slug}`;
 
@@ -15,6 +18,84 @@ export const useCart = () => {
       ? item.selectedExtras.map((e: any) => e.name).sort().join("+")
       : "noextras";
     return `${item.id}-${item.size || "default"}-${extrasKey}-${item.notes || "none"}`;
+  };
+
+  const cartOfferState = computed(() => {
+    const suspendedRuleIds: string[] = [];
+    const activeExclusiveSet = new Set<string>();
+    const missingOtherSet = new Set<string>();
+    let suspendedDiscountPercent = 0;
+    let requiresOtherItem = false;
+
+    for (const rule of activeDiscountRules.value) {
+      const exclCats = Array.isArray(rule?.exclusive_categories)
+        ? rule.exclusive_categories.filter(Boolean)
+        : [];
+      if (exclCats.length === 0) continue;
+
+      const matchedCats = exclCats.filter((cat) =>
+        cart.value.some((item: any) => item?.category === cat),
+      );
+      if (matchedCats.length === 0) continue;
+
+      suspendedRuleIds.push(String(rule.id));
+      const pct = Number(rule.percent || 0);
+      if (pct > suspendedDiscountPercent) {
+        suspendedDiscountPercent = pct;
+      }
+      for (const cat of matchedCats) {
+        activeExclusiveSet.add(cat);
+      }
+
+      if (rule.exclusive_requires_other_item !== false) {
+        const hasNonExclusiveItem = cart.value.some(
+          (item: any) => !exclCats.includes(String(item?.category || "")),
+        );
+        if (!hasNonExclusiveItem) {
+          requiresOtherItem = true;
+          for (const cat of matchedCats) {
+            missingOtherSet.add(cat);
+          }
+        }
+      }
+    }
+
+    return {
+      suspendedRuleIds,
+      suspendedDiscountPercent,
+      activeExclusiveCategories: [...activeExclusiveSet],
+      isDiscountSuspended: suspendedRuleIds.length > 0,
+      requiresOtherItem,
+      missingOtherItemCategories: [...missingOtherSet],
+      isCheckoutBlocked: requiresOtherItem,
+    };
+  });
+
+  const syncCartPricing = () => {
+    if (editingOrder.value) return;
+    const suspendedSet = new Set(cartOfferState.value.suspendedRuleIds);
+
+    for (const i of cart.value) {
+      if (
+        i?.globalDiscountApplied &&
+        i?.globalDiscountRuleId &&
+        Number.isFinite(Number(i.regularBasePrice)) &&
+        Number.isFinite(Number(i.discountedBasePrice))
+      ) {
+        const extrasTotal = Array.isArray(i.selectedExtras)
+          ? i.selectedExtras.reduce((acc: number, e: any) => acc + (Number(e?.price) || 0), 0)
+          : 0;
+        if (suspendedSet.has(String(i.globalDiscountRuleId))) {
+          i.basePrice = Number(i.regularBasePrice);
+          i.price = Number(i.regularBasePrice) + extrasTotal;
+          i.globalDiscountSuspended = true;
+        } else {
+          i.basePrice = Number(i.discountedBasePrice);
+          i.price = Number(i.discountedBasePrice) + extrasTotal;
+          i.globalDiscountSuspended = false;
+        }
+      }
+    }
   };
 
   const persistCart = () => {
@@ -33,6 +114,14 @@ export const useCart = () => {
         }),
       );
     } catch {}
+  };
+
+  const setActiveDiscountRules = (rules: MenuDiscountRule[]) => {
+    activeDiscountRules.value = Array.isArray(rules) ? rules : [];
+    syncCartPricing();
+    if (cart.value.length > 0) {
+      persistCart();
+    }
   };
 
   const initCartForRestaurant = (slug: string): boolean => {
@@ -61,6 +150,8 @@ export const useCart = () => {
         ...i,
         cartId: i.cartId || generateCartId(i),
       }));
+      syncCartPricing();
+      persistCart();
       return true;
     } catch {
       cart.value = [];
@@ -76,6 +167,7 @@ export const useCart = () => {
     } else {
       cart.value.push({ ...item, quantity: 1 });
     }
+    syncCartPricing();
     persistCart();
   };
 
@@ -85,6 +177,7 @@ export const useCart = () => {
     );
     if (item) {
       item.quantity++;
+      syncCartPricing();
       persistCart();
     }
   };
@@ -101,6 +194,7 @@ export const useCart = () => {
           return i.id !== idOrCartId;
         });
       }
+      syncCartPricing();
       persistCart();
     }
   };
@@ -110,6 +204,7 @@ export const useCart = () => {
       if (i.cartId) return i.cartId !== idOrCartId;
       return i.id !== idOrCartId;
     });
+    syncCartPricing();
     persistCart();
   };
 
@@ -138,6 +233,7 @@ export const useCart = () => {
       ...i,
       cartId: i.cartId || generateCartId(i),
     }));
+    syncCartPricing();
     persistCart();
   };
 
@@ -153,6 +249,9 @@ export const useCart = () => {
   return {
     cart,
     editingOrder,
+    activeDiscountRules,
+    setActiveDiscountRules,
+    cartOfferState,
     initCartForRestaurant,
     startEditingOrder,
     cancelEditingOrder,

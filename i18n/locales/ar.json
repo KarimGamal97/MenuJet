@@ -639,7 +639,10 @@
     "print_table_stand": "طباعة ستاند الطاولة",
     "slug_change_whatsapp_msg": "مرحباً، أريد طلب تغيير رابط المنيو لمطعم: {name}",
     "logo_size_error": "حجم الصورة كبير جداً، الحد الأقصى هو 5 ميجا",
-    "platform": "لوحة المنصة"
+    "platform": "لوحة المنصة",
+    "global_discounts_exclusive_cats": "أقسام العرض البديل (تلغي الخصم عن الطلب بالكامل)",
+    "global_discounts_exclusive_cats_hint": "لو العميل أضاف صنف من هذه الأقسام (مثل كومبو)، يُلغى الخصم العام عن باقي الأصناف في السلة تلقائياً.",
+    "global_discounts_exclusive_requires_other": "يشترط وجود صنف آخر من المنيو مع العرض البديل (يمنع طلبه بمفرده)"
   },
   "platform": {
     "title": "إدارة عملاء المنصة",
@@ -843,7 +846,11 @@
     "open_instapay": "إرسال",
     "summary_subtotal": "قيمة الطلب",
     "summary_delivery": "التوصيل",
-    "summary_final_total": "الإجمالي النهائي"
+    "summary_final_total": "الإجمالي النهائي",
+    "exclusive_requires_other_item_banner": "لطلب «{categories}»، يُرجى إضافة صنف آخر من المنيو مع الطلب.",
+    "exclusive_requires_other_item_toast": "يرجى إضافة صنف آخر من المنيو بجانب «{categories}» لإتمام الطلب",
+    "exclusive_discount_suspended_banner": "تم تفعيل عرض «{categories}» — تم احتساب باقي الأصناف بالسعر الأصلي لأن خصم {percent}% لا يُجمع مع هذا العرض.",
+    "browse_menu_to_add": "تصفح المنيو لإضافة صنف"
   },
   "history": {
     "title": "طلباتك السابقة",
@@ -904,7 +911,10 @@
     "closed_hours_msg": "عذراً، المكان مغلق حالياً. يرجى المحاولة خلال مواعيد العمل:",
     "time_am": "ص",
     "time_pm": "م",
-    "view_cart_btn": "عرض السلة"
+    "view_cart_btn": "عرض السلة",
+    "exclusive_offer_requires_item_notice": "عرض بديل: يُطلب مع صنف آخر من المنيو ولا يُجمع مع خصم {percent}%.",
+    "exclusive_offer_no_stack_notice": "عرض بديل: لا يُجمع مع خصم {percent}% على باقي أصناف الطلب.",
+    "exclusive_cart_regular_price_notice": "سيُضاف للسلة بالسعر الأصلي ({price} ج.م) لأن سلتك تحتوي على عرض «{categories}»."
   },
   "nav": {
     "demos": "نماذج",

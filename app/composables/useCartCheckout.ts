@@ -50,6 +50,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     clearCart,
     editingOrder,
     cancelEditingOrder,
+    cartOfferState,
   } = useCart()
   const { addOrder, updateHistoryOrder } = useOrderHistory()
   const { $toast } = useNuxtApp()
@@ -504,8 +505,21 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     return (lastOrders?.[0]?.order_number || 0) + 1
   }
 
+  const ensureOfferRulesAllowCheckout = (): boolean => {
+    if (cartOfferState.value.isCheckoutBlocked) {
+      $toast?.error(
+        t('cart.exclusive_requires_other_item_toast', {
+          categories: cartOfferState.value.missingOtherItemCategories.join('، '),
+        })
+      )
+      return false
+    }
+    return true
+  }
+
   const openCashierCheckout = () => {
     if (cart.value.length === 0 || isSubmitting.value) return
+    if (!ensureOfferRulesAllowCheckout()) return
     errors.value.cashierPhone = ''
     errors.value.tableNumber = ''
     errors.value.queueNumber = ''
@@ -523,6 +537,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
 
   const placeCashierOrder = async () => {
     if (cart.value.length === 0 || isSubmitting.value) return
+    if (!ensureOfferRulesAllowCheckout()) return
 
     errors.value.cashierPhone = ''
     errors.value.tableNumber = ''
@@ -699,6 +714,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
   }
 
   const openWhatsappCheckout = () => {
+    if (!ensureOfferRulesAllowCheckout()) return
     errors.value = { ...errors.value, name: '', phone: '', deliveryArea: '', addressDetail: '' }
     showWhatsappCheckout.value = true
   }
@@ -764,6 +780,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
   })
 
   const handleWhatsappOrderFinal = async () => {
+    if (!ensureOfferRulesAllowCheckout()) return
     errors.value = { ...errors.value, name: '', phone: '', deliveryArea: '', addressDetail: '' }
     let hasError = false
 
@@ -1003,6 +1020,7 @@ export function useCartCheckout(props: CheckoutProps, onClose: () => void) {
     clearCart,
     editingOrder,
     cancelEditingOrder,
+    cartOfferState,
     handleCloseCart,
     showCashierModal,
     showWhatsappCheckout,

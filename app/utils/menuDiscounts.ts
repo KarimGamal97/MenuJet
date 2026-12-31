@@ -72,6 +72,38 @@ export function getDiscountRuleStatus(
   return isDiscountRuleActive(rule, nowMs) ? "active" : "scheduled";
 }
 
+export function getActiveDiscountRules(
+  rules: MenuDiscountRule[] | null | undefined,
+  nowMs: number,
+): MenuDiscountRule[] {
+  if (!Array.isArray(rules) || rules.length === 0) return [];
+  return rules.filter((rule) => isDiscountRuleActive(rule, nowMs));
+}
+
+export function getExclusiveRuleForCategory(
+  rules: MenuDiscountRule[] | null | undefined,
+  category: string | null | undefined,
+): MenuDiscountRule | null {
+  if (!Array.isArray(rules) || rules.length === 0 || !category) return null;
+  let bestRule: MenuDiscountRule | null = null;
+  let bestPercent = 0;
+
+  for (const rule of rules) {
+    if (
+      Array.isArray(rule.exclusive_categories) &&
+      rule.exclusive_categories.includes(category)
+    ) {
+      const pct = Number(rule.percent || 0);
+      if (pct >= bestPercent) {
+        bestPercent = pct;
+        bestRule = rule;
+      }
+    }
+  }
+
+  return bestRule;
+}
+
 export function getActiveDiscountForCategory(
   rules: MenuDiscountRule[] | null | undefined,
   category: string | null | undefined,
@@ -84,7 +116,10 @@ export function getActiveDiscountForCategory(
 
   for (const rule of rules) {
     if (!isDiscountRuleActive(rule, nowMs)) continue;
-    if (Array.isArray(rule.excluded_categories) && rule.excluded_categories.includes(cat)) {
+    if (
+      (Array.isArray(rule.excluded_categories) && rule.excluded_categories.includes(cat)) ||
+      (Array.isArray(rule.exclusive_categories) && rule.exclusive_categories.includes(cat))
+    ) {
       continue;
     }
     const pct = Number(rule.percent || 0);
@@ -120,6 +155,7 @@ export function applyGlobalDiscountToItem<T extends Record<string, unknown>>(
 
   let originalPrices: Record<string, number> | null = null;
   let discountedPrices: Record<string, number> | null = null;
+  let preGlobalPrices: Record<string, number> | null = null;
   let cardOldPrice = basePrice;
   let cardNewPrice = roundDiscount(basePrice);
 
@@ -127,6 +163,7 @@ export function applyGlobalDiscountToItem<T extends Record<string, unknown>>(
   if (rawPrices && typeof rawPrices === "object" && !Array.isArray(rawPrices)) {
     const origMap: Record<string, number> = {};
     const discMap: Record<string, number> = {};
+    const preGlobalMap: Record<string, number> = {};
     const origNums: number[] = [];
     const discNums: number[] = [];
 
@@ -134,6 +171,7 @@ export function applyGlobalDiscountToItem<T extends Record<string, unknown>>(
       const num = Number(rawVal);
       if (Number.isFinite(num) && num > 0) {
         origMap[key] = num;
+        preGlobalMap[key] = num;
         const dNum = roundDiscount(num);
         discMap[key] = dNum;
         origNums.push(num);
@@ -144,6 +182,7 @@ export function applyGlobalDiscountToItem<T extends Record<string, unknown>>(
     if (origNums.length > 0) {
       originalPrices = origMap;
       discountedPrices = discMap;
+      preGlobalPrices = preGlobalMap;
       cardOldPrice = Math.min(...origNums);
       cardNewPrice = Math.min(...discNums);
     }
@@ -157,5 +196,9 @@ export function applyGlobalDiscountToItem<T extends Record<string, unknown>>(
     original_prices: originalPrices,
     discount_percent: Math.round(pct),
     discount_label: rule.label?.trim() || null,
+    global_discount_applied: true,
+    global_discount_rule_id: rule.id,
+    pre_global_price: existingCur,
+    pre_global_prices: preGlobalPrices,
   };
 }

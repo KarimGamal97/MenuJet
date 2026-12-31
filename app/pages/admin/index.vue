@@ -99,15 +99,18 @@
             >
               <BaseIcon name="qr-code" class="w-7 h-7" />
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-white text-purple-700 text-[11px] font-black border border-purple-100">
-              {{ $t("admin.qr_scans_sub", { count: stats?.qrScans || 0 }) }}
+            <span
+              v-if="(stats?.qrScans || 0) > 0"
+              class="px-2.5 py-1 rounded-full bg-white text-purple-700 text-[11px] font-black border border-purple-100"
+            >
+              {{ $t("admin.qr_scans_sub", { count: (stats?.qrScans || 0).toLocaleString() }) }}
             </span>
           </div>
           <h3 class="text-gray-600 font-bold mt-4">
             {{ $t("admin.menu_visits_label") }}
           </h3>
           <p class="text-3xl font-black text-purple-600">
-            {{ stats?.visits || 0 }}
+            {{ (stats?.visits || 0).toLocaleString() }}
             <span class="text-sm font-bold text-purple-300">{{
               $t("admin.menu_visits_unit")
             }}</span>
@@ -191,66 +194,106 @@ const { data: stats, pending } = useAsyncData(
     thirtyDaysAgo.setHours(0, 0, 0, 0);
     const thirtyDaysIso = thirtyDaysAgo.toISOString();
 
-    const { count: itemsCount } = await client
-      .from("menu_items")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", uId);
+    const fetchAllRows = async (buildQuery, maxPages = 20) => {
+      const pageSize = 1000;
+      const allRows = [];
+      for (let page = 0; page < maxPages; page++) {
+        const from = page * pageSize;
+        const { data, error } = await buildQuery().range(from, from + pageSize - 1);
+        if (error || !Array.isArray(data) || data.length === 0) break;
+        allRows.push(...data);
+        if (data.length < pageSize) break;
+      }
+      return allRows;
+    };
 
-    const { count: ordersCount } = await client
-      .from("orders")
-      .select("*", { count: "exact", head: true })
-      .eq("user_id", uId)
-      .neq("status", "cancelled")
-      .gte("created_at", todayStart);
+    const safeCount = async (buildQuery) => {
+      try {
+        const { count, error } = await buildQuery();
+        if (error) return 0;
+        return count || 0;
+      } catch {
+        return 0;
+      }
+    };
 
-    const { data: oData } = await client
-      .from("orders")
-      .select("total_price")
-      .eq("user_id", uId)
-      .neq("status", "cancelled")
-      .gte("created_at", todayStart);
+    const [
+      { count: itemsCount },
+      { count: ordersCount },
+      { data: oData },
+      visitsCount,
+      qrScansCount,
+    ] = await Promise.all([
+      client
+        .from("menu_items")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", uId),
+      client
+        .from("orders")
+        .select("*", { count: "exact", head: true })
+        .eq("user_id", uId)
+        .neq("status", "cancelled")
+        .gte("created_at", todayStart),
+      client
+        .from("orders")
+        .select("total_price")
+        .eq("user_id", uId)
+        .neq("status", "cancelled")
+        .gte("created_at", todayStart),
+      safeCount(() =>
+        client
+          .from("menu_visits")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", uId)
+          .gte("created_at", thirtyDaysIso),
+      ),
+      safeCount(() =>
+        client
+          .from("menu_visits")
+          .select("*", { count: "exact", head: true })
+          .eq("user_id", uId)
+          .eq("source", "qr")
+          .gte("created_at", thirtyDaysIso),
+      ),
+    ]);
 
     const revenueCount =
       oData?.reduce((acc, current) => acc + (current.total_price || 0), 0) || 0;
 
+    // Fetch past 30 days visits & orders (paginated past PostgREST's 1,000-row cap) only if Pro
     let recentVisits = [];
-    try {
-      const { data: vData, error: vError } = await client
-        .from("menu_visits")
-        .select("source, created_at")
-        .eq("user_id", uId)
-        .gte("created_at", thirtyDaysIso)
-        .order("created_at", { ascending: true });
-      if (!vError && Array.isArray(vData)) {
-        recentVisits = vData;
-      }
-    } catch {
-      recentVisits = [];
-    }
-
-    const visitsCount = recentVisits.length;
-    const qrScansCount = recentVisits.filter((v) => v.source === "qr").length;
-
-    // Fetch past 30 days orders for analytics and trend charts only if Pro
     let recentOrders = [];
     if (isPro.value) {
-      const { data } = await client
-        .from("orders")
-        .select("id, total_price, items, created_at, status")
-        .eq("user_id", uId)
-        .neq("status", "cancelled")
-        .gte("created_at", thirtyDaysIso)
-        .order("created_at", { ascending: true });
+      const [visitsRows, ordersRows] = await Promise.all([
+        fetchAllRows(() =>
+          client
+            .from("menu_visits")
+            .select("source, created_at")
+            .eq("user_id", uId)
+            .gte("created_at", thirtyDaysIso)
+            .order("created_at", { ascending: false }),
+        ).catch(() => []),
+        fetchAllRows(() =>
+          client
+            .from("orders")
+            .select("id, total_price, items, created_at, status")
+            .eq("user_id", uId)
+            .neq("status", "cancelled")
+            .gte("created_at", thirtyDaysIso)
+            .order("created_at", { ascending: false }),
+        ).catch(() => []),
+      ]);
 
-      recentOrders = data || [];
+      recentVisits = visitsRows;
+      recentOrders = ordersRows;
     }
 
     return {
       items: itemsCount || 0,
       orders: ordersCount || 0,
       revenue: revenueCount,
-      visits: visitsCount,
-      qrScans: qrScansCount,
+      visits: visitsCount || 0,
+      qrScans: qrScansCount || 0,
       recentOrders,
       recentVisits,
     };

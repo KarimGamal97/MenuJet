@@ -639,7 +639,10 @@
     "print_table_stand": "Print Table Stand",
     "slug_change_whatsapp_msg": "Hello, I would like to request changing the menu link for: {name}",
     "logo_size_error": "Image size is too large, maximum allowed is 5 MB",
-    "platform": "Platform Control"
+    "platform": "Platform Control",
+    "global_discounts_exclusive_cats": "Alternative Offer Categories (Override Discount for Entire Order)",
+    "global_discounts_exclusive_cats_hint": "If a customer adds an item from these categories (e.g. Combo), the global discount is removed from the rest of the cart.",
+    "global_discounts_exclusive_requires_other": "Require another regular menu item with this offer (block ordering it alone)"
   },
   "platform": {
     "title": "Platform Clients Management",
@@ -843,7 +846,11 @@
     "open_instapay": "Send",
     "summary_subtotal": "Subtotal",
     "summary_delivery": "Delivery",
-    "summary_final_total": "Final Total"
+    "summary_final_total": "Final Total",
+    "exclusive_requires_other_item_banner": "To order «{categories}», please add at least one other item from the menu.",
+    "exclusive_requires_other_item_toast": "Please add another menu item alongside «{categories}» to place your order",
+    "exclusive_discount_suspended_banner": "«{categories}» offer applied — other items are priced at regular prices since the {percent}% discount cannot be combined with this offer.",
+    "browse_menu_to_add": "Browse menu to add an item"
   },
   "history": {
     "title": "Previous Orders",
@@ -904,7 +911,10 @@
     "closed_hours_msg": "Sorry, we are currently closed. Please try during working hours:",
     "time_am": "AM",
     "time_pm": "PM",
-    "view_cart_btn": "View Cart"
+    "view_cart_btn": "View Cart",
+    "exclusive_offer_requires_item_notice": "Alternative offer: requires another menu item and cannot be combined with the {percent}% discount.",
+    "exclusive_offer_no_stack_notice": "Alternative offer: cannot be combined with the {percent}% discount on other items.",
+    "exclusive_cart_regular_price_notice": "Will be added at regular price ({price} EGP) because your cart includes «{categories}»."
   },
   "nav": {
     "demos": "Demos",

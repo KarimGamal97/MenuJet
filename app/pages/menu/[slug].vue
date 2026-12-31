@@ -426,14 +426,14 @@
 import { buildWhatsAppUrl } from "~/utils/helpers";
 import { buildDemoRestaurant, isBuiltinDemoSlug } from "~/utils/demoMenus";
 import { sortMenuItems } from "~/utils/menuSort";
-import { applyGlobalDiscountToItem } from "~/utils/menuDiscounts";
+import { applyGlobalDiscountToItem, getActiveDiscountRules } from "~/utils/menuDiscounts";
 
 const { locale, t } = useI18n();
 const route = useRoute();
 const client = useSupabaseClient();
 const demoModeOverride = ref("pro");
 const { $toast } = useNuxtApp();
-const { cartCount, totalPrice, startEditingOrder, cancelEditingOrder, setCart, initCartForRestaurant } = useCart();
+const { cartCount, totalPrice, startEditingOrder, cancelEditingOrder, setCart, initCartForRestaurant, setActiveDiscountRules } = useCart();
 
 const showCart = ref(false);
 const showHistory = ref(false);
@@ -638,6 +638,18 @@ const effectiveRestaurant = computed(() => {
     ),
   };
 });
+
+watch(
+  [() => restaurant.value?.menu_discounts, activePlanId, currentTimestamp],
+  ([rules, planId, nowMs]) => {
+    if (planId === "pro" && Array.isArray(rules) && rules.length > 0) {
+      setActiveDiscountRules(getActiveDiscountRules(rules, nowMs));
+    } else {
+      setActiveDiscountRules([]);
+    }
+  },
+  { immediate: true }
+);
 
 const statusBarColor = computed(() => {
   if (isSubscriptionExpired.value) return "#ffffff";

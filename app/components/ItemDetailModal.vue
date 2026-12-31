@@ -293,6 +293,29 @@
               </div>
             </div>
 
+            <!-- Exclusive Offer / Regular Price Notices -->
+            <div
+              v-if="canPlaceOrder && exclusiveRuleForItem"
+              class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-3.5 py-2.5 text-xs font-bold leading-relaxed"
+            >
+              {{
+                exclusiveRuleForItem.exclusive_requires_other_item !== false
+                  ? $t("menu.exclusive_offer_requires_item_notice", { percent: Math.round(Number(exclusiveRuleForItem.percent || 0)) })
+                  : $t("menu.exclusive_offer_no_stack_notice", { percent: Math.round(Number(exclusiveRuleForItem.percent || 0)) })
+              }}
+            </div>
+            <div
+              v-else-if="canPlaceOrder && isItemDiscountSuspendedInCart"
+              class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-3.5 py-2.5 text-xs font-bold leading-relaxed"
+            >
+              {{
+                $t("menu.exclusive_cart_regular_price_notice", {
+                  price: regularTotalForModal,
+                  categories: cartOfferState.activeExclusiveCategories.join("، "),
+                })
+              }}
+            </div>
+
             <!-- Add to Cart Button or Closed Notice or Browse Only Notice -->
             <button
               v-if="canPlaceOrder"
@@ -324,6 +347,8 @@
 </template>
 
 <script setup>
+import { getExclusiveRuleForCategory } from "~/utils/menuDiscounts";
+
 const props = defineProps({
   isOpen: Boolean,
   item: { type: Object, default: () => ({}) },
@@ -340,7 +365,7 @@ useBodyScrollLock(() => props.isOpen, () => emit("close"));
 const { t } = useI18n();
 const { label: modeLabel } = useBusinessMode(() => props.businessType);
 const canPlaceOrder = computed(() => props.allowOrdering && !props.isClosed);
-const { addToCart } = useCart();
+const { addToCart, activeDiscountRules, cartOfferState } = useCart();
 const qty = ref(1);
 const selectedSize = ref("sm");
 const selectedPatty = ref("single");
@@ -500,17 +525,65 @@ const oldTotal = computed(() => {
 
 const total = computed(() => (currentPrice.value * qty.value).toFixed(0));
 
+const currentRegularBasePrice = computed(() => {
+  const preMap = props.item?.pre_global_prices;
+  if (preMap && typeof preMap === "object") {
+    if (pricingType.value === "size" && preMap[selectedSize.value] !== undefined) {
+      return Number(preMap[selectedSize.value]);
+    }
+    if (pricingType.value === "patty" && preMap[selectedPatty.value] !== undefined) {
+      return Number(preMap[selectedPatty.value]);
+    }
+    if (pricingType.value === "count" && selectedCount.value && preMap[selectedCount.value] !== undefined) {
+      return Number(preMap[selectedCount.value]);
+    }
+    if (preMap.fixed !== undefined) {
+      return Number(preMap.fixed);
+    }
+  }
+  if (
+    props.item?.pre_global_price !== undefined &&
+    props.item?.pre_global_price !== null &&
+    Number.isFinite(Number(props.item.pre_global_price))
+  ) {
+    return Number(props.item.pre_global_price);
+  }
+  return currentBasePrice.value;
+});
+
+const exclusiveRuleForItem = computed(() =>
+  getExclusiveRuleForCategory(activeDiscountRules.value, props.item?.category),
+);
+
+const isItemDiscountSuspendedInCart = computed(() =>
+  Boolean(
+    props.item?.global_discount_applied &&
+      props.item?.global_discount_rule_id &&
+      cartOfferState.value.suspendedRuleIds.includes(String(props.item.global_discount_rule_id)),
+  ),
+);
+
+const regularTotalForModal = computed(() => {
+  const extrasTotal = selectedExtras.value.reduce((acc, curr) => acc + Number(curr.price), 0);
+  return ((currentRegularBasePrice.value + extrasTotal) * qty.value).toFixed(0);
+});
+
 const decrease = () => {
   if (qty.value > 1) qty.value--;
 };
 
 const handleAdd = () => {
-  const itemInfo = { 
-    ...props.item, 
-    basePrice: currentPrice.value - selectedExtras.value.reduce((acc, curr) => acc + Number(curr.price), 0),
-    price: currentPrice.value, 
+  const extrasTotal = selectedExtras.value.reduce((acc, curr) => acc + Number(curr.price), 0);
+  const itemInfo = {
+    ...props.item,
+    basePrice: currentPrice.value - extrasTotal,
+    price: currentPrice.value,
+    regularBasePrice: currentRegularBasePrice.value,
+    discountedBasePrice: currentBasePrice.value,
+    globalDiscountApplied: Boolean(props.item?.global_discount_applied),
+    globalDiscountRuleId: props.item?.global_discount_rule_id || null,
     size: undefined,
-    selectedExtras: selectedExtras.value.length > 0 ? [...selectedExtras.value] : [] 
+    selectedExtras: selectedExtras.value.length > 0 ? [...selectedExtras.value] : [],
   };
   
   if (pricingType.value === "size") itemInfo.size = selectedSize.value;

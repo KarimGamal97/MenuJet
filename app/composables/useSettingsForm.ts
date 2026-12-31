@@ -223,6 +223,10 @@ export function useSettingsForm() {
                   excluded_categories: Array.isArray(d?.excluded_categories)
                     ? d.excluded_categories.map(String)
                     : [],
+                  exclusive_categories: Array.isArray(d?.exclusive_categories)
+                    ? d.exclusive_categories.map(String)
+                    : [],
+                  exclusive_requires_other_item: d?.exclusive_requires_other_item !== false,
                 }))
               : [],
             cashier_ordering_enabled: data.cashier_ordering_enabled !== false,
@@ -489,6 +493,10 @@ export function useSettingsForm() {
         excluded_categories: Array.isArray(rule?.excluded_categories)
           ? rule.excluded_categories.map(String)
           : [],
+        exclusive_categories: Array.isArray(rule?.exclusive_categories)
+          ? rule.exclusive_categories.map(String)
+          : [],
+        exclusive_requires_other_item: rule?.exclusive_requires_other_item !== false,
       })
     }
 
