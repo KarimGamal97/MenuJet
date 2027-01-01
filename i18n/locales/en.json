@@ -286,7 +286,26 @@
     "order_mode_label": "Menu Ordering Mode",
     "mode_orders": "Accept Orders",
     "mode_browse": "Browse Only",
-    "error_service_unavailable": "The service is temporarily busy. Please try again in a moment."
+    "error_service_unavailable": "The service is temporarily busy. Please try again in a moment.",
+    "scan_beta_badge": "Beta",
+    "scan_title": "Auto-build your menu from a photo",
+    "scan_subtitle": "Upload a photo of your paper menu to auto-extract categories, items, and prices (you can add more pages one by one)",
+    "scan_pick_btn": "Upload menu photo (optional)",
+    "scan_pick_more": "Add a second photo (optional)",
+    "scan_run_btn": "Scan menu with AI",
+    "scan_scanning": "Scanning menu...",
+    "scan_success_summary": "Extracted {items} items across {categories} categories",
+    "scan_reset_btn": "Clear & retry",
+    "scan_auto_images_label": "Auto-add product photos after creating my account",
+    "scan_ready_badge": "{count} items ready from photo",
+    "scan_error_max_files": "Maximum 2 photos during signup",
+    "scan_error_invalid_type": "Please select JPG, PNG, or WEBP images only",
+    "scan_error_generic": "Could not extract items from the photo, please try a clearer image",
+    "scan_add_another_page": "Add another menu page ({current} / {max})",
+    "scan_run_next_btn": "Scan page & add to menu",
+    "scan_ready_file": "Photo ready to scan",
+    "scan_cooldown_notice": "Temporary limit reached — you can try again in {time}",
+    "scan_limit_reached_hint": "Reached the signup preview limit ({max} items) — you can add the rest anytime from your dashboard after signup."
   },
   "admin": {
     "dashboard": "Dashboard",
@@ -643,7 +662,15 @@
     "platform": "Platform Control",
     "global_discounts_exclusive_cats": "Alternative Offer Categories (Override Discount for Entire Order)",
     "global_discounts_exclusive_cats_hint": "If a customer adds an item from these categories (e.g. Combo), the global discount is removed from the rest of the cart.",
-    "global_discounts_exclusive_requires_other": "Require another regular menu item with this offer (block ordering it alone)"
+    "global_discounts_exclusive_requires_other": "Require another regular menu item with this offer (block ordering it alone)",
+    "auto_fill_running_title": "Adding automatic photos to your menu...",
+    "auto_fill_running_subtitle": "Processed {processed} of {total} items",
+    "auto_fill_done_toast": "Added photos to {count} items successfully",
+    "auto_fill_partial_toast": "Added photos to {count} items — you can add the rest later",
+    "missing_images_banner_title": "You have {count} items without photos",
+    "missing_images_banner_subtitle": "You can resume auto-filling product photos anytime",
+    "auto_fill_resume_btn": "Resume Adding Item Photos",
+    "auto_fill_no_matches_toast": "No automatic stock photos matched the remaining items — you can upload them manually"
   },
   "platform": {
     "title": "Platform Clients Management",
@@ -1661,7 +1688,7 @@
     "bulk_upload_failed": "Bulk upload failed: {error}"
   },
   "ai_import": {
-    "open_btn": "Import from Photo (AI)",
+    "open_btn": "Add Items from Menu Photo",
     "modal_title": "AI Menu Reader",
     "modal_subtitle": "Upload clear photos of your paper menu to extract categories, items, and prices for review",
     "upload_drop_title": "Click to choose menu photos",
@@ -1692,6 +1719,7 @@
     "error_save_failed": "Failed to save items. Please try again",
     "success_imported": "Successfully imported {count} items to your menu!",
     "success_imported_with_skipped": "Imported {count} new items ({skipped} duplicates skipped)",
-    "all_duplicates_skipped": "All selected items already exist in your menu"
+    "all_duplicates_skipped": "All selected items already exist in your menu",
+    "auto_images_after_save": "Auto-add product photos to new items after saving"
   }
 }

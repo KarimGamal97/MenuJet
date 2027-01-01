@@ -22,7 +22,6 @@ const GEMINI_API_BASE =
   "https://generativelanguage.googleapis.com/v1beta/models";
 const GEMINI_MODELS = [
   "gemini-3.5-flash-lite",
-  "gemini-flash-latest",
   "gemini-3.5-flash",
 ];
 
@@ -100,52 +99,29 @@ function buildExtractionPrompt(existingCategories?: string[]): string {
   return MENU_EXTRACTION_PROMPT + existingCatsHint;
 }
 
-function sanitizeExtractedPayload(rawText: string): ScannedMenuResult {
-  const cleanedText = rawText
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/```$/i, "")
-    .trim();
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(cleanedText);
-  } catch {
-    throw createError({
-      statusCode: 502,
-      message: "تعذر قراءة استجابة الذكاء الاصطناعي، يرجى المحاولة بصورة أوضح",
-    });
-  }
-
-  const obj = (parsed && typeof parsed === "object" ? parsed : {}) as {
-    categories?: unknown;
-    items?: unknown;
-  };
-
-  const rawItems = Array.isArray(obj.items) ? obj.items : [];
+export function sanitizeIncomingMenuItems(
+  rawItems: unknown,
+  options: { maxItems?: number; dedupe?: boolean } = {},
+): ScannedMenuItem[] {
+  if (!Array.isArray(rawItems) || rawItems.length === 0) return [];
+  const maxItems = options.maxItems ?? Number.POSITIVE_INFINITY;
+  const dedupe = options.dedupe ?? true;
+  const seenKeys = new Set<string>();
   const items: ScannedMenuItem[] = [];
-  const categorySet = new Set<string>();
-  const batchItemKeys = new Set<string>();
-
-  if (Array.isArray(obj.categories)) {
-    for (const c of obj.categories) {
-      const cleaned = stripArabicDiacritics(String(c || ""));
-      if (cleaned) categorySet.add(cleaned);
-    }
-  }
 
   for (const entry of rawItems) {
+    if (items.length >= maxItems) break;
     if (!entry || typeof entry !== "object") continue;
     const row = entry as Record<string, unknown>;
     const name = stripArabicDiacritics(String(row.name || ""));
     if (!name) continue;
 
     const category = stripArabicDiacritics(String(row.category || "")) || "عام";
-    categorySet.add(category);
-
-    const dedupeKey = `${normalizeItemKey(name)}|${normalizeCategoryKey(category)}`;
-    if (batchItemKeys.has(dedupeKey)) continue;
-    batchItemKeys.add(dedupeKey);
+    if (dedupe) {
+      const dedupeKey = `${normalizeItemKey(name)}|${normalizeCategoryKey(category)}`;
+      if (seenKeys.has(dedupeKey)) continue;
+      seenKeys.add(dedupeKey);
+    }
 
     const description = stripArabicDiacritics(String(row.description || ""));
     const rawPrices =
@@ -179,6 +155,44 @@ function sanitizeExtractedPayload(rawText: string): ScannedMenuResult {
       description,
       available,
     });
+  }
+
+  return items;
+}
+
+function sanitizeExtractedPayload(rawText: string): ScannedMenuResult {
+  const cleanedText = rawText
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/```$/i, "")
+    .trim();
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(cleanedText);
+  } catch {
+    throw createError({
+      statusCode: 502,
+      message: "تعذر قراءة استجابة الذكاء الاصطناعي، يرجى المحاولة بصورة أوضح",
+    });
+  }
+
+  const obj = (parsed && typeof parsed === "object" ? parsed : {}) as {
+    categories?: unknown;
+    items?: unknown;
+  };
+
+  const categorySet = new Set<string>();
+  if (Array.isArray(obj.categories)) {
+    for (const c of obj.categories) {
+      const cleaned = stripArabicDiacritics(String(c || ""));
+      if (cleaned) categorySet.add(cleaned);
+    }
+  }
+
+  const items = sanitizeIncomingMenuItems(obj.items, { dedupe: true });
+  for (const item of items) {
+    categorySet.add(item.category);
   }
 
   if (items.length === 0) {
@@ -245,18 +259,43 @@ export async function extractMenuFromImages(
   };
 
   let res: Response | null = null;
-  try {
-    for (let i = 0; i < GEMINI_MODELS.length; i++) {
-      const endpoint = `${GEMINI_API_BASE}/${GEMINI_MODELS[i]}:generateContent`;
-      const attemptRes = await callGeminiEndpoint(endpoint, apiKey, requestBody);
-      res = attemptRes;
-      const canFallback =
-        i < GEMINI_MODELS.length - 1 &&
-        (attemptRes.status === 404 || attemptRes.status === 503);
-      if (!canFallback) break;
+  let lastError: unknown = null;
+
+  for (let i = 0; i < GEMINI_MODELS.length; i++) {
+    const model = GEMINI_MODELS[i]!;
+    const endpoint = `${GEMINI_API_BASE}/${model}:generateContent`;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const attemptRes = await callGeminiEndpoint(endpoint, apiKey, requestBody);
+        res = attemptRes;
+        lastError = null;
+        if (attemptRes.status === 503 && attempt === 0) {
+          console.warn("[gemini] attempt failed:", model, `HTTP ${attemptRes.status}`);
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          continue;
+        }
+        break;
+      } catch (err: unknown) {
+        lastError = err;
+        const errMsg = err instanceof Error ? err.message : String(err);
+        console.warn("[gemini] attempt failed:", model, errMsg);
+        if (attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          continue;
+        }
+      }
     }
-  } catch (err: unknown) {
-    const errName = (err as { name?: string })?.name;
+
+    if (res && res.ok) break;
+    const canFallback =
+      i < GEMINI_MODELS.length - 1 &&
+      (!res || res.status === 404 || res.status === 503);
+    if (!canFallback) break;
+  }
+
+  if (!res && lastError) {
+    const errName = (lastError as { name?: string })?.name;
     if (errName === "TimeoutError" || errName === "AbortError") {
       throw createError({
         statusCode: 504,

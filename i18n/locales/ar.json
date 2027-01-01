@@ -286,7 +286,26 @@
     "order_mode_label": "نظام الطلب في المنيو",
     "mode_orders": "استقبال الطلبات",
     "mode_browse": "عرض الأسعار فقط",
-    "error_service_unavailable": "الخدمة تواجه ضغطاً مؤقتاً، يرجى المحاولة بعد لحظات"
+    "error_service_unavailable": "الخدمة تواجه ضغطاً مؤقتاً، يرجى المحاولة بعد لحظات",
+    "scan_beta_badge": "تجريبي",
+    "scan_title": "جهّز المنيو تلقائياً من صورة",
+    "scan_subtitle": "ارفع صورة المنيو الورقي وسنستخرج الأقسام والأصناف والأسعار تلقائياً (يمكنك إضافة أكثر من صفحة بالتتابع)",
+    "scan_pick_btn": "ارفع صورة المنيو (اختياري)",
+    "scan_pick_more": "إضافة صورة ثانية (اختياري)",
+    "scan_run_btn": "قراءة المنيو بالذكاء الاصطناعي",
+    "scan_scanning": "جاري قراءة المنيو...",
+    "scan_success_summary": "تم استخراج {items} صنف في {categories} أقسام بنجاح",
+    "scan_reset_btn": "مسح وإعادة الاختيار",
+    "scan_auto_images_label": "إضافة صور تلقائية للأصناف بعد إنشاء الحساب",
+    "scan_ready_badge": "{count} صنف جاهز من الصورة",
+    "scan_error_max_files": "الحد الأقصى صورتان فقط في خطوة التسجيل",
+    "scan_error_invalid_type": "يرجى اختيار صور بصيغة JPG أو PNG أو WEBP فقط",
+    "scan_error_generic": "تعذر استخراج الأصناف من الصورة، جرّب صورة أوضح",
+    "scan_add_another_page": "إضافة صفحة منيو أخرى ({current} / {max})",
+    "scan_run_next_btn": "قراءة الصفحة وإضافتها للمنيو",
+    "scan_ready_file": "الصورة جاهزة للقراءة",
+    "scan_cooldown_notice": "تم تجاوز الحد المؤقت — يمكنك المحاولة مرة أخرى بعد {time}",
+    "scan_limit_reached_hint": "تم الوصول للحد الأقصى في خطوة التسجيل ({max} صنف) — يمكنك استكمال باقي الأصناف بسهولة من لوحة التحكم بعد إنشاء الحساب."
   },
   "admin": {
     "dashboard": "الرئيسية",
@@ -643,7 +662,15 @@
     "platform": "لوحة المنصة",
     "global_discounts_exclusive_cats": "أقسام العرض البديل (تلغي الخصم عن الطلب بالكامل)",
     "global_discounts_exclusive_cats_hint": "لو العميل أضاف صنف من هذه الأقسام (مثل كومبو)، يُلغى الخصم العام عن باقي الأصناف في السلة تلقائياً.",
-    "global_discounts_exclusive_requires_other": "يشترط وجود صنف آخر من المنيو مع العرض البديل (يمنع طلبه بمفرده)"
+    "global_discounts_exclusive_requires_other": "يشترط وجود صنف آخر من المنيو مع العرض البديل (يمنع طلبه بمفرده)",
+    "auto_fill_running_title": "جاري إضافة صور تلقائية لأصنافك...",
+    "auto_fill_running_subtitle": "تم تجهيز {processed} من {total} صنف",
+    "auto_fill_done_toast": "تم إضافة صور تلقائية لـ {count} صنف بنجاح",
+    "auto_fill_partial_toast": "تم إضافة صور لـ {count} صنف — يمكنك تعديل باقي الصور يدوياً لاحقاً",
+    "missing_images_banner_title": "لديك {count} صنف بدون صورة",
+    "missing_images_banner_subtitle": "يمكنك استكمال إضافة الصور تلقائياً بالذكاء الاصطناعي في أي وقت",
+    "auto_fill_resume_btn": "استكمال إضافة الصور للأصناف",
+    "auto_fill_no_matches_toast": "لم يتم العثور على صور تلقائية مطابقة للأصناف المتبقية — يمكنك رفع صورها يدوياً"
   },
   "platform": {
     "title": "إدارة عملاء المنصة",
@@ -1661,7 +1688,7 @@
     "bulk_upload_failed": "الرفع الجماعي فشل: {error}"
   },
   "ai_import": {
-    "open_btn": "استيراد من صورة (AI)",
+    "open_btn": "إضافة أصناف من صورة المنيو",
     "modal_title": "قراءة المنيو بالذكاء الاصطناعي",
     "modal_subtitle": "صوّر المنيو الورق وارفعه، وهيستخرج الأقسام والأصناف والأسعار تلقائياً لمراجعتها وحفظها",
     "upload_drop_title": "اضغط لاختيار صور المنيو",
@@ -1692,6 +1719,7 @@
     "error_save_failed": "تعذر حفظ الأصناف، يرجى المحاولة مرة أخرى",
     "success_imported": "تم استيراد {count} صنف بنجاح إلى المنيو!",
     "success_imported_with_skipped": "تم استيراد {count} صنف جديد (وتخطي {skipped} مكرر)",
-    "all_duplicates_skipped": "كل الأصناف المحددة موجودة بالفعل في المنيو"
+    "all_duplicates_skipped": "كل الأصناف المحددة موجودة بالفعل في المنيو",
+    "auto_images_after_save": "إضافة صور تلقائية للأصناف الجديدة بعد الحفظ"
   }
 }

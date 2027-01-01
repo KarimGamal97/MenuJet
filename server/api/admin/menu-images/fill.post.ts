@@ -15,7 +15,7 @@
 
 import { requireMenujetAdmin, menujetService, menujetConfig } from '../../../utils/menujet'
 import { buildSearchKeywords } from '../../../utils/food-dict'
-import { pixabaySearch, pixabayImageUrls, downloadImage, toWebp, PixabayRateLimitError } from '../../../utils/pixabay'
+import { pickAndUploadPixabayImage, PixabayRateLimitError } from '../../../utils/pixabay'
 
 interface ReportRow {
   id: string | number
@@ -89,43 +89,25 @@ export default defineEventHandler(async (event) => {
     const { keywords, source } = buildSearchKeywords(row.name, row.category, overrides[String(row.id)])
 
     try {
-      let picked: any = null
-      let pickedKeyword = ''
-      let keywordIndex = 0
-      for (const [i, kw] of keywords.slice(0, 3).entries()) {
-        const { hits } = await pixabaySearch(kw)
-        const fresh = hits.filter((h) => !used.has(h.id))
-        const pool = fresh.length ? fresh : hits
-        const wide = pool.filter((h) => (h.imageWidth || 0) >= 800)
-        picked = wide[0] || pool[0] || null
-        if (picked) { pickedKeyword = kw; keywordIndex = i; break }
-      }
-      if (!picked) {
-        report.push({ ...base, status: 'pixabay_empty', weak: true, keywordSource: source, note: 'مفيش نتيجة لـ: ' + keywords.join(' | ') })
-        continue
-      }
-      used.add(picked.id)
-
-      let buf: Buffer | null = null
-      for (const u of pixabayImageUrls(picked)) {
-        try { buf = await downloadImage(u); break } catch { /* نجرب اللينك اللي بعده */ }
-      }
-      if (!buf) {
-        report.push({ ...base, status: 'error', weak: false, note: 'تنزيل الصورة فشل', keyword: pickedKeyword })
-        continue
-      }
-
-      const out = await toWebp(buf)
-      const key = `${userId}/${row.id}.${out.ext}`
-      const up = await supabase.storage.from(bucket).upload(key, out.buffer, {
-        contentType: out.contentType, upsert: true, cacheControl: '31536000',
+      const result = await pickAndUploadPixabayImage({
+        keywords,
+        usedPixabayIds: used,
+        storageClient: supabase,
+        bucket,
+        buildStoragePath: (ext) => `${userId}/${row.id}.${ext}`,
       })
-      if (up.error) {
-        report.push({ ...base, status: 'error', weak: false, note: 'رفع الصورة فشل: ' + up.error.message })
+      if (!result.ok) {
+        if (result.reason === 'pixabay_empty') {
+          report.push({ ...base, status: 'pixabay_empty', weak: true, keywordSource: source, note: 'مفيش نتيجة لـ: ' + keywords.join(' | ') })
+        } else if (result.reason === 'download_failed') {
+          report.push({ ...base, status: 'error', weak: false, note: 'تنزيل الصورة فشل', keyword: result.pickedKeyword })
+        } else {
+          report.push({ ...base, status: 'error', weak: false, note: 'رفع الصورة فشل: ' + result.errorMessage })
+        }
         continue
       }
-      const { data: pub } = supabase.storage.from(bucket).getPublicUrl(key)
-      const finalUrl = `${pub.publicUrl}?v=${Date.now()}`
+
+      const { url: finalUrl, picked, pickedKeyword, keywordIndex } = result
       const upd = await supabase.from('menu_items').update({ image: finalUrl }).eq('id', row.id)
       if (upd.error) {
         report.push({ ...base, status: 'error', weak: false, note: 'تحديث الصنف فشل: ' + upd.error.message })

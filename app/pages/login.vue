@@ -157,7 +157,7 @@ const user = useSupabaseUser();
 const { resolveAuthUser, resetAuthUser } = useAuthUser();
 
 let isRedirecting = false;
-const redirectAfterLogin = async (uid) => {
+const redirectAfterLogin = async (uid, targetPath = "/admin") => {
   if (isRedirecting || !uid) return;
   isRedirecting = true;
   try {
@@ -172,7 +172,7 @@ const redirectAfterLogin = async (uid) => {
     if (import.meta.client) {
       clearNuxtData();
     }
-    await navigateTo("/admin", { replace: true });
+    await navigateTo(targetPath, { replace: true });
   } catch (err) {
     isRedirecting = false;
     throw err;
@@ -222,7 +222,7 @@ watch(isSignUp, () => {
   resetForm();
 });
 
-const signInAndRedirect = async (loginIdentifier, rawPassword) => {
+const signInAndRedirect = async (loginIdentifier, rawPassword, targetPath = "/admin") => {
   resetAuthUser();
   const sessionRes = await $fetch("/api/auth/login", {
     method: "POST",
@@ -252,6 +252,7 @@ const signInAndRedirect = async (loginIdentifier, rawPassword) => {
 
   await redirectAfterLogin(
     sessionRes.user_id || supaUser.value?.id || supaUser.value?.sub,
+    targetPath,
   );
 };
 
@@ -265,9 +266,27 @@ const handleSignupSubmit = async (payload) => {
 
     $toast.success(t("login.signup_success"));
     trackEvent("CompleteRegistration", { content_name: "restaurant_signup" });
+
+    let nextRoute = "/admin";
+    if (signupRes.insertedItemsCount > 0) {
+      nextRoute = "/admin/menu";
+      if (signupRes.autoFillImages && import.meta.client) {
+        try {
+          sessionStorage.setItem(
+            "menujet_onboarding_auto_fill",
+            JSON.stringify({
+              total: signupRes.insertedItemsCount,
+              startedAt: Date.now(),
+            }),
+          );
+        } catch {}
+      }
+    }
+
     await signInAndRedirect(
       signupRes.loginIdentifier || payload.email || payload.whatsappNumber,
       payload.password,
+      nextRoute,
     );
   } catch (err) {
     const msg =

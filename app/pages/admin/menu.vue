@@ -47,6 +47,77 @@
         @close="showUpgradeModal = false"
       />
 
+      <!-- Onboarding Auto-Fill Images Banner -->
+      <div
+        v-if="autoFillingImages"
+        class="bg-orange-50 border border-orange-200 rounded-3xl p-4 flex flex-col gap-2.5"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center shrink-0">
+              <BaseIcon name="sparkles" class="w-5 h-5 animate-pulse" />
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-black text-orange-950 truncate">
+                {{ $t("admin.auto_fill_running_title") }}
+              </p>
+              <p class="text-xs font-bold text-orange-700/80">
+                {{
+                  $t("admin.auto_fill_running_subtitle", {
+                    processed: autoFillProcessed,
+                    total: autoFillTotal,
+                  })
+                }}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            @click="cancelAutoFill"
+            class="px-3 py-1.5 rounded-xl bg-white border border-orange-200 text-xs font-black text-orange-700 hover:bg-orange-100 transition-colors cursor-pointer shrink-0"
+          >
+            {{ $t("common.cancel") }}
+          </button>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-orange-200/60 overflow-hidden">
+          <div
+            class="h-full bg-orange-600 rounded-full transition-all duration-300"
+            :style="{ width: `${autoFillPercent}%` }"
+          />
+        </div>
+      </div>
+
+      <!-- Missing Images Resume Banner -->
+      <div
+        v-else-if="itemsWithoutImagesCount > 0"
+        class="bg-amber-50/80 border border-amber-200 rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <BaseIcon name="sparkles" class="w-5 h-5" />
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-black text-amber-950">
+              {{ $t("admin.missing_images_banner_title", { count: itemsWithoutImagesCount }) }}
+            </p>
+            <p class="text-xs font-bold text-amber-800/80 mt-0.5">
+              {{ $t("admin.missing_images_banner_subtitle") }}
+            </p>
+          </div>
+        </div>
+
+        <BaseButton
+          variant="primary"
+          icon="sparkles"
+          class="shrink-0 !rounded-2xl"
+          @click="runOnboardingAutoFill(itemsWithoutImagesCount)"
+        >
+          {{ $t("admin.auto_fill_resume_btn") }}
+        </BaseButton>
+      </div>
+
       <div
         class="flex flex-col sm:flex-row justify-between items-center bg-white p-4 md:p-6 rounded-3xl shadow-sm gap-4"
       >
@@ -280,7 +351,7 @@
       :currentItemsCount="items?.length || 0"
       :maxItems="maxItems"
       @close="showAiImportModal = false"
-      @imported="refreshAfterAiImport"
+      @imported="handleAfterAiImport"
     />
   </div>
 </template>
@@ -343,4 +414,15 @@ const {
   initiateDelete,
   confirmDelete,
 } = useAdminMenuPage();
+
+const {
+  autoFillingImages,
+  autoFillTotal,
+  autoFillProcessed,
+  autoFillPercent,
+  itemsWithoutImagesCount,
+  cancelAutoFill,
+  runOnboardingAutoFill,
+  handleAfterAiImport,
+} = useAutoFillMenuImages({ items, refreshAfterAiImport });
 </script>

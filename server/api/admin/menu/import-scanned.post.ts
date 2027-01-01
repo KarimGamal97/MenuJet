@@ -2,7 +2,7 @@ import { requireRestaurantManager } from "../../../utils/auth";
 import {
   normalizeCategoryKey,
   normalizeItemKey,
-  stripArabicDiacritics,
+  sanitizeIncomingMenuItems,
 } from "../../../utils/gemini";
 
 interface IncomingItem {
@@ -19,52 +19,12 @@ export default defineEventHandler(async (event) => {
   const body = (await readBody<{ items?: IncomingItem[] }>(event)) || {};
   const rawItems = Array.isArray(body.items) ? body.items : [];
 
-  const cleanItems = rawItems
-    .map((row) => {
-      const name = stripArabicDiacritics(String(row?.name || ""));
-      if (!name) return null;
-
-      const category = stripArabicDiacritics(String(row?.category || "")) || "عام";
-      const description = stripArabicDiacritics(String(row?.description || ""));
-
-      const rawPrices =
-        row?.prices && typeof row.prices === "object" && !Array.isArray(row.prices)
-          ? (row.prices as Record<string, unknown>)
-          : {};
-
-      const cleanPrices: Record<string, number> = {};
-      for (const [k, v] of Object.entries(rawPrices)) {
-        const num = Number(v);
-        if (Number.isFinite(num) && num > 0) {
-          cleanPrices[k] = Math.round(num * 100) / 100;
-        }
-      }
-
-      const rawPrice = Number(row?.price);
-      const parsedPrice =
-        Number.isFinite(rawPrice) && rawPrice > 0
-          ? Math.round(rawPrice * 100) / 100
-          : 0;
-
-      if (Object.keys(cleanPrices).length === 0) {
-        cleanPrices.fixed = parsedPrice;
-      }
-
-      const positives = Object.values(cleanPrices).filter((v) => v > 0);
-      const minPrice = positives.length > 0 ? Math.min(...positives) : 0;
-      const available = minPrice > 0 ? row?.available !== false : false;
-
-      return {
-        user_id: effectiveOwnerId,
-        name,
-        category,
-        price: minPrice,
-        prices: cleanPrices,
-        description,
-        available,
-      };
-    })
-    .filter((item): item is NonNullable<typeof item> => item !== null);
+  const cleanItems = sanitizeIncomingMenuItems(rawItems, { dedupe: false }).map(
+    (item) => ({
+      user_id: effectiveOwnerId,
+      ...item,
+    }),
+  );
 
   if (cleanItems.length === 0) {
     throw createError({

@@ -13,6 +13,16 @@ import {
 } from "../../../app/utils/signupValidation";
 import { checkRateLimit } from "../../utils/rateLimit";
 import { sendSignupTelegramAlert } from "../../utils/telegram";
+import { sanitizeIncomingMenuItems } from "../../utils/gemini";
+
+interface IncomingScannedItem {
+  name?: unknown;
+  category?: unknown;
+  price?: unknown;
+  prices?: unknown;
+  description?: unknown;
+  available?: unknown;
+}
 
 interface SignupBody {
   ownerName?: string;
@@ -25,7 +35,11 @@ interface SignupBody {
   email?: string;
   password?: string;
   website?: string;
+  scannedItems?: IncomingScannedItem[];
+  autoFillImages?: boolean;
 }
+
+const MAX_SIGNUP_SCANNED_ITEMS = 150;
 
 const SIGNUP_RATE_LIMIT_MAX = 5;
 const SIGNUP_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
@@ -62,8 +76,26 @@ export default defineEventHandler(async (event) => {
     const whatsappNumber = canonicalPhoneDigits(rawWhatsappInput);
     const rawEmail = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    const primaryColor = String(body.primaryColor || "#ea580c").trim();
-    const categories = Array.isArray(body.categories) ? body.categories : [];
+    const rawPrimaryColor = String(body.primaryColor || "#ea580c").trim().toLowerCase();
+    const primaryColor = /^#[0-9a-f]{6}$/.test(rawPrimaryColor)
+      ? rawPrimaryColor
+      : /^#[0-9a-f]{3}$/.test(rawPrimaryColor)
+        ? `#${rawPrimaryColor[1]}${rawPrimaryColor[1]}${rawPrimaryColor[2]}${rawPrimaryColor[2]}${rawPrimaryColor[3]}${rawPrimaryColor[3]}`
+        : "#ea580c";
+    const scannedItems = sanitizeIncomingMenuItems(body.scannedItems, {
+      maxItems: MAX_SIGNUP_SCANNED_ITEMS,
+      dedupe: true,
+    });
+    const scannedCategories = Array.from(
+      new Set(scannedItems.map((item) => item.category).filter(Boolean)),
+    );
+    const categories =
+      scannedCategories.length > 0
+        ? scannedCategories
+        : Array.isArray(body.categories)
+          ? body.categories
+          : [];
+    const autoFillImagesRequested = Boolean(body.autoFillImages);
     const businessType =
       body.businessType === "services" ? "services" : "products";
     const whatsappOrderingEnabled =
@@ -193,6 +225,10 @@ export default defineEventHandler(async (event) => {
       });
     }
 
+    const trialEndDateIso = new Date(
+      Date.now() + 14 * 24 * 60 * 60 * 1000,
+    ).toISOString();
+
     const profileUpdates: Record<string, any> = {
       full_name: ownerName,
       business_name: businessName,
@@ -202,6 +238,9 @@ export default defineEventHandler(async (event) => {
       categories,
       business_type: businessType,
       whatsapp_ordering_enabled: whatsappOrderingEnabled,
+      plan_id: "free",
+      subscription_status: "trial",
+      subscription_end_date: trialEndDateIso,
     };
 
     if (rawEmail) {
@@ -221,13 +260,14 @@ export default defineEventHandler(async (event) => {
       );
 
     let createdSlug: string | null = null;
+    let profileId: string | null = existingProfile?.id || null;
 
     if (existingProfile?.id) {
       let { data: updatedProf, error: updateError } = await adminClient
         .from("profiles")
         .update(profileUpdates)
         .eq("id", existingProfile.id)
-        .select("slug")
+        .select("id, slug")
         .maybeSingle();
 
       if (isMissingColumnError(updateError)) {
@@ -237,7 +277,7 @@ export default defineEventHandler(async (event) => {
           .from("profiles")
           .update(fallbackUpdates)
           .eq("id", existingProfile.id)
-          .select("slug")
+          .select("id, slug")
           .maybeSingle();
         updatedProf = retryRes.data;
         updateError = retryRes.error;
@@ -248,6 +288,7 @@ export default defineEventHandler(async (event) => {
         throw updateError;
       }
       createdSlug = updatedProf?.slug || null;
+      profileId = updatedProf?.id || existingProfile.id;
     } else {
       let { data: insertedProf, error: insertError } = await adminClient
         .from("profiles")
@@ -258,7 +299,7 @@ export default defineEventHandler(async (event) => {
           email: rawEmail || null,
           ...profileUpdates,
         })
-        .select("slug")
+        .select("id, slug")
         .maybeSingle();
 
       if (isMissingColumnError(insertError)) {
@@ -273,7 +314,7 @@ export default defineEventHandler(async (event) => {
             email: rawEmail || null,
             ...fallbackUpdates,
           })
-          .select("slug")
+          .select("id, slug")
           .maybeSingle();
         insertedProf = retryRes.data;
         insertError = retryRes.error;
@@ -284,6 +325,35 @@ export default defineEventHandler(async (event) => {
         throw insertError;
       }
       createdSlug = insertedProf?.slug || null;
+      profileId = insertedProf?.id || userId;
+    }
+
+    let insertedItemsCount = 0;
+    if (scannedItems.length > 0) {
+      try {
+        const rowsToInsert = scannedItems.map((item, idx) => ({
+          user_id: userId,
+          restaurant_id: profileId || null,
+          name: item.name,
+          category: item.category,
+          price: item.price,
+          prices: item.prices,
+          description: item.description,
+          available: item.available,
+          extras: [],
+          sort_order: idx,
+        }));
+        const { error: itemsErr } = await adminClient
+          .from("menu_items")
+          .insert(rowsToInsert);
+        if (!itemsErr) {
+          insertedItemsCount = rowsToInsert.length;
+        } else {
+          console.warn("Signup scanned menu_items insert failed:", itemsErr.message);
+        }
+      } catch (err) {
+        console.warn("Signup scanned menu_items insert exception:", err);
+      }
     }
 
     // Send non-blocking server-side Telegram alert to platform owner
@@ -299,6 +369,8 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
       loginIdentifier: rawEmail || whatsappNumber,
+      insertedItemsCount,
+      autoFillImages: Boolean(autoFillImagesRequested && insertedItemsCount > 0),
     };
   } catch (error: any) {
     console.error("Signup API error:", error);

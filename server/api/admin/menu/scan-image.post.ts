@@ -1,88 +1,40 @@
 import { requireRestaurantManager } from "../../../utils/auth";
+import { checkRateLimit } from "../../../utils/rateLimit";
+import { parseMenuScanUpload } from "../../../utils/menuScan";
 import {
   extractMenuFromImages,
   normalizeCategoryKey,
   normalizeItemKey,
 } from "../../../utils/gemini";
 
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/webp",
-]);
-
 const MAX_FILES = 3;
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
-const MAX_TOTAL_BYTES = Math.round(4.2 * 1024 * 1024);
-const SCAN_WINDOW_MS = 10 * 60 * 1000;
+const SCAN_WINDOW_MS = 5 * 60 * 1000;
 const MAX_SCANS_PER_WINDOW = 6;
-
-const scanRateTracker = new Map<string, number[]>();
-
-function checkScanRateLimit(ownerId: string) {
-  const now = Date.now();
-  const recent = (scanRateTracker.get(ownerId) || []).filter(
-    (ts) => now - ts < SCAN_WINDOW_MS,
-  );
-  if (recent.length >= MAX_SCANS_PER_WINDOW) {
-    throw createError({
-      statusCode: 429,
-      message: "تم تجاوز الحد المسموح لقراءة الصور مؤقتاً، يرجى المحاولة بعد دقائق",
-    });
-  }
-  recent.push(now);
-  scanRateTracker.set(ownerId, recent);
-}
 
 export default defineEventHandler(async (event) => {
   const { adminClient, effectiveOwnerId } = await requireRestaurantManager(event);
-  checkScanRateLimit(effectiveOwnerId);
-
-  const form = await readMultipartFormData(event);
-  const fileParts = (form || []).filter(
-    (part) =>
-      (part.name === "files" || part.name === "file") &&
-      part.data &&
-      part.data.length > 0,
-  );
-
-  if (fileParts.length === 0) {
-    throw createError({
-      statusCode: 400,
-      message: "يرجى رفع صورة واحدة على الأقل للمنيو",
-    });
-  }
-
-  if (fileParts.length > MAX_FILES) {
-    throw createError({
-      statusCode: 400,
-      message: `الحد الأقصى للرفع في المرة الواحدة هو ${MAX_FILES} صور`,
-    });
-  }
-
-  let totalBytes = 0;
-  const images = fileParts.map((part) => {
-    totalBytes += part.data.length;
-    if (part.data.length > MAX_FILE_BYTES || totalBytes > MAX_TOTAL_BYTES) {
+  if (!import.meta.dev) {
+    const limitResult = checkRateLimit(
+      `admin-menu-scan:${effectiveOwnerId}`,
+      MAX_SCANS_PER_WINDOW,
+      SCAN_WINDOW_MS,
+    );
+    if (!limitResult.allowed) {
       throw createError({
-        statusCode: 413,
-        message: "حجم الصور المختارة كبير جداً، يرجى رفع صورة أو صورتين في المرة الواحدة",
+        statusCode: 429,
+        message: "تم تجاوز الحد المسموح لقراءة الصور مؤقتاً",
+        data: { retryAfterSec: limitResult.retryAfterSec },
       });
     }
-    const rawType = String(part.type || "image/jpeg").toLowerCase();
-    const mimeType = rawType === "image/jpg" ? "image/jpeg" : rawType;
-    if (!ALLOWED_MIME_TYPES.has(rawType)) {
-      throw createError({
-        statusCode: 400,
-        message: "صيغة الصورة غير مدعومة (JPG, PNG, WEBP فقط)",
-      });
-    }
-    return {
-      mimeType,
-      data: Buffer.from(part.data),
-    };
-  });
+  }
+
+  const { images, existingCategories: incomingCategories } =
+    await parseMenuScanUpload(event, {
+      maxFiles: MAX_FILES,
+      tooManyFilesMessage: `الحد الأقصى للرفع في المرة الواحدة هو ${MAX_FILES} صور`,
+      tooLargeMessage:
+        "حجم الصور المختارة كبير جداً، يرجى رفع صورة أو صورتين في المرة الواحدة",
+    });
 
   const [profileRes, existingItemsRes] = await Promise.all([
     adminClient
@@ -101,8 +53,12 @@ export default defineEventHandler(async (event) => {
     ? profileRes.data.categories.map((c: unknown) => String(c || "").trim()).filter(Boolean)
     : [];
 
+  const mergedCategories = Array.from(
+    new Set([...existingCategories, ...incomingCategories]),
+  );
+
   const existingCatMap = new Map<string, string>();
-  for (const cat of existingCategories) {
+  for (const cat of mergedCategories) {
     const key = normalizeCategoryKey(cat);
     if (key && !existingCatMap.has(key)) {
       existingCatMap.set(key, cat);
@@ -115,7 +71,7 @@ export default defineEventHandler(async (event) => {
     if (itemKey) existingItemNameSet.add(itemKey);
   }
 
-  const extracted = await extractMenuFromImages(images, existingCategories);
+  const extracted = await extractMenuFromImages(images, mergedCategories);
 
   const snappedCategories = new Set<string>();
   let duplicateCount = 0;

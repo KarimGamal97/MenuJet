@@ -1,7 +1,7 @@
 // Pixabay من السيرفر: rate limiter + كاش 24 ساعة + تنزيل الصورة
 // مكان الملف: server/utils/pixabay.ts
 
-interface PixabayHit {
+export interface PixabayHit {
   id: number
   pageURL: string
   tags: string
@@ -146,4 +146,121 @@ export async function toWebp(
   }
   const meta = await sharp(out).metadata()
   return { buffer: out, width: meta.width || 0, height: meta.height || 0, ext: 'webp', contentType: 'image/webp' }
+}
+
+interface StorageBucketLike {
+  upload: (
+    path: string,
+    fileBody: Buffer,
+    options: { contentType: string; upsert: boolean; cacheControl: string },
+  ) => Promise<{ error: { message: string } | null }>
+  getPublicUrl: (path: string) => { data: { publicUrl: string } }
+}
+
+interface StorageClientLike {
+  storage: {
+    from: (bucket: string) => StorageBucketLike
+  }
+}
+
+export type PickAndUploadResult =
+  | {
+      ok: true
+      url: string
+      picked: PixabayHit
+      pickedKeyword: string
+      keywordIndex: number
+    }
+  | {
+      ok: false
+      reason: 'pixabay_empty'
+    }
+  | {
+      ok: false
+      reason: 'download_failed'
+      pickedKeyword: string
+    }
+  | {
+      ok: false
+      reason: 'upload_failed'
+      pickedKeyword: string
+      errorMessage: string
+    }
+
+export async function pickAndUploadPixabayImage(options: {
+  keywords: string[]
+  usedPixabayIds: Set<number>
+  storageClient: StorageClientLike
+  bucket: string
+  buildStoragePath: (ext: string) => string
+}): Promise<PickAndUploadResult> {
+  const { keywords, usedPixabayIds, storageClient, bucket, buildStoragePath } = options
+
+  let picked: PixabayHit | null = null
+  let pickedKeyword = ''
+  let keywordIndex = 0
+  for (const [i, kw] of keywords.slice(0, 3).entries()) {
+    const { hits } = await pixabaySearch(kw)
+    const fresh = hits.filter((h) => !usedPixabayIds.has(h.id))
+    const pool = fresh.length > 0 ? fresh : hits
+    const wide = pool.filter((h) => (h.imageWidth || 0) >= 800)
+    picked = wide[0] || pool[0] || null
+    if (picked) {
+      pickedKeyword = kw
+      keywordIndex = i
+      break
+    }
+  }
+
+  if (!picked) {
+    return { ok: false, reason: 'pixabay_empty' }
+  }
+
+  usedPixabayIds.add(picked.id)
+
+  let buf: Buffer | null = null
+  for (const imgUrl of pixabayImageUrls(picked)) {
+    try {
+      buf = await downloadImage(imgUrl)
+      break
+    } catch {
+      // Try next image URL
+    }
+  }
+
+  if (!buf) {
+    return { ok: false, reason: 'download_failed', pickedKeyword }
+  }
+
+  const out = await toWebp(buf)
+  const storagePath = buildStoragePath(out.ext)
+  const uploadRes = await storageClient.storage
+    .from(bucket)
+    .upload(storagePath, out.buffer, {
+      contentType: out.contentType,
+      upsert: true,
+      cacheControl: '31536000',
+    })
+
+  if (uploadRes.error) {
+    return {
+      ok: false,
+      reason: 'upload_failed',
+      pickedKeyword,
+      errorMessage: uploadRes.error.message,
+    }
+  }
+
+  const { data: pub } = storageClient.storage
+    .from(bucket)
+    .getPublicUrl(storagePath)
+  const finalUrl = `${pub.publicUrl}?v=${Date.now()}`
+
+  return {
+    ok: true,
+    url: finalUrl,
+    picked,
+    pickedKeyword,
+    keywordIndex,
+  }
 }
