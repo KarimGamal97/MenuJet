@@ -2,14 +2,14 @@
 // بيرجع أصناف المطعم وحالة الصور، عشان صفحة الأدمن تعرضها.
 // مكان الملف: server/api/admin/menu-images/items.get.ts
 
-import { requireMenujetAdmin, menujetService } from '../../../utils/menujet'
+import { requirePlatformOwner } from '../../../utils/auth'
 
 export default defineEventHandler(async (event) => {
-  await requireMenujetAdmin(event)
+  const { adminClient } = await requirePlatformOwner(event)
   const userId = String(getQuery(event).userId || '')
   if (!userId) throw createError({ statusCode: 400, statusMessage: 'userId مطلوب (id صاحب المطعم)' })
 
-  const { data, error } = await menujetService()
+  const { data, error } = await adminClient
     .from('menu_items')
     .select('id, name, category, image, available')
     .eq('user_id', userId)

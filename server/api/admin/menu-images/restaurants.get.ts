@@ -2,13 +2,12 @@
 // بيرجع قائمة المطاعم مع عدد الأصناف والصور الناقصة للاختيار المباشر من غير نسخ UUID
 // مكان الملف: server/api/admin/menu-images/restaurants.get.ts
 
-import { requireMenujetAdmin, menujetService } from '../../../utils/menujet'
+import { requirePlatformOwner } from '../../../utils/auth'
 
 export default defineEventHandler(async (event) => {
-  await requireMenujetAdmin(event)
-  const supabase = menujetService()
+  const { adminClient } = await requirePlatformOwner(event)
 
-  const { data: profiles, error } = await supabase
+  const { data: profiles, error } = await adminClient
     .from('profiles')
     .select('id, user_id, business_name, business_name_ar, business_name_en, full_name, slug, created_at')
     .is('owner_id', null)
@@ -24,22 +23,30 @@ export default defineEventHandler(async (event) => {
 
   const counts = new Map<string, { total: number; withImage: number }>()
   if (ownerIds.length > 0) {
-    const { data: items, error: itemsErr } = await supabase
-      .from('menu_items')
-      .select('user_id, image')
-      .in('user_id', ownerIds)
+    const PAGE_SIZE = 1000
+    for (let from = 0; ; from += PAGE_SIZE) {
+      const { data: items, error: itemsErr } = await adminClient
+        .from('menu_items')
+        .select('user_id, image')
+        .in('user_id', ownerIds)
+        .order('id', { ascending: true })
+        .range(from, from + PAGE_SIZE - 1)
 
-    if (itemsErr) {
-      throw createError({ statusCode: 500, statusMessage: 'قراءة الأصناف فشلت: ' + itemsErr.message })
-    }
+      if (itemsErr) {
+        throw createError({ statusCode: 500, statusMessage: 'قراءة الأصناف فشلت: ' + itemsErr.message })
+      }
 
-    for (const item of items || []) {
-      const uid = String(item.user_id || '')
-      if (!uid) continue
-      const current = counts.get(uid) || { total: 0, withImage: 0 }
-      current.total += 1
-      if (item.image) current.withImage += 1
-      counts.set(uid, current)
+      const batch = items || []
+      for (const item of batch) {
+        const uid = String(item.user_id || '')
+        if (!uid) continue
+        const current = counts.get(uid) || { total: 0, withImage: 0 }
+        current.total += 1
+        if (item.image) current.withImage += 1
+        counts.set(uid, current)
+      }
+
+      if (batch.length < PAGE_SIZE) break
     }
   }
 

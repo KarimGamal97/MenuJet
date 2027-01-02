@@ -83,12 +83,12 @@ export function useAdminMenuImages() {
       statusCode?: number
       status?: number
       response?: { status?: number }
-      data?: { statusCode?: number; statusMessage?: string }
+      data?: { statusCode?: number; statusMessage?: string; message?: string }
       statusMessage?: string
       message?: string
     }
     const status = e?.statusCode || e?.status || e?.response?.status || e?.data?.statusCode
-    const message = e?.data?.statusMessage || e?.statusMessage || e?.message || t('admin_menu_images.unexpected_error')
+    const message = e?.data?.statusMessage || e?.data?.message || e?.statusMessage || e?.message || t('admin_menu_images.unexpected_error')
     return {
       message,
       isAuth: status === 401 || status === 403,

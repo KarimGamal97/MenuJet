@@ -2,11 +2,12 @@
 // رفع صورة حقيقية لصنف واحد، أو مجموعة أصناف محددة (itemIds)، أو قسم كامل (userId + category).
 // الحقول: file (الصورة), itemId?, itemIds? (JSON array), userId?, category?, onlyMissing? ('true' | 'false')
 
-import { requireMenujetAdmin, menujetService, menujetConfig } from '../../../utils/menujet'
+import { requirePlatformOwner } from '../../../utils/auth'
+import { menujetBucket } from '../../../utils/menujet'
 import { toWebp } from '../../../utils/pixabay'
 
 export default defineEventHandler(async (event) => {
-  await requireMenujetAdmin(event)
+  const { adminClient } = await requirePlatformOwner(event)
   const form = await readMultipartFormData(event)
   const file = form?.find((f) => f.name === 'file')
   const rawItemId = form?.find((f) => f.name === 'itemId')?.data?.toString().trim() || ''
@@ -38,14 +39,13 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'محتاج itemId أو itemIds أو (userId و category)' })
   }
 
-  const supabase = menujetService()
-  const { bucket } = menujetConfig()
+  const bucket = menujetBucket()
 
   let targetUserId = userId
   let targetIds: (string | number)[] = []
 
   if (parsedItemIds.length > 0) {
-    let q = supabase.from('menu_items').select('id, user_id').in('id', parsedItemIds)
+    let q = adminClient.from('menu_items').select('id, user_id').in('id', parsedItemIds)
     if (userId) q = q.eq('user_id', userId)
     const { data, error } = await q
     if (error) throw createError({ statusCode: 500, statusMessage: 'قراءة الأصناف فشلت: ' + error.message })
@@ -55,7 +55,7 @@ export default defineEventHandler(async (event) => {
       targetIds = rows.map((r: any) => r.id)
     }
   } else if (userId && category) {
-    const { data, error } = await supabase
+    const { data, error } = await adminClient
       .from('menu_items')
       .select('id, user_id, image')
       .eq('user_id', userId)
@@ -64,7 +64,7 @@ export default defineEventHandler(async (event) => {
     const rows = (data || []).filter((r: any) => (onlyMissing ? !r.image : true))
     targetIds = rows.map((r: any) => r.id)
   } else if (rawItemId) {
-    const { data: item, error: itemErr } = await supabase
+    const { data: item, error: itemErr } = await adminClient
       .from('menu_items')
       .select('id, user_id')
       .eq('id', rawItemId)
@@ -83,15 +83,15 @@ export default defineEventHandler(async (event) => {
     ? `${targetUserId}/${targetIds[0]}.${out.ext}`
     : `${targetUserId}/group-${Date.now()}.${out.ext}`
 
-  const up = await supabase.storage.from(bucket).upload(key, out.buffer, {
+  const up = await adminClient.storage.from(bucket).upload(key, out.buffer, {
     contentType: out.contentType, upsert: true, cacheControl: '31536000',
   })
   if (up.error) throw createError({ statusCode: 500, statusMessage: 'رفع الصورة فشل: ' + up.error.message })
 
-  const { data: pub } = supabase.storage.from(bucket).getPublicUrl(key)
+  const { data: pub } = adminClient.storage.from(bucket).getPublicUrl(key)
   const finalUrl = `${pub.publicUrl}?v=${Date.now()}`
 
-  const upd = await supabase
+  const upd = await adminClient
     .from('menu_items')
     .update({ image: finalUrl })
     .in('id', targetIds)

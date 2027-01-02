@@ -13,7 +13,8 @@
 //   force?: boolean                         إعادة تعبئة حتى لو عنده صورة
 // }
 
-import { requireMenujetAdmin, menujetService, menujetConfig } from '../../../utils/menujet'
+import { requirePlatformOwner } from '../../../utils/auth'
+import { menujetBucket } from '../../../utils/menujet'
 import { buildSearchKeywords } from '../../../utils/food-dict'
 import { pickAndUploadPixabayImage, PixabayRateLimitError } from '../../../utils/pixabay'
 
@@ -31,7 +32,7 @@ interface ReportRow {
 }
 
 export default defineEventHandler(async (event) => {
-  await requireMenujetAdmin(event)
+  const { adminClient } = await requirePlatformOwner(event)
   const body = await readBody(event)
   const userId = String(body?.userId || '').trim()
   if (!userId) throw createError({ statusCode: 400, statusMessage: 'userId مطلوب' })
@@ -48,10 +49,9 @@ export default defineEventHandler(async (event) => {
     Array.isArray(body?.forceIds) ? body.forceIds.map((id: any) => String(id)) : [],
   )
 
-  const supabase = menujetService()
-  const { bucket } = menujetConfig()
+  const bucket = menujetBucket()
 
-  let query = supabase
+  let query = adminClient
     .from('menu_items')
     .select('id, name, category, image')
     .eq('user_id', userId)
@@ -92,7 +92,7 @@ export default defineEventHandler(async (event) => {
       const result = await pickAndUploadPixabayImage({
         keywords,
         usedPixabayIds: used,
-        storageClient: supabase,
+        storageClient: adminClient,
         bucket,
         buildStoragePath: (ext) => `${userId}/${row.id}.${ext}`,
       })
@@ -108,7 +108,7 @@ export default defineEventHandler(async (event) => {
       }
 
       const { url: finalUrl, picked, pickedKeyword, keywordIndex } = result
-      const upd = await supabase.from('menu_items').update({ image: finalUrl }).eq('id', row.id)
+      const upd = await adminClient.from('menu_items').update({ image: finalUrl }).eq('id', row.id)
       if (upd.error) {
         report.push({ ...base, status: 'error', weak: false, note: 'تحديث الصنف فشل: ' + upd.error.message })
         continue
